@@ -1,27 +1,20 @@
--- dammeli schema (PLAN.md section 4). Four columns, nothing else: no
--- created_at, expires_at, counters, or references to the user.
+-- dammeli schema (PLAN.md section 4), for Cloudflare D1 (SQLite). Four
+-- columns, nothing else: no created_at, expires_at, counters, or
+-- references to the user.
 --
--- Run once in the Supabase project's SQL editor.
+-- Run once against the D1 database — via the Cloudflare dashboard's D1
+-- console ("Execute SQL") or `wrangler d1 execute <db> --remote --file sql/schema.sql`.
 
 create table if not exists pages (
-	id                bigint primary key,       -- 64 bit signed, derived from read_key
-	nonce             bytea not null,
-	ciphertext        bytea not null,            -- always exactly 4096 bytes, validated by the server
-	write_token_hash  bytea not null
+	id                integer primary key,      -- 64 bit signed rowid, derived from read_key
+	nonce             blob not null,
+	ciphertext        blob not null,             -- always exactly 4096 bytes, validated by the server
+	write_token_hash  blob not null
 );
 
--- RLS enabled with no policy for anon/authenticated: the table must not be
--- bulk-readable from the client with the anon key (0.3 checklist). The
--- Netlify Functions in netlify/functions/ always use the service role key,
--- which bypasses RLS by design — it's the only legitimate way to access
--- the table.
-alter table pages enable row level security;
-
--- No "create policy": deny-by-default for every role other than the
--- service role. Verify after deploying:
---
---   curl -s "$SUPABASE_URL/rest/v1/pages?select=id" \
---     -H "apikey: $SUPABASE_ANON_KEY" \
---     -H "authorization: Bearer $SUPABASE_ANON_KEY"
---
--- Must respond with an empty array `[]`, never with real rows.
+-- No RLS here (SQLite has none, and D1 has no equivalent of Supabase's
+-- public anon-key REST surface to lock down in the first place): a D1
+-- database is reachable only through Cloudflare's authenticated API with
+-- an account-scoped token, which never leaves the server (see
+-- src/server/store/d1-store.mjs) — there's no public, unauthenticated
+-- endpoint for this table to accidentally expose.

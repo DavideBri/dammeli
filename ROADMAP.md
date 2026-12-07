@@ -538,6 +538,31 @@ undocked domain (0.1).
       expiring, not the permanent reusable link dammeli actually needs.
       Confirmed firsthand (screenshot) and replaced with the real current
       path: profile → Settings → Personal details → PayPal.Me
+- [ ] **Migration off Supabase, in progress**: its free tier's pause-after-
+      7-days-idle kept firing despite the keep-alive cron (confirmed the
+      cron itself runs successfully every day — the warning is Supabase's
+      free-tier policy regardless). Turso was considered and ruled out —
+      its own pricing page now reads "Turso is joining Supabase," so it
+      wouldn't actually diversify away from the problem. Landed on
+      **Cloudflare D1** instead: no inactivity pause documented anywhere,
+      generous free limits for this scale (5GB storage, 5M reads and
+      100,000 writes per day), and reachable over plain HTTPS
+      (`src/server/store/d1-store.mjs`) — no Cloudflare Worker needed, so
+      Netlify Functions and the rest of the architecture stay exactly as
+      they are, only the store implementation changes behind the same
+      `get`/`put`/`delete`/`count` interface. `createStoreFromEnv()` now
+      prefers D1 when its three env vars are set, Supabase second so a
+      mid-migration environment keeps working unchanged, in-memory last.
+      D1's REST API leaves BLOB parameters and 64-bit integers
+      undocumented (Cloudflare's own Workers-binding docs say BigInt
+      isn't supported even there) — verified empirically against the
+      real database instead of guessing: every value is inlined as a
+      literal (`X'<hex>'` for blobs, a plain decimal integer for the id)
+      rather than passed through the params array, confirmed byte-exact
+      at both ends of the signed 64-bit range. Still open: migrating the
+      real existing rows from Supabase to D1, then updating
+      README/PLAN.md/the privacy page (which still name Supabase), then
+      the actual Netlify environment variable cutover
 - [ ] Encrypted database backup, on a different provider
 - [ ] **Restore tested at least once**
 - [ ] Disk space alert
