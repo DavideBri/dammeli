@@ -91,15 +91,6 @@ export function initPrivacy() {
 		})
 		.catch(() => {});
 
-	document.querySelector('[data-beta-notice]').replaceChildren(
-		ui.notice({
-			tone: 'keep',
-			iconName: 'circle-alert',
-			title: t(lang, 'privacy.betaTitle'),
-			body: t(lang, 'privacy.betaBody'),
-		}),
-	);
-
 	// 'sm' + .privacy-footer-actions' own CSS (flex:1, shrinking font/
 	// padding below a narrow breakpoint) keeps both buttons on one row
 	// instead of wrapping to two, even on a small phone.

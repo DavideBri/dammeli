@@ -72,8 +72,9 @@ previous version would stop working, never for any other reason (see
   automatically from the browser's language settings — no manual
   switch, so there's nowhere for it to drift from the device's own.
 - Hosting: [Netlify](https://netlify.com), automatic deploy from this repo.
-- Database (temporary, see migration note in `PLAN.md`):
-  [Supabase](https://supabase.com).
+- Database: [Cloudflare D1](https://developers.cloudflare.com/d1/), reached
+  over plain HTTPS — no Cloudflare Worker involved (see migration note in
+  `PLAN.md`).
 
 ## `public/crypto.js`
 
@@ -108,22 +109,24 @@ Implemented as independent [Netlify Functions](https://docs.netlify.com/function
 separate concern by design — the `store` interface (`src/server/store/`)
 exists precisely to be swapped out in v2 without touching anything else.
 
-To connect Supabase locally:
+To connect Cloudflare D1 locally:
 
 ```sh
-cp .env.example .env   # then fill in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+cp .env.example .env   # then fill in the three CLOUDFLARE_* variables
 ```
 
 The same variables also need to be set in the site's Environment variables
-on Netlify. The schema and RLS policy are in `sql/schema.sql`, to be run
-once in the Supabase project's SQL editor. Without credentials, `pnpm test`
-still runs fine: it uses an in-memory store instead of Supabase.
+on Netlify. The schema is in `sql/schema.sql`, to be run once against the
+D1 database (Cloudflare dashboard's D1 console, "Execute SQL," or
+`wrangler d1 execute <db> --remote --file sql/schema.sql`). Without
+credentials, `pnpm test` still runs fine: it uses an in-memory store
+instead.
 
 ## Third-party providers and privacy
 
-Netlify and Supabase are US providers: they receive HTTP requests and see
-only unreadable encrypted blobs, never keys or plaintext data. The full
-list of providers and what each one sees is on the app's own
+Netlify and Cloudflare are US providers: they receive HTTP requests and
+see only unreadable encrypted blobs, never keys or plaintext data. The
+full list of providers and what each one sees is on the app's own
 [`/privacy`](https://damme.li/privacy) page.
 
 ## Contributing

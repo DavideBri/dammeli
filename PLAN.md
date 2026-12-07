@@ -381,8 +381,8 @@ as anticipated here. Per-method label is still dropped, same reasoning.
 | Frontend | Astro, `output: 'static'` | No SSR, the site is static |
 | Crypto | `public/crypto.js`, not bundled | See below |
 | Frontend hosting | Netlify, deploy from GitHub | |
-| Database | Supabase | Temporary, see migration note |
-| DB access | `store` interface with `Get` / `Put` / `Delete` | Never call the Supabase client scattered around the code |
+| Database | Cloudflare D1 | Migrated off Supabase in 0.9, see migration note |
+| DB access | `store` interface with `Get` / `Put` / `Delete` | Never call a provider's client/API directly outside `src/server/store/` |
 
 ### crypto.js outside the bundle
 
@@ -454,14 +454,34 @@ and a second, redundant place to control it wasn't worth the UI weight.
 
 ### Migration note
 
-Netlify and Supabase are a choice of speed, not principle. They're two US
-providers that log every request. Acceptable because they only ever see
-unreadable blobs, **but it must be stated in the README and the privacy
-page**: which providers, where they're based, what they see.
+Netlify and Cloudflare are a choice of speed, not principle. They're two
+US providers that log every request. Acceptable because they only ever
+see unreadable blobs, **but it must be stated in the README and the
+privacy page**: which providers, where they're based, what they see.
 
-v2 target: European VPS, Go binary, SQLite. The `store` interface exists
-for exactly this: the migration must be a new implementation, not a
-rewrite.
+The database was Supabase through 0.9, migrated to Cloudflare D1 after
+its free tier kept pausing the project for inactivity regardless of a
+keep-alive cron — a free-tier policy, not something a workaround fixes.
+Turso was considered and ruled out: its own pricing page now says "Turso
+is joining Supabase," so it wouldn't have actually diversified away from
+the same problem. D1 is reached over plain HTTPS
+(`src/server/store/d1-store.mjs`) — no Cloudflare Worker, so nothing else
+about the stack changed. D1's REST API leaves BLOB parameters and 64-bit
+integers undocumented; every value is inlined as a validated literal
+(`X'<hex>'` for blobs, a plain decimal integer for the id) rather than
+passed through its `params` array — verified empirically against a real
+database, not assumed. The D1 database itself is region-pinned to the EU
+— its data is physically hosted in Europe, worth stating precisely rather
+than overstating: Cloudflare is still a US company, subject to US
+jurisdiction regardless of where the bytes sit, so this narrows "where
+the data lives" without resolving "which country's law applies to the
+company holding it."
+
+v2 target: European VPS, Go binary, SQLite — unchanged, and now closer
+than before: D1 already is SQLite, so the eventual move is "run it
+ourselves" rather than "change the data model too." The `store` interface
+exists for exactly this: the migration must be a new implementation, not
+a rewrite.
 
 Firebase was evaluated and rejected: a document store where a
 four-column table is what's needed, a costlier future migration, and

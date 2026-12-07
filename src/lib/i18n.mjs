@@ -145,13 +145,10 @@ const dict = {
 			'Nessun account, nessuna email richiesta, nessuno script di tracciamento o analytics, nessun cookie. Non sappiamo chi sei, e non proviamo a scoprirlo.',
 		'privacy.providersTitle': 'Chi ospita il sito',
 		'privacy.providersBody':
-			'Il sito e le funzioni che lo fanno funzionare girano su Netlify, il database su Supabase — entrambi fornitori americani, scelti per velocità di sviluppo, non per principio. Come ogni servizio web ricevono le richieste che gli mandi, quindi cose come il tuo indirizzo IP e l\'orario — ma il contenuto delle tue pagine resta sempre un blocco cifrato, illeggibile anche per loro. L\'obiettivo è spostare tutto su un server europeo appena possibile.',
+			'Il sito e le funzioni che lo fanno funzionare girano su Netlify, il database su Cloudflare D1 — entrambe aziende americane, scelte per velocità di sviluppo, non per principio; i dati del database sono però ospitati fisicamente in Europa. Come ogni servizio web ricevono le richieste che gli mandi, quindi cose come il tuo indirizzo IP e l\'orario — ma il contenuto delle tue pagine resta sempre un blocco cifrato, illeggibile anche per loro. L\'obiettivo è spostare tutto su un server europeo appena possibile.',
 		'privacy.deviceTitle': 'Cosa resta sul tuo telefono',
 		'privacy.deviceBody':
 			'Il link per modificare una pagina viene salvato solo nel tuo browser, su questo dispositivo — non lo mandiamo da nessuna parte e non lo vediamo mai. Se cambi telefono o cancelli i dati del browser senza aver salvato il link altrove, quella pagina è persa per sempre: nessun recupero, è il prezzo di non avere un account.',
-		'privacy.betaTitle': 'Una nota sulla beta privata',
-		'privacy.betaBody':
-			'Il progetto è giovane: facciamo backup del database ma non abbiamo ancora testato un ripristino completo. Trattala come una beta — non usarla per l\'unica copia di qualcosa che non puoi permetterti di perdere.',
 		'privacy.sourceLine': 'Non devi crederci sulla parola: ',
 		'privacy.sourceLink': 'il codice è pubblico su GitHub',
 		'privacy.statsLine': 'Pagine create finora: {{count}}, e non possiamo leggerne nessuna.',
@@ -289,13 +286,10 @@ const dict = {
 			"No account, no email required, no tracking or analytics scripts, no cookies. We don't know who you are, and we don't try to find out.",
 		'privacy.providersTitle': 'Who hosts the site',
 		'privacy.providersBody':
-			"The site and the functions that run it live on Netlify, the database on Supabase — both US providers, chosen for how fast they let us build, not out of principle. Like any web service they receive the requests you send them, so things like your IP address and the time — but the content of your pages always stays an encrypted block, unreadable to them too. The goal is to move everything to a European server as soon as it's practical.",
+			"The site and the functions that run it live on Netlify, the database on Cloudflare D1 — both US companies, chosen for how fast they let us build, not out of principle; the database's data itself is physically hosted in Europe, though. Like any web service they receive the requests you send them, so things like your IP address and the time — but the content of your pages always stays an encrypted block, unreadable to them too. The goal is to move everything to a European server as soon as it's practical.",
 		'privacy.deviceTitle': 'What stays on your phone',
 		'privacy.deviceBody':
 			"The link to edit a page is saved only in your own browser, on this device — we never send it anywhere and never see it. If you switch phones or clear your browser data without saving that link elsewhere, that page is gone for good: no recovery, that's the cost of not having an account.",
-		'privacy.betaTitle': 'A note on the private beta',
-		'privacy.betaBody':
-			"The project is young: we back up the database but haven't yet tested a full restore. Treat it as a beta — don't rely on it as the only copy of something you can't afford to lose.",
 		'privacy.sourceLine': "Don't take our word for it: ",
 		'privacy.sourceLink': 'the code is public on GitHub',
 		'privacy.statsLine': "Pages created so far: {{count}}, and we can't read a single one.",
@@ -436,13 +430,10 @@ const dict = {
 			'Ninguna cuenta, ningún email requerido, ningún script de rastreo o analítica, ninguna cookie. No sabemos quién eres, y no intentamos averiguarlo.',
 		'privacy.providersTitle': 'Quién aloja el sitio',
 		'privacy.providersBody':
-			'El sitio y las funciones que lo hacen funcionar corren en Netlify, la base de datos en Supabase — ambos proveedores estadounidenses, elegidos por rapidez de desarrollo, no por principio. Como cualquier servicio web, reciben las solicitudes que les envías, así que cosas como tu dirección IP y la hora — pero el contenido de tus páginas siempre queda como un bloque cifrado, ilegible también para ellos. El objetivo es mover todo a un servidor europeo en cuanto sea posible.',
+			'El sitio y las funciones que lo hacen funcionar corren en Netlify, la base de datos en Cloudflare D1 — ambas empresas estadounidenses, elegidas por rapidez de desarrollo, no por principio; los datos de la base de datos están, sin embargo, alojados físicamente en Europa. Como cualquier servicio web, reciben las solicitudes que les envías, así que cosas como tu dirección IP y la hora — pero el contenido de tus páginas siempre queda como un bloque cifrado, ilegible también para ellos. El objetivo es mover todo a un servidor europeo en cuanto sea posible.',
 		'privacy.deviceTitle': 'Qué queda en tu teléfono',
 		'privacy.deviceBody':
 			'El enlace para editar una página se guarda solo en tu navegador, en este dispositivo — no lo enviamos a ningún sitio y nunca lo vemos. Si cambias de teléfono o borras los datos del navegador sin haber guardado el enlace en otro sitio, esa página se pierde para siempre: sin recuperación posible, es el precio de no tener cuenta.',
-		'privacy.betaTitle': 'Una nota sobre la beta privada',
-		'privacy.betaBody':
-			'El proyecto es joven: hacemos copias de seguridad de la base de datos, pero todavía no hemos probado una restauración completa. Trátala como una beta — no la uses para la única copia de algo que no puedas permitirte perder.',
 		'privacy.sourceLine': 'No tienes que creer en nuestra palabra: ',
 		'privacy.sourceLink': 'el código es público en GitHub',
 		'privacy.statsLine': 'Páginas creadas hasta ahora: {{count}}, y no podemos leer ninguna.',
