@@ -1,8 +1,8 @@
 import { createStoreFromEnv } from '../../src/server/store/index.mjs';
 import { createPage, getPage, updatePage, deletePage } from '../../src/server/pages-api.mjs';
 
-// A single store per cold start: if it's Supabase, the internal client
-// already handles HTTP connection pooling.
+// A single store per cold start: cheap either way (D1/Supabase are both
+// plain HTTPS calls, no connection to keep open between invocations).
 const store = createStoreFromEnv();
 
 // Netlify doesn't expose a body size limit configurable at the reverse
