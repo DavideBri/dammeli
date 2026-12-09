@@ -91,7 +91,7 @@
 	background: var(--accent-hover);
 }
 .ds-btn--secondary {
-	background: var(--surface-card);
+	background: var(--surface-raised);
 	color: var(--text-strong);
 }
 .ds-btn--secondary:hover {
@@ -138,7 +138,7 @@
 }
 .ds-icon-btn--outline {
 	border-color: var(--ink-line);
-	background: var(--surface-card);
+	background: var(--surface-raised);
 	box-shadow: var(--shadow-hard-sm);
 }
 .ds-icon-btn--outline:active {
@@ -242,7 +242,7 @@
 	font-family: var(--font-core);
 	font-size: var(--size-body);
 	color: var(--text-strong);
-	background: var(--surface-card);
+	background: var(--surface-field);
 	border-radius: var(--r-control);
 	border: var(--bw-strong) solid var(--ink-line);
 	outline: none;
@@ -814,6 +814,7 @@
 }
 .ds-method-tile__mark--paypal {
 	background: var(--tile-paypal);
+	color: var(--tile-ink-paypal);
 }
 .ds-method-tile__mark--iban {
 	background: var(--tile-iban);
