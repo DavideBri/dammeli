@@ -121,7 +121,7 @@ const dict = {
 
 		'myPages.noticeMore': 'Cosa significa',
 		'myPages.noticeDetail': 'Non c\'è un account: le pagine restano qui. Se cambi browser o telefono, usi una scheda privata o apri il sito dentro WhatsApp o Instagram, qui non le vedi. Safari può cancellarle se non apri il sito per qualche giorno. I link che hai mandato continuano a funzionare, ma senza il link di modifica non potrai più cambiarle: copialo dalla pagina e tienilo da parte.',
-		'myPages.copyLinkOf': 'Copia il link da condividere di {{name}}',
+		'myPages.copyLinkOf': 'Copia il link di {{name}}',
 		'myPages.copyManual': 'Copia non riuscita. Tieni premuto sul link e scegli Copia:',
 		'myPages.untitledAt': '{{when}}, {{time}}',
 		'home.pagesHeading': 'Le tue pagine',
@@ -151,6 +151,8 @@ const dict = {
 		'viewer.ownPage': 'È una tua pagina.',
 		'viewer.ownEdit': 'Modificala',
 
+		'page.goneTextList': 'È stata eliminata, forse da un\'altra scheda o da un altro dispositivo. Il link che avevi mandato non funziona più.',
+		'edit.goneOnSave': 'Questa pagina era stata eliminata. Quello che hai scritto è ancora qui: premi di nuovo per farne una pagina nuova, con un link nuovo.',
 		'viewer.loading': 'Caricamento…',
 		'viewer.errorLinkTitle': 'Link incompleto',
 		'viewer.errorLinkBody':
@@ -312,7 +314,7 @@ const dict = {
 
 		'myPages.noticeMore': 'What this means',
 		'myPages.noticeDetail': 'There\'s no account: your pages stay here. If you switch browser or phone, use a private tab, or open the site inside WhatsApp or Instagram, you won\'t see them here. Safari may clear them if you don\'t open the site for a few days. Links you sent keep working, but without the edit link you can\'t change them anymore: copy it from the page and keep it somewhere safe.',
-		'myPages.copyLinkOf': 'Copy the share link of {{name}}',
+		'myPages.copyLinkOf': 'Copy the link of {{name}}',
 		'myPages.copyManual': 'Couldn\'t copy. Press and hold the link, then choose Copy:',
 		'myPages.untitledAt': '{{when}}, {{time}}',
 		'home.pagesHeading': 'Your pages',
@@ -342,6 +344,8 @@ const dict = {
 		'viewer.ownPage': 'This is one of your pages.',
 		'viewer.ownEdit': 'Edit it',
 
+		'page.goneTextList': 'It was deleted, maybe from another tab or device. The link you sent doesn\'t work anymore.',
+		'edit.goneOnSave': 'This page had been deleted. What you typed is still here: press again to make it a new page, with a new link.',
 		'viewer.loading': 'Loading…',
 		'viewer.errorLinkTitle': 'Incomplete link',
 		'viewer.errorLinkBody':
@@ -505,7 +509,7 @@ const dict = {
 
 		'myPages.noticeMore': 'Qué significa',
 		'myPages.noticeDetail': 'No hay cuenta: tus páginas se quedan aquí. Si cambias de navegador o de teléfono, usas una pestaña privada o abres el sitio dentro de WhatsApp o Instagram, aquí no las verás. Safari puede borrarlas si no abres el sitio durante unos días. Los enlaces que enviaste siguen funcionando, pero sin el enlace de edición ya no podrás cambiarlas: cópialo desde la página y guárdalo en un lugar seguro.',
-		'myPages.copyLinkOf': 'Copiar el enlace para compartir de {{name}}',
+		'myPages.copyLinkOf': 'Copiar el enlace de {{name}}',
 		'myPages.copyManual': 'No se pudo copiar. Mantén pulsado el enlace y elige Copiar:',
 		'myPages.untitledAt': '{{when}}, {{time}}',
 		'home.pagesHeading': 'Tus páginas',
@@ -535,6 +539,8 @@ const dict = {
 		'viewer.ownPage': 'Es una de tus páginas.',
 		'viewer.ownEdit': 'Editarla',
 
+		'page.goneTextList': 'Se eliminó, quizá desde otra pestaña u otro dispositivo. El enlace que enviaste ya no funciona.',
+		'edit.goneOnSave': 'Esta página se había eliminado. Lo que escribiste sigue aquí: pulsa de nuevo para convertirlo en una página nueva, con un enlace nuevo.',
 		'viewer.loading': 'Cargando…',
 		'viewer.errorLinkTitle': 'Enlace incompleto',
 		'viewer.errorLinkBody':

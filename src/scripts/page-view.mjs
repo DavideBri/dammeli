@@ -109,10 +109,13 @@ function openPreview(lang, payload) {
 		onBack: () => popScreen(),
 		backLabel: t(lang, 'nav.back'),
 	});
-	viewerRoot.querySelector('[data-topbar-viewer]').replaceChildren(header);
-	renderViewerPage(viewerRoot, payload, lang);
-	showViewerState(viewerRoot, 'loaded');
-	pushScreen('viewer');
+	const render = () => {
+		viewerRoot.querySelector('[data-topbar-viewer]').replaceChildren(header);
+		renderViewerPage(viewerRoot, payload, lang);
+		showViewerState(viewerRoot, 'loaded');
+	};
+	render();
+	pushScreen('viewer', render);
 }
 
 /** The labelled Edit button (critique F1/F3: words, not a lone pencil). */
@@ -134,6 +137,7 @@ export function pagesButton(lang, count, onClick) {
 }
 
 let confirmSeq = 0;
+let renderSeq = 0;
 
 /**
  * Delete with its question under the button (critique F40): the
@@ -234,11 +238,26 @@ function editLinkControl(lang, editUrl) {
  */
 export function renderPageScreen(root, lang, { mode, page, payload = null, kept = true, store, onEdit, onPages, onDeleted }) {
 	const isManage = mode === 'manage';
+	// Which page this root shows now: a late answer about another page
+	// (a slow 404 after Back and a second tap) must not touch it.
+	const token = `${page.id}:${++renderSeq}`;
+	root.dataset.pageToken = token;
+	const current = () => root.dataset.pageToken === token;
 	const { header } = ui.topBar({
 		onBack: isManage ? () => popScreen() : undefined,
 		backLabel: t(lang, 'nav.back'),
 		wordmarkFallback: !isManage,
-		right: [editButton(lang, onEdit)],
+		right: [
+			editButton(lang, () => {
+				// Offline, following the edit link would land on the
+				// browser's own error page with the app gone.
+				if (globalThis.navigator?.onLine === false) {
+					showInlineAlert(root, t(lang, 'viewer.errorNetworkBody'));
+					return;
+				}
+				onEdit();
+			}),
+		],
 	});
 	root.querySelector('[data-topbar-created]').replaceChildren(header);
 
@@ -313,7 +332,7 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 	let payloadPromise = payload ? Promise.resolve(payload) : null;
 	const viewPublicBtn = ui.button({
 		variant: 'ghost',
-		size: 'sm',
+		size: 'md',
 		iconName: 'eye',
 		text: t(lang, 'created.viewPublic'),
 		onClick: async () => {
@@ -325,7 +344,7 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 	root.querySelector('[data-view-public-btn]').replaceChildren(viewPublicBtn);
 	root.querySelector('[data-create-another-btn]').replaceChildren(
 		mode === 'created'
-			? ui.button({ variant: 'ghost', size: 'sm', iconName: 'plus', text: t(lang, 'created.createAnother'), onClick: () => navigateHard('/') })
+			? ui.button({ variant: 'ghost', size: 'md', iconName: 'plus', text: t(lang, 'created.createAnother'), onClick: () => navigateHard('/') })
 			: '',
 	);
 
@@ -340,7 +359,7 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 
 		payloadPromise = loadEditLink(page.editUrl).then(({ dammeli, loaded }) => fetchPayload(dammeli, loaded));
 		payloadPromise.catch((error) => {
-			if (viewerErrorKind(error) !== 'notFound') return;
+			if (!current() || viewerErrorKind(error) !== 'notFound') return;
 			showGone(root, lang, page, { store, onDeleted });
 		});
 	}
@@ -356,7 +375,7 @@ function showGone(root, lang, page, { store, onDeleted }) {
 	title.textContent = t(lang, 'page.goneTitle');
 	const text = document.createElement('p');
 	text.className = 'page-gone__text';
-	text.textContent = t(lang, 'page.goneText');
+	text.textContent = t(lang, 'page.goneTextList');
 	const remove = ui.button({
 		variant: 'secondary',
 		size: 'md',
@@ -370,6 +389,8 @@ function showGone(root, lang, page, { store, onDeleted }) {
 	gone.replaceChildren(ui.notice({ tone: 'keep', iconName: 'circle-alert', title: title.textContent, body: text.textContent }), remove);
 	gone.hidden = false;
 	root.querySelector('[data-created-badge]').replaceChildren();
+	// Nothing left to edit: Modifica would only reach the error page.
+	root.querySelector('[data-topbar-created] .ds-top-bar__text-btn')?.remove();
 	remove.focus();
 }
 
@@ -388,32 +409,60 @@ export function relativeSavedDate(savedAt, lang, now = Date.now()) {
 	return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(savedAt);
 }
 
-/** Opens a saved page's share view on top of the current screen. Pages
- * saved before 0.7 have no stored share link: it is derived locally. */
+/** A short message under the page's title, read out at once. */
+function showInlineAlert(root, message) {
+	const intro = root.querySelector('.created-intro');
+	intro.querySelector('.page-alert')?.remove();
+	const p = document.createElement('p');
+	p.className = 'ds-field__error page-alert';
+	p.setAttribute('role', 'alert');
+	p.textContent = message;
+	intro.appendChild(p);
+}
+
+/**
+ * Opens a saved page's share view on top of the current screen. Pages
+ * saved before 0.7 have no stored share link: it is derived locally and
+ * kept, so the payer view can recognise them too (critique F17).
+ */
 export async function openSavedPage(lang, saved, { store, onPages }) {
 	const root = document.querySelector('[data-screen="created"]');
 	let readLink = saved.readLink;
+	let broken = false;
 	if (!readLink) {
 		try {
 			readLink = (await loadEditLink(saved.editLink)).readLink;
+			store.save({ ...saved, readLink });
 		} catch {
-			readLink = saved.editLink.replace(/#.*$/, '');
+			// An edit link that does not decode: nothing to share. Never
+			// hand out the bare homepage as if it were the page's link.
+			readLink = `${location.origin}/`;
+			broken = true;
 		}
 	}
-	renderPageScreen(root, lang, {
-		mode: 'manage',
-		page: {
-			id: saved.id,
-			title: saved.title ?? '',
-			readUrl: readLink,
-			editUrl: saved.editLink,
-			methods: Array.isArray(saved.methods) ? saved.methods : [],
-			savedAt: saved.savedAt,
-		},
-		store,
-		onPages,
-		onEdit: () => navigateHard(saved.editLink),
-		onDeleted: () => popScreen(),
-	});
-	pushScreen('created');
+	const page = {
+		id: saved.id,
+		title: saved.title ?? '',
+		readUrl: readLink,
+		editUrl: saved.editLink,
+		methods: Array.isArray(saved.methods) ? saved.methods : [],
+		savedAt: saved.savedAt,
+	};
+	const render = () => {
+		// Deleted meanwhile (Forward after a delete, another tab): this
+		// entry no longer has a page to show.
+		if (!store.get(page.id)) return false;
+		renderPageScreen(root, lang, {
+			mode: 'manage',
+			page,
+			store,
+			onPages,
+			onEdit: () => navigateHard(saved.editLink),
+			onDeleted: () => popScreen(),
+		});
+		if (broken) showGone(root, lang, page, { store, onDeleted: () => popScreen() });
+		return true;
+	};
+	render();
+	pushScreen('created', render);
 }

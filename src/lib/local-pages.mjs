@@ -37,6 +37,9 @@ export function createLocalPagesStore(storage = globalThis.localStorage) {
 	return {
 		/** @param {{id: string, editLink: string}} page */
 		save(page) {
+			// Only a real edit link (#1m…): a wrong or empty one stored here
+			// would orphan the page for good (red team P0-1).
+			if (!/#1m/.test(String(page?.editLink ?? ''))) return false;
 			const pages = readAll(storage).filter((p) => p.id !== page.id);
 			pages.push(page);
 			return writeAll(storage, pages);

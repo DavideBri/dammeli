@@ -46,7 +46,7 @@ export function initCreateFlow(
 ) {
 	const button = editorRoot.querySelector('[data-create]');
 	if (!button) return;
-	const idleLabel = existingPage ? t(lang, 'editor.saveButton') : t(lang, 'editor.createButton');
+	let idleLabel = existingPage ? t(lang, 'editor.saveButton') : t(lang, 'editor.createButton');
 	button.textContent = idleLabel;
 
 	button.addEventListener('click', async () => {
@@ -84,7 +84,11 @@ export function initCreateFlow(
 					wt: dammeli.toHex(existingPage.writeToken),
 				});
 
-				const editUrl = location.href;
+				// Built from the keys, never from location.href: after Back
+				// the address bar can show another page's fragment while this
+				// one is still on screen, and saving that would store the
+				// wrong edit link for good.
+				const editUrl = `${location.origin}/#${dammeli.encodeFragment('m', existingPage.master)}`;
 				const readUrl = `${location.origin}/#${dammeli.encodeFragment('r', existingPage.readKey)}`;
 				// Re-save in case this browser lost track of it (e.g. the edit
 				// link was kept elsewhere and opened here): idempotent either way.
@@ -99,7 +103,7 @@ export function initCreateFlow(
 				onSaved?.();
 
 				const createdRoot = document.querySelector('[data-screen="created"]');
-				renderPageScreen(createdRoot, lang, {
+				const savedRender = () => renderPageScreen(createdRoot, lang, {
 					mode: 'saved',
 					page: { id, title: payload.title ?? '', readUrl, editUrl, methods: payload.methods.map((m) => m.type) },
 					payload,
@@ -109,7 +113,8 @@ export function initCreateFlow(
 					// The editor underneath is this same page: Back to it.
 					onEdit: () => popScreen(),
 				});
-				pushScreen('created');
+				savedRender();
+				pushScreen('created', savedRender);
 				button.disabled = false;
 				editor.setDisabled(false);
 				button.textContent = idleLabel;
@@ -141,7 +146,7 @@ export function initCreateFlow(
 
 			onCreated?.();
 			const createdRoot = document.querySelector('[data-screen="created"]');
-			renderPageScreen(createdRoot, lang, {
+			const createdRender = () => renderPageScreen(createdRoot, lang, {
 				mode: 'created',
 				page: { id, title: payload.title ?? '', readUrl, editUrl, methods: payload.methods.map((m) => m.type) },
 				payload,
@@ -155,11 +160,28 @@ export function initCreateFlow(
 			});
 			// The Created screen replaces the editor as the place Back
 			// returns to: the form below still holds the page just made.
-			setBaseScreen('created');
+			// Redrawn on the way back, since a saved page opened from the
+			// list meanwhile draws into the same screen.
+			createdRender();
+			setBaseScreen('created', createdRender);
 			button.disabled = false;
 			editor.setDisabled(false);
 			button.textContent = idleLabel;
 		} catch (error) {
+			// Deleted meanwhile (another tab or device): retrying a save can
+			// never work. The typed changes are still here, so the next
+			// press makes them a new page, with a new link (red team P2-6).
+			if (existingPage && error?.status === 404) {
+				const dammeli = await import(/* @vite-ignore */ '/crypto.js');
+				localPages.remove(dammeli.toHex(existingPage.id));
+				existingPage = null;
+				idleLabel = t(lang, 'editor.createButton');
+				showError(editorRoot, t(lang, 'edit.goneOnSave'));
+				button.disabled = false;
+				editor.setDisabled(false);
+				button.textContent = idleLabel;
+				return;
+			}
 			// fetch() rejects with a TypeError when the network is gone;
 			// say so, and that nothing typed was lost (it's all still in
 			// the form, and in the draft).

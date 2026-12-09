@@ -2272,3 +2272,12 @@ h1.ds-top-bar__title-text {
 	color: var(--text-muted);
 }
 
+
+/* One red action per screen (red team P3-10): the delete trigger is
+   ink; only the confirm button inside the question is red. */
+.page-delete__trigger {
+	color: var(--text-strong);
+}
+.page-alert {
+	margin: var(--s-2) 0 0;
+}

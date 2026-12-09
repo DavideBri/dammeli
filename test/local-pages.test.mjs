@@ -67,17 +67,24 @@ test('a storage that throws on write does not break save()', () => {
 });
 
 test('save reports whether it was written', () => {
-	assert.equal(createLocalPagesStore(fakeStorage()).save({ id: 'aa', editLink: 'x' }), true);
+	assert.equal(createLocalPagesStore(fakeStorage()).save({ id: 'aa', editLink: 'https://damme.li/#1mA' }), true);
 	const broken = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
-	assert.equal(createLocalPagesStore(broken).save({ id: 'aa', editLink: 'x' }), false);
+	assert.equal(createLocalPagesStore(broken).save({ id: 'aa', editLink: 'https://damme.li/#1mA' }), false);
+});
+
+test('save refuses anything that is not an edit link', () => {
+	const store = createLocalPagesStore(fakeStorage());
+	assert.equal(store.save({ id: 'aa', editLink: 'https://damme.li/' }), false);
+	assert.equal(store.save({ id: 'aa', editLink: 'https://damme.li/#1rA' }), false);
+	assert.deepEqual(store.list(), []);
 });
 
 test('recent: newest savedAt first, undated pages last in reverse stored order', () => {
 	const store = createLocalPagesStore(fakeStorage());
-	store.save({ id: 'old', editLink: 'a' });
-	store.save({ id: 'b', editLink: 'b', savedAt: 100 });
-	store.save({ id: 'c', editLink: 'c', savedAt: 300 });
-	store.save({ id: 'd', editLink: 'd', savedAt: 200 });
+	store.save({ id: 'old', editLink: '#1ma' });
+	store.save({ id: 'b', editLink: '#1mb', savedAt: 100 });
+	store.save({ id: 'c', editLink: '#1mc', savedAt: 300 });
+	store.save({ id: 'd', editLink: '#1md', savedAt: 200 });
 	assert.deepEqual(store.recent().map((p) => p.id), ['c', 'd', 'b', 'old']);
 });
 

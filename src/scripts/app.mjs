@@ -130,6 +130,16 @@ export async function boot() {
 	const goToYourPages = () => yourPages.show();
 
 	const hash = location.hash;
+	// One document, one fragment. Chrome keeps the entries before a
+	// hash-then-reload navigation as same-document, so Back or Forward can
+	// change the fragment without re-running boot(): the editor of one
+	// page would stay on screen under another page's link (red team P0-1).
+	// Any such change reloads, so what is shown always matches the URL.
+	const reloadOnFragmentChange = () => {
+		if (location.hash !== hash) location.reload();
+	};
+	window.addEventListener('hashchange', reloadOnFragmentChange);
+	window.addEventListener('popstate', reloadOnFragmentChange);
 
 	if (!hash) {
 		editorRoot.hidden = false;

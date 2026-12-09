@@ -71,37 +71,68 @@ export function navigateHard(url) {
  * shows (Your pages, a page's share view, the preview) get their own
  * history entry, so the browser's Back button and Android's back gesture
  * step back inside the app instead of leaving it. Entries carry only a
- * screen name and keep the same URL: the fragment never changes, nothing
- * new reaches the address bar or the server (constraint C2).
+ * screen name and an index, keep the same URL, and never touch the
+ * fragment: nothing new reaches the address bar or the server (C2).
+ *
+ * Several screens share one DOM root (the share view shows a new page, a
+ * saved page or one opened from the list), so each entry keeps the
+ * function that draws it and Back/Forward redraws it: otherwise the
+ * screen showed whichever page was drawn last. An entry from another
+ * document (after a reload) or one whose page is gone falls back to the
+ * base screen instead of an empty or stale one.
  */
+const DOC = String(globalThis.performance?.timeOrigin ?? 0);
 let baseScreen = null;
+let baseRender = null;
+let seq = 0;
+const renders = new Map();
 let popBound = false;
 
 function bindPop() {
 	if (popBound) return;
 	popBound = true;
 	window.addEventListener('popstate', (event) => {
-		const name = event.state?.dammeliScreen ?? baseScreen;
-		if (name) showScreen(name);
+		const state = event.state;
+		if (state?.dammeliScreen && state.doc === DOC) {
+			const render = renders.get(state.id);
+			if (!render || render() !== false) {
+				showScreen(state.dammeliScreen);
+				return;
+			}
+		}
+		if (baseRender?.() === false) return;
+		if (baseScreen) showScreen(baseScreen);
 	});
 }
 
-/** The screen Back returns to once every pushed screen is closed. */
-export function setBaseScreen(name) {
+/**
+ * The screen Back returns to once every pushed screen is closed. `render`
+ * redraws it on the way back; returning false means it handled the way
+ * back itself (e.g. a reload).
+ */
+export function setBaseScreen(name, render = null) {
 	bindPop();
 	baseScreen = name;
+	baseRender = render;
 	showScreen(name);
 }
 
-/** Opens a screen on top of the current one, with its own history entry. */
-export function pushScreen(name) {
+/** Opens a screen on top of the current one, with its own history entry.
+ * `render` redraws its content when Back/Forward returns to it; it can
+ * return false when that content no longer exists. */
+export function pushScreen(name, render = null) {
 	bindPop();
-	history.pushState({ dammeliScreen: name }, '');
+	const id = ++seq;
+	if (render) renders.set(id, render);
+	history.pushState({ dammeliScreen: name, doc: DOC, id }, '');
 	showScreen(name);
 }
 
 /** Closes the screen on top: the same as the browser's Back. */
 export function popScreen() {
-	if (history.state?.dammeliScreen) history.back();
-	else if (baseScreen) showScreen(baseScreen);
+	if (history.state?.dammeliScreen && history.state.doc === DOC) history.back();
+	else if (baseScreen) {
+		if (baseRender?.() === false) return;
+		showScreen(baseScreen);
+	}
 }

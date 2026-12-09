@@ -263,7 +263,7 @@ The system is flat with one exception: a hard, unblurred offset shadow in ink (p
 
 ### Shadow Vocabulary
 - **Press small** (`box-shadow: 2px 2px 0 var(--ink-shadow)`): buttons, outline icon buttons (copy), small method tiles.
-- **Press row** (`box-shadow: 3px 3px 0 var(--ink-shadow)`): one-tap payer rows and editor method tiles.
+- **Press row** (`box-shadow: 3px 3px 0 var(--ink-shadow)`): one-tap payer rows, saved page rows and editor method tiles.
 - **Pressed** (`box-shadow: 1px 1px 0 var(--ink-shadow)` plus `transform: translate(1px to 3px)`): the active or selected state, the element sliding into its own shadow.
 - **Preferred** (`box-shadow: 3px 3px 0 var(--accent)`): the starred method's tile in the editor, shadow in accent instead of ink.
 
@@ -306,7 +306,7 @@ Gently rounded, never pill-shaped for actions. Controls and tiles use 10px corne
 - **Confirmation:** olive micro line or paste-confirm chip showing the last characters in mono.
 
 ### Navigation
-- **Top bar:** page-colored, 58px, hairline bottom. Left: wordmark (20px bold, -0.045em, red dot) as home link, or a back button and title. Right: plain icon buttons (Your pages bookmark, theme toggle) or, on the payer page, the small red "Fanne una tua" button with a slow shine sweep.
+- **Top bar:** page-colored, 58px, hairline bottom. Left: wordmark (20px bold, -0.045em, red dot) as home link, or a back button and title. Right: words before glyphs. A ghost "Le tue pagine" button with an ink count pill (only when pages exist), the theme toggle, a bordered "Modifica" button with pencil on a page's share view, or, on the payer page, the small red "Fanne una tua" button with a slow shine sweep.
 - **Footer links:** plain ink words, semibold, no underline at rest, underline on hover.
 
 ### Method Tile (signature)
@@ -317,6 +317,9 @@ The selected tile opens a flat card-paper panel (2px ink border, 20px corners) b
 
 ### Pay Row and Detail Card (signature)
 The payer's one-tap row: full width, at least 78px, the method tint mixed into the card, 2px ink border, 20px corners, 3px hard shadow; tile, 20px bold name, mono note that wraps, and an ink action word with icon on the right. Pressing slides it 3px into its shadow. Methods with several values (IBAN) become a flat detail card whose head carries the method tint and whose rows hold mono values with outline copy buttons.
+
+### Saved Page Row and Home Strip
+A saved page is one pressable card (card paper, 2px ink border, 20px corners, Press row shadow): bold name, then tiny method marks and a relative date in muted micro text (untitled pages add the time), a chevron, and a quick copy behind a hairline on the right. The whole card opens the page's share view; it never links to the edit URL. On the home editor, a returning visitor sees the last two as a strip with "Vedi tutte (n)" above a dashed divider and the new-page form. Delete and the edit link live at the bottom of the share view, the delete trigger in ink with red only on its confirm.
 
 ## Do's and Don'ts
 
