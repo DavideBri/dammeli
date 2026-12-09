@@ -591,7 +591,19 @@ undocked domain (0.1).
       workaround (no inactivity pause documented anywhere), and Supabase
       no longer receives writes to keep current, so there was nothing
       left worth keeping it awake for
-- [ ] Encrypted database backup, on a different provider
+- [x] **Backup on a different provider than the database itself**
+      (`.github/workflows/d1-backup.yml`): a weekly GitHub Actions job
+      dumps every D1 row and commits it to a dedicated `backups` branch
+      of this same repo. Nothing here needs special confidentiality
+      handling: every row is already an encrypted blob, unreadable
+      without a key only its creator has — same trust model as the live
+      site — and the row count this exposes is already public via
+      `GET /stats`. Accumulates one file per run rather than overwriting,
+      so several historical snapshots stay available, not just the
+      latest. Needs the three `CLOUDFLARE_*` values added as GitHub repo
+      secrets (Settings → Secrets and variables → Actions) before the
+      first scheduled run can succeed — out of reach from here, same
+      restriction as GitHub's secrets API generally
 - [ ] **Restore tested at least once**
 - [ ] Disk space alert
 - [ ] Ten real people, half non-technical
