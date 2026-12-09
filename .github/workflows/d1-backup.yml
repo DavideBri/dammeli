@@ -1,0 +1,63 @@
+name: D1 weekly backup
+
+# A real backup on a different provider than the database itself (PLAN.md
+# section 0.9's still-open item): dumps every row from D1 and commits it
+# to a dedicated `backups` branch of this same repo. Nothing here needs
+# to be kept confidential — every row is already an encrypted blob
+# (nonce/ciphertext/write_token_hash), unreadable without a key only its
+# creator has, same as the live site itself; the row count this exposes
+# is already public via GET /stats. Accumulates one file per run rather
+# than overwriting, so multiple historical snapshots stay available.
+
+on:
+  schedule:
+    - cron: '42 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump D1 and push to the backups branch
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_DATABASE_ID: ${{ secrets.CLOUDFLARE_DATABASE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          DUMP_FILE="dumps/$(date -u +%F)-pages.json"
+
+          mkdir work && cd work
+          git init -q
+          git config user.name "dammeli-backup-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin backups 2>/dev/null; then
+            git checkout -q -b backups origin/backups
+          else
+            git checkout -q --orphan backups
+          fi
+
+          mkdir -p dumps
+          curl -sf -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/d1/database/${CLOUDFLARE_DATABASE_ID}/query" \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data '{"sql":"select CAST(id AS TEXT) as id, hex(nonce) as nonce, hex(ciphertext) as ciphertext, hex(write_token_hash) as write_token_hash from pages"}' \
+            | jq '.result[0].results' > "$DUMP_FILE"
+
+          count=$(jq 'length' "$DUMP_FILE")
+          echo "rows dumped: $count"
+          if [ "$count" -lt 1 ]; then
+            echo "Refusing to commit an empty/suspicious dump."
+            exit 1
+          fi
+
+          git add "$DUMP_FILE"
+          git commit -q -m "D1 backup: $(date -u +%F) ($count rows)"
+          git push -q origin backups
