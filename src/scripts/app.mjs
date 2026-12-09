@@ -21,7 +21,7 @@ import { showViewerState, renderViewerError, viewerErrorKind, renderViewerPage }
 import * as api from '../lib/api.mjs';
 import { detectLang, t } from '../lib/i18n.mjs';
 import { getSavedTheme, setSavedTheme, applyTheme, effectiveTheme } from '../lib/theme.mjs';
-import { showScreen, navigateHard } from './screens.mjs';
+import { showScreen, navigateHard, getPreviousScreen } from './screens.mjs';
 import { createDraftStore } from '../lib/draft.mjs';
 import { assemblePayload } from '../lib/payload.mjs';
 import * as ui from './ui.mjs';
@@ -66,7 +66,7 @@ function buildEditorTopBar(editorRoot, lang, { onPages }) {
 				render();
 			},
 		});
-		const pagesBtn = ui.iconButton({ iconName: 'layers', label: t(lang, 'nav.yourPages'), onClick: onPages });
+		const pagesBtn = ui.iconButton({ iconName: 'bookmark', label: t(lang, 'nav.yourPages'), onClick: onPages });
 		const { header } = ui.topBar({ right: [pagesBtn, themeBtn] });
 		editorRoot.querySelector('[data-topbar-editor]').replaceChildren(header);
 	}
@@ -112,15 +112,20 @@ export async function boot() {
 	applyTheme(getSavedTheme());
 
 	const editorRoot = document.querySelector('[data-screen="editor"]');
+	const yourPagesRoot = document.querySelector('[data-screen="your-pages"]');
 	const viewerRoot = document.querySelector('[data-screen="viewer"]');
-	const yourPagesSheet = document.querySelector('[data-your-pages-sheet]');
-	const yourPagesBackdrop = document.querySelector('[data-your-pages-backdrop]');
 
 	// Set once a new page has been created in this document: from then on
 	// the editor still holds that page's values, so "New page" must start
 	// from a clean load instead of showing them again (critique F3/F4).
 	let createdHere = false;
-	const yourPages = initYourPages(yourPagesSheet, yourPagesBackdrop, lang, {
+	const yourPages = initYourPages(yourPagesRoot, lang, {
+		// Back to wherever Your pages was opened from (the Created screen
+		// included), not always the editor.
+		onBack: () => {
+			const previous = getPreviousScreen();
+			showScreen(previous && previous !== 'your-pages' ? previous : 'editor');
+		},
 		// A truly new page: an edit session or a just-created page reload
 		// blank at "/" (navigateHard); a draft in progress is shown as is.
 		onNew: () => {

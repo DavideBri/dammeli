@@ -1,15 +1,13 @@
-// "Your pages": the list of pages this device has created (PLAN.md
-// section 8), as a bottom sheet over whichever screen is already showing
-// (editor or "created") rather than a screen of its own — reachable from
-// the editor's topbar and from the "Created" screen's topbar, dismissed
-// without losing whatever was underneath. Never the immediately usable
-// default, which stays the editor ("the home page is already the editor").
+// "Your pages" screen: the list of pages this device has created (PLAN.md
+// section 8). Reachable from the editor's bookmark icon and from the
+// "Created" screen's ghost button — never the immediately usable default,
+// which stays the editor ("the home page is already the editor").
 
 import { copyText } from '../lib/clipboard.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import * as api from '../lib/api.mjs';
 import { t } from '../lib/i18n.mjs';
-import { navigateHard } from './screens.mjs';
+import { showScreen, navigateHard } from './screens.mjs';
 import { methodLabel } from './viewer.mjs';
 import * as ui from './ui.mjs';
 
@@ -195,10 +193,7 @@ function renderRow(page, lang, fallbackName, onDeleted) {
 			}
 		});
 		confirmBox.addEventListener('keydown', (event) => {
-			if (event.key !== 'Escape') return;
-			// Closes the question only, not the sheet around it.
-			event.stopPropagation();
-			closeConfirm();
+			if (event.key === 'Escape') closeConfirm();
 		});
 		buttons.append(cancel, confirmDelete);
 		confirmBox.append(ask, error, buttons);
@@ -218,83 +213,18 @@ function renderRow(page, lang, fallbackName, onDeleted) {
 	return row;
 }
 
-/**
- * @param {HTMLElement} sheet the `.ds-sheet` element itself
- * @param {HTMLElement} backdrop its `.ds-sheet-backdrop` sibling
- */
-export function initYourPages(sheet, backdrop, lang, { store = createLocalPagesStore(), onNew } = {}) {
-	const list = sheet.querySelector('[data-your-pages-list]');
-
-	// A modal sheet for keyboards and screen readers too: the screens
-	// under it are inert while it's open, focus moves to its title, and
-	// goes back to whatever opened it on close.
-	sheet.setAttribute('role', 'dialog');
-	sheet.setAttribute('aria-modal', 'true');
-	let returnFocus = null;
-	const screens = () => document.querySelectorAll('[data-screen]');
-
-	function close() {
-		if (sheet.hidden) return;
-		sheet.classList.remove('ds-sheet--open');
-		backdrop.classList.remove('ds-sheet-backdrop--open');
-		document.body.classList.remove('ds-body-locked');
-		for (const el of screens()) el.inert = false;
-		const hide = () => {
-			sheet.hidden = true;
-			backdrop.hidden = true;
-		};
-		// With reduced motion there is no transition, so no transitionend:
-		// hide right away instead of leaving an invisible sheet in place.
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) hide();
-		else sheet.addEventListener('transitionend', hide, { once: true });
-		returnFocus?.focus?.();
-		returnFocus = null;
-	}
-
-	function open() {
-		returnFocus = document.activeElement;
-		sheet.hidden = false;
-		backdrop.hidden = false;
-		for (const el of screens()) el.inert = true;
-		// Forces the browser to register the pre-transition (slid-down) state
-		// before the next line flips the class, otherwise both changes land
-		// in the same frame and the slide-up never plays.
-		void sheet.offsetHeight;
-		sheet.classList.add('ds-sheet--open');
-		backdrop.classList.add('ds-sheet-backdrop--open');
-		document.body.classList.add('ds-body-locked');
-		const title = sheet.querySelector('.ds-top-bar__title-text');
-		if (title) {
-			title.tabIndex = -1;
-			title.focus({ preventScroll: true });
-		}
-	}
-
-	document.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape' && !sheet.hidden) close();
-	});
-	backdrop.addEventListener('click', close);
-
-	const handleNew = () => {
-		close();
-		onNew();
-	};
+export function initYourPages(root, lang, { store = createLocalPagesStore(), onBack, onNew } = {}) {
+	const list = root.querySelector('[data-your-pages-list]');
 
 	const { header } = ui.topBar({
 		title: t(lang, 'myPages.title'),
-		// h2: the sheet sits over a screen that already has its h1.
-		titleTag: 'h2',
-		onBack: close,
+		titleTag: 'h1',
+		onBack,
 		backLabel: t(lang, 'nav.back'),
-		right: [ui.iconButton({ iconName: 'plus', label: t(lang, 'nav.newPage'), onClick: handleNew })],
+		right: [ui.iconButton({ iconName: 'plus', label: t(lang, 'nav.newPage'), onClick: onNew })],
 	});
-	sheet.querySelector('[data-topbar-your-pages]').replaceChildren(header);
-	const titleEl = header.querySelector('.ds-top-bar__title-text');
-	if (titleEl) {
-		titleEl.id = 'your-pages-title';
-		sheet.setAttribute('aria-labelledby', titleEl.id);
-	}
-	sheet.querySelector('[data-your-pages-notice]').replaceChildren(
+	root.querySelector('[data-topbar-your-pages]').replaceChildren(header);
+	root.querySelector('[data-your-pages-notice]').replaceChildren(
 		ui.notice({ iconName: 'info', body: t(lang, 'myPages.notice') }),
 	);
 
@@ -307,13 +237,13 @@ export function initYourPages(sheet, backdrop, lang, { store = createLocalPagesS
 			empty.className = 'ds-page-row-empty';
 			const iconWrap = document.createElement('span');
 			iconWrap.className = 'ds-page-row-empty__icon';
-			iconWrap.appendChild(ui.icon('layers', { size: 28 }));
+			iconWrap.appendChild(ui.icon('bookmark', { size: 28 }));
 			empty.appendChild(iconWrap);
 			const text = document.createElement('p');
 			text.className = 'ds-page-row-empty__text';
 			text.textContent = t(lang, 'myPages.emptyText');
 			empty.appendChild(text);
-			empty.appendChild(ui.button({ variant: 'secondary', text: t(lang, 'myPages.emptyCta'), onClick: handleNew }));
+			empty.appendChild(ui.button({ variant: 'secondary', text: t(lang, 'myPages.emptyCta'), onClick: onNew }));
 			list.replaceChildren();
 			list.appendChild(empty);
 			return;
@@ -339,5 +269,5 @@ export function initYourPages(sheet, backdrop, lang, { store = createLocalPagesS
 	}
 
 	render();
-	return { showAndRefresh: () => { render(); open(); } };
+	return { showAndRefresh: () => { render(); showScreen('your-pages'); } };
 }

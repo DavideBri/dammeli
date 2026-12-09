@@ -119,7 +119,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, paylo
 	// nothing of its own to say there (it only ever repeated "pronta"/
 	// "ready" right above the badge that already says it). Two icons on
 	// the right: back to "Your pages", or straight into editing this one.
-	const pagesBtn = ui.iconButton({ iconName: 'layers', label: t(lang, 'nav.yourPages'), onClick: onPages });
+	const pagesBtn = ui.iconButton({ iconName: 'bookmark', label: t(lang, 'nav.yourPages'), onClick: onPages });
 	// A page just created is edited through its own edit link, in edit
 	// mode (Save, PUT): going back to the create-mode editor and pressing
 	// Create again made a second, duplicate page (critique F3). Already in
@@ -166,7 +166,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, paylo
 
 	// Same as data-read-link above: stays hidden, just readable by
 	// scripts/tests — no button reads from the DOM here either, "Your
-	// pages" (topbar layers icon) already keeps every edit link saved per
+	// pages" (topbar bookmark) already keeps every edit link saved per
 	// device, so there's nothing on this screen left to copy it for.
 	createdRoot.querySelector('[data-edit-link]').textContent = editUrl;
 

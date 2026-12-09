@@ -1,11 +1,16 @@
-// Switches between the app's three full-screen states (editor, created,
-// viewer). Plain visibility toggling on in-memory DOM, never a
-// `location.hash` change — the fragment stays reserved for the read/write
-// link the app was opened with (constraint C2, PLAN.md section 2).
-// "Your pages" (your-pages.mjs) isn't one of these — it's a bottom sheet
-// over whichever of these is already showing, not a `[data-screen]`.
+// Switches between the app's four full-screen states (editor, created,
+// your-pages, viewer). Plain visibility toggling on in-memory DOM, never
+// a `location.hash` change — the fragment stays reserved for the read/
+// write link the app was opened with (constraint C2, PLAN.md section 2).
 
 let firstShow = true;
+let currentScreen = null;
+let previousScreen = null;
+
+/** The screen shown before the current one (for "Back" from Your pages). */
+export function getPreviousScreen() {
+	return previousScreen;
+}
 
 /**
  * After the first screen (whatever boot() shows on load, where the
@@ -14,6 +19,10 @@ let firstShow = true;
  * got hidden and a screen reader announces nothing (WCAG 2.4.3).
  */
 export function showScreen(name) {
+	if (name !== currentScreen) {
+		previousScreen = currentScreen;
+		currentScreen = name;
+	}
 	let shown = null;
 	for (const el of document.querySelectorAll('[data-screen]')) {
 		el.hidden = el.dataset.screen !== name;
