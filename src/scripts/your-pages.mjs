@@ -175,6 +175,11 @@ export function initYourPages(root, lang, { store = createLocalPagesStore(), onN
 		if (event.detail === 'your-pages') render();
 	});
 
+	// Another tab created or deleted a page: keep this list honest.
+	window.addEventListener('storage', (event) => {
+		if (event.key === 'dammeli:pages' && !root.hidden) render();
+	});
+
 	render();
 	return { show: showList, open, count: () => store.list().length };
 }

@@ -139,9 +139,13 @@ export async function boot() {
 			renderHomePages(homePages, lang, { store, onOpen: yourPages.open, onAll: goToYourPages });
 		};
 		refreshHome();
-		// Back on the editor after deleting a page from its share view.
+		// Back on the editor after deleting a page from its share view,
+		// or a page created or deleted in another tab.
 		document.addEventListener('dammeli:screen', (event) => {
 			if (event.detail === 'editor' && !createdHere) refreshHome();
+		});
+		window.addEventListener('storage', (event) => {
+			if (event.key === 'dammeli:pages' && !createdHere) refreshHome();
 		});
 		// The unsaved draft (src/lib/draft.mjs): restored here, saved on
 		// every change, cleared once the page exists.
