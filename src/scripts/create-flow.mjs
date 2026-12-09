@@ -12,6 +12,7 @@ import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { renderQrCode } from '../lib/qr.mjs';
 import { t } from '../lib/i18n.mjs';
 import { showScreen, navigateHard } from './screens.mjs';
+import { renderViewerPage, showViewerState } from './viewer.mjs';
 import * as ui from './ui.mjs';
 
 function buildWhatsAppUrl(lang, link) {
@@ -19,24 +20,66 @@ function buildWhatsAppUrl(lang, link) {
 	return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-function showError(root, lang, message) {
+/** Shown in the sticky bar right above the Create button (index.astro),
+ * role="alert": never below the fold, always announced (critique F5). */
+function showError(root, message) {
 	const el = root.querySelector('[data-create-error]');
 	if (!el) return;
 	el.textContent = message;
 	el.hidden = false;
-	void lang;
+}
+
+/**
+ * "View public page" as an in-app preview instead of navigating to the
+ * read link (critique F9): rendering the same viewer from the in-memory
+ * payload keeps the "Created" screen, its QR and share buttons, one Back
+ * away. A history entry with the same URL (no fragment change, so nothing
+ * new ever reaches the address bar or the server, constraint C2) makes
+ * the browser's own Back button close the preview too.
+ */
+let previewOpen = false;
+let popstateBound = false;
+function openPreview(lang, payload) {
+	const viewerRoot = document.querySelector('[data-screen="viewer"]');
+	const { header } = ui.topBar({
+		title: t(lang, 'created.previewTitle'),
+		onBack: () => history.back(),
+		backLabel: t(lang, 'nav.back'),
+	});
+	viewerRoot.querySelector('[data-topbar-viewer]').replaceChildren(header);
+	renderViewerPage(viewerRoot, payload, lang);
+	showViewerState(viewerRoot, 'loaded');
+	if (!popstateBound) {
+		popstateBound = true;
+		window.addEventListener('popstate', () => {
+			if (!previewOpen) return;
+			previewOpen = false;
+			showScreen('created');
+		});
+	}
+	previewOpen = true;
+	history.pushState({ dammeliPreview: true }, '');
+	showScreen('viewer');
 }
 
 /**
  * @param {{title: string, readUrl: string, editUrl: string}} page
  */
-function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { onPages }) {
+function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, payload, isEdit }, { onPages }) {
 	// No title text — just the wordmark, like every other screen with
 	// nothing of its own to say there (it only ever repeated "pronta"/
 	// "ready" right above the badge that already says it). Two icons on
 	// the right: back to "Your pages", or straight into editing this one.
 	const pagesBtn = ui.iconButton({ iconName: 'bookmark', label: t(lang, 'nav.yourPages'), onClick: onPages });
-	const editBtn = ui.iconButton({ iconName: 'pencil', label: t(lang, 'nav.edit'), onClick: () => showScreen('editor') });
+	// A page just created is edited through its own edit link, in edit
+	// mode (Save, PUT): going back to the create-mode editor and pressing
+	// Create again made a second, duplicate page (critique F3). Already in
+	// edit mode, the editor on screen is that page.
+	const editBtn = ui.iconButton({
+		iconName: 'pencil',
+		label: t(lang, 'nav.edit'),
+		onClick: () => (isEdit ? showScreen('editor') : navigateHard(editUrl)),
+	});
 	const { header } = ui.topBar({ right: [pagesBtn, editBtn] });
 	createdRoot.querySelector('[data-topbar-created]').replaceChildren(header);
 
@@ -82,13 +125,9 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { o
 		size: 'sm',
 		iconName: 'eye',
 		text: t(lang, 'created.viewPublic'),
-		// Not window.open(): same-path-different-hash new-tab opens are
-		// unreliable on WebViews that silently fall back to navigating the
-		// current tab, which — same as an in-tab link — wouldn't reload and
-		// would leave the "Created" screen on top of a stale viewer. This
-		// always works, at the cost of leaving the "Created" screen (the
-		// browser's back button returns to it).
-		onClick: () => navigateHard(readUrl),
+		// In-app preview, see openPreview(). (Navigating to the read link
+		// lost this screen: Back landed on a stale viewer.)
+		onClick: () => openPreview(lang, payload),
 	});
 	createdRoot.querySelector('[data-view-public-btn]').replaceChildren(viewPublicBtn);
 }
@@ -105,7 +144,7 @@ export function initCreateFlow(
 	editorRoot,
 	editor,
 	lang,
-	{ localPages = createLocalPagesStore(), existingPage = null, onPages } = {},
+	{ localPages = createLocalPagesStore(), existingPage = null, onPages, onCreated } = {},
 ) {
 	const button = editorRoot.querySelector('[data-create]');
 	if (!button) return;
@@ -118,9 +157,11 @@ export function initCreateFlow(
 
 		const payload = assemblePayload(editor.getCards(), { title: editor.getTitle() });
 		if (payload.methods.length === 0) {
-			showError(editorRoot, lang, t(lang, 'editor.needOneMethod'));
+			showError(editorRoot, t(lang, 'editor.needOneMethod'));
 			return;
 		}
+		// An invalid IBAN blocks Create: the editor opens it with the error.
+		if (!editor.checkBeforeSubmit()) return;
 
 		button.disabled = true;
 		editor.setDisabled(true);
@@ -154,7 +195,7 @@ export function initCreateFlow(
 				});
 
 				const createdRoot = document.querySelector('[data-screen="created"]');
-				renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl }, { onPages });
+				renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl, payload, isEdit: true }, { onPages });
 				showScreen('created');
 				button.disabled = false;
 				editor.setDisabled(false);
@@ -178,17 +219,25 @@ export function initCreateFlow(
 
 			localPages.save({ id: dammeli.toHex(page.id), editLink: editUrl, readLink: readUrl, title: payload.title ?? '' });
 
+			onCreated?.();
 			const createdRoot = document.querySelector('[data-screen="created"]');
-			renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl }, { onPages });
+			renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl, payload, isEdit: false }, { onPages });
 			showScreen('created');
 			button.disabled = false;
 			editor.setDisabled(false);
 			button.textContent = idleLabel;
-		} catch {
+		} catch (error) {
+			// fetch() rejects with a TypeError when the network is gone;
+			// say so, and that nothing typed was lost (it's all still in
+			// the form, and in the draft).
+			const offline = globalThis.navigator?.onLine === false || error instanceof TypeError;
 			showError(
 				editorRoot,
-				lang,
-				existingPage ? t(lang, 'editor.saveError') : t(lang, 'editor.createError'),
+				offline
+					? t(lang, 'editor.createErrorOffline')
+					: existingPage
+						? t(lang, 'editor.saveError')
+						: t(lang, 'editor.createError'),
 			);
 			button.disabled = false;
 			editor.setDisabled(false);

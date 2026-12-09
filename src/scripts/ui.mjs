@@ -208,12 +208,14 @@ export function field({
 		/** Replaces the confirm/error slot with an arbitrary element (e.g. pasteConfirm()). */
 		setConfirmNode(node) {
 			input.classList.remove('ds-field__input--error');
+			input.removeAttribute('aria-invalid');
 			slot.replaceChildren(...(node ? [node] : []));
 		},
 		/** Shows a green paste-confirmation, or clears it when `text` is falsy. */
 		setConfirm(text) {
 			slot.replaceChildren();
 			input.classList.remove('ds-field__input--error');
+			input.removeAttribute('aria-invalid');
 			if (!text) return;
 			const span = document.createElement('span');
 			span.className = 'ds-field__confirm';
@@ -221,11 +223,25 @@ export function field({
 			span.append(document.createTextNode(text));
 			slot.appendChild(span);
 		},
+		/** A soft, non-blocking advisory line (e.g. "holder recommended"). */
+		setWarning(text) {
+			slot.replaceChildren();
+			input.classList.remove('ds-field__input--error');
+			input.removeAttribute('aria-invalid');
+			if (!text) return;
+			const span = document.createElement('span');
+			span.className = 'ds-field__warn';
+			span.appendChild(icon('info', { size: 14, strokeWidth: 2.5 }));
+			const textSpan = document.createElement('span');
+			textSpan.textContent = text;
+			span.appendChild(textSpan);
+			slot.appendChild(span);
+		},
 		setError(text) {
 			slot.replaceChildren();
 			input.classList.toggle('ds-field__input--error', !!text);
-		if (text) input.setAttribute('aria-invalid', 'true');
-		else input.removeAttribute('aria-invalid');
+			if (text) input.setAttribute('aria-invalid', 'true');
+			else input.removeAttribute('aria-invalid');
 			if (!text) return;
 			const span = document.createElement('span');
 			span.className = 'ds-field__error';

@@ -4,7 +4,7 @@
 // back out via getTitle()/getCards() at submit time. No network calls,
 // no persistence: this file only manages the form.
 
-import { normalizeHandleFromUrl, normalizeIban, confirmationSuffix, maskMiddle } from '../lib/normalize.mjs';
+import { normalizeHandleFromUrl, normalizeIban, validateIban, confirmationSuffix, maskMiddle } from '../lib/normalize.mjs';
 import { isContactBased, CONTACT_BASED_METHODS } from '../lib/contact-methods.mjs';
 import { t } from '../lib/i18n.mjs';
 import * as ui from './ui.mjs';
@@ -17,6 +17,18 @@ const HANDLE_DOMAINS = {
 	revolut: ['revolut.me'],
 	paypal: ['paypal.me', 'paypal.com'],
 };
+
+/** What's wrong with an IBAN, in the user's language, or null if it's fine
+ * (or empty: an empty IBAN just isn't one of the page's methods). */
+function ibanProblem(lang, rawValue) {
+	const value = normalizeIban(rawValue);
+	if (!value) return null;
+	const result = validateIban(value);
+	if (result.ok) return null;
+	if (result.reason === 'length') return t(lang, 'editor.ibanErrorLength', result);
+	if (result.reason === 'checksum') return t(lang, 'editor.ibanErrorChecksum');
+	return t(lang, 'editor.ibanErrorFormat');
+}
 
 function normalizeValue(method, rawValue) {
 	if (method === 'iban') return normalizeIban(rawValue);
@@ -36,7 +48,7 @@ function normalizeValue(method, rawValue) {
  *   array's order becomes the starting point for `state.order`, and
  *   whichever entry (if any) has `preferred: true` seeds `state.preferred`.
  */
-export function initEditor(root, lang, { prefill = null } = {}) {
+export function initEditor(root, lang, { prefill = null, onChange = null } = {}) {
 	const state = {
 		title: prefill?.title ?? '',
 		values: { satispay: '', revolut: '', paypal: '', iban: '' },
@@ -112,6 +124,7 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 	});
 	titleField.input.addEventListener('input', () => {
 		state.title = titleField.input.value;
+		notifyChange();
 	});
 	titleFieldSlot.replaceChildren(titleField.wrap);
 
@@ -141,6 +154,28 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 	}
 	function updateCreateButton() {
 		createBtn.disabled = disabled || filledCount() === 0;
+		notifyChange();
+	}
+
+	/** Coalesced "the form changed" signal (app.mjs saves the draft on it). */
+	let changeTimer = null;
+	function notifyChange() {
+		if (!onChange) return;
+		clearTimeout(changeTimer);
+		changeTimer = setTimeout(() => onChange(), 250);
+	}
+
+	/** The IBAN field and the holder field, while the IBAN popover is open. */
+	let ibanFieldRef = null;
+	let holderFieldRef = null;
+	/** Soft warning under the holder field: the IBAN is there, the name
+	 * isn't. Not blocking (some creators may not want it on the page), but
+	 * without it the payer types the name from memory and the bank's
+	 * Verification of Payee check may flag a mismatch (critique F17). */
+	function refreshHolderWarning() {
+		if (!holderFieldRef) return;
+		const missing = !!state.values.iban.trim() && !ibanProblem(lang, state.values.iban) && !state.holder.trim();
+		holderFieldRef.setWarning(missing ? t(lang, 'methods.iban.holderMissing') : null);
 	}
 
 	/** Removes `id` from wherever it sits in `order` and reinserts it at
@@ -195,7 +230,9 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 			ui.methodTile({
 				type: isCustomId(id) ? 'crypto' : id,
 				size: 56,
-				checked: isFilled(id),
+				// No green check on an IBAN that fails validation: the check
+				// would be the same false reassurance the field error fixes.
+				checked: isFilled(id) && !(id === 'iban' && ibanProblem(lang, state.values.iban)),
 				selected: isSelected,
 				letter: tileLetter(id),
 				preferred: state.preferred === id,
@@ -210,6 +247,7 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 	}
 
 	function renderTiles() {
+		notifyChange();
 		tilesEl.replaceChildren();
 		for (const id of tileIds()) tilesEl.appendChild(buildTile(id));
 		if (state.custom.length < MAX_CUSTOM) {
@@ -247,6 +285,15 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 			const value = state.values[method].trim();
 			f.setConfirmNode(value ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
 		};
+		// IBAN only: validated on blur (and when the popover opens on one
+		// already typed), never while typing, so a half-entered number
+		// doesn't shout at the user.
+		const showIbanProblem = () => {
+			const problem = ibanProblem(lang, state.values.iban);
+			if (problem) f.setError(problem);
+			return !!problem;
+		};
+		if (method === 'iban') ibanFieldRef = { field: f, showProblem: showIbanProblem };
 		f.input.addEventListener('input', () => {
 			state.values[method] = f.input.value;
 			refreshConfirm();
@@ -258,6 +305,13 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 			f.input.value = normalizeValue(method, f.input.value);
 			state.values[method] = f.input.value;
 			refreshConfirm();
+			if (method === 'iban') {
+				// No renderTilesInPlace() here: blur fires on the mousedown of
+				// a tile tap, and replacing that tile would swallow the click.
+				// The input handler already keeps the tile's check in sync.
+				showIbanProblem();
+				refreshHolderWarning();
+			}
 			// Not renderPopover(): this can fire mid-fill, as focus moves to a
 			// sibling field the caller is about to fill in too (Playwright's
 			// fill() does this; so does a user tabbing between fields) —
@@ -267,6 +321,7 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 			refreshFilledDependents();
 		});
 		refreshConfirm();
+		if (method === 'iban') showIbanProblem();
 		return f.wrap;
 	}
 
@@ -281,13 +336,18 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 			clearLabel: t(lang, 'editor.clearField'),
 		});
 		f.input.disabled = disabled;
+		holderFieldRef = f;
 		f.input.addEventListener('input', () => {
 			state.holder = f.input.value;
+			if (state.holder.trim()) refreshHolderWarning();
+			notifyChange();
 		});
 		f.input.addEventListener('blur', () => {
 			f.input.value = f.input.value.trim();
 			state.holder = f.input.value;
+			refreshHolderWarning();
 		});
+		refreshHolderWarning();
 		return f.wrap;
 	}
 
@@ -304,6 +364,7 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 		f.input.disabled = disabled;
 		f.input.addEventListener('input', () => {
 			state.names[method] = f.input.value;
+			notifyChange();
 		});
 		f.input.addEventListener('blur', () => {
 			f.input.value = f.input.value.trim();
@@ -344,6 +405,7 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 		labelField.input.addEventListener('input', () => {
 			entry.label = labelField.input.value;
 			renderTilesInPlace();
+			notifyChange();
 		});
 		labelField.input.addEventListener('blur', () => {
 			labelField.input.value = labelField.input.value.trim();
@@ -465,6 +527,8 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 		popoverWrap.replaceChildren();
 		preferredSlot = null;
 		suggestionSlot = null;
+		ibanFieldRef = null;
+		holderFieldRef = null;
 		if (!selected) return;
 
 		const arrow = document.createElement('span');
@@ -539,6 +603,7 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 			if (node) tilesEl.appendChild(node);
 		}
 		if (addBtn) tilesEl.appendChild(addBtn);
+		notifyChange();
 	}
 
 	/**
@@ -633,6 +698,21 @@ export function initEditor(root, lang, { prefill = null } = {}) {
 				const entry = findCustom(id);
 				return { method: 'crypto', value: entry?.value ?? '', cryptoType: entry?.label ?? '', preferred };
 			});
+		},
+		/**
+		 * Last check before Create/Save. An invalid IBAN blocks it: the
+		 * popover opens on IBAN with the error shown and the field focused.
+		 * @returns {boolean} whether the form can be submitted
+		 */
+		checkBeforeSubmit() {
+			if (!ibanProblem(lang, state.values.iban)) return true;
+			selected = 'iban';
+			renderTiles();
+			renderPopover();
+			const input = root.querySelector('#field-iban');
+			input?.focus();
+			input?.scrollIntoView({ block: 'center' });
+			return false;
 		},
 		setDisabled(value) {
 			disabled = value;

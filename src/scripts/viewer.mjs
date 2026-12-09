@@ -446,6 +446,41 @@ export function renderViewerError(container, kind, lang, { onRetry } = {}) {
 	document.title = `${t(lang, titleKey)} — dammeli`;
 }
 
+/**
+ * Fills the viewer's "loaded" state from a decrypted payload: heading,
+ * methods, footer. Shared by the real read-only page (app.mjs) and the
+ * creator's in-app preview (create-flow.mjs), so the preview is exactly
+ * what the payer will see.
+ */
+export function renderViewerPage(viewerRoot, payload, lang) {
+	viewerRoot.querySelector('[data-page-kicker]').replaceChildren(ui.microLabel(t(lang, 'viewer.kicker'), { tone: 'strong' }));
+
+	const titleEl = viewerRoot.querySelector('[data-page-title]');
+	titleEl.textContent = payload.title || t(lang, 'viewer.defaultTitle');
+
+	renderMethods(viewerRoot.querySelector('[data-methods]'), payload.methods, lang);
+
+	const footerEl = viewerRoot.querySelector('[data-viewer-footer]');
+	footerEl.replaceChildren();
+	const brand = document.createElement('b');
+	brand.className = 'ds-text-muted';
+	brand.textContent = 'dammeli';
+	footerEl.append(`${t(lang, 'viewer.footerPre')} `, brand, t(lang, 'viewer.footerPost'), document.createElement('br'));
+	// The "make your own" CTA lives in the topbar now (buildViewerTopBar),
+	// not here — seen without scrolling, instead of buried at the bottom.
+	const howItWorksLink = document.createElement('a');
+	howItWorksLink.href = '/how-it-works';
+	howItWorksLink.className = 'ds-text-accent';
+	howItWorksLink.textContent = t(lang, 'viewer.howItWorks');
+	footerEl.appendChild(howItWorksLink);
+	footerEl.append(' · ');
+	const privacyLink = document.createElement('a');
+	privacyLink.href = '/privacy';
+	privacyLink.className = 'ds-text-accent';
+	privacyLink.textContent = t(lang, 'privacy.title');
+	footerEl.appendChild(privacyLink);
+}
+
 /** Shows exactly one `[data-viewer-state="<state>"]` child, hides the rest. */
 export function showViewerState(root, state) {
 	for (const el of root.querySelectorAll('[data-viewer-state]')) {

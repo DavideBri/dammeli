@@ -4,6 +4,13 @@
 // write link the app was opened with (constraint C2, PLAN.md section 2).
 
 let firstShow = true;
+let currentScreen = null;
+let previousScreen = null;
+
+/** The screen shown before the current one (for "Back" from Your pages). */
+export function getPreviousScreen() {
+	return previousScreen;
+}
 
 /**
  * After the first screen (whatever boot() shows on load, where the
@@ -12,6 +19,10 @@ let firstShow = true;
  * got hidden and a screen reader announces nothing (WCAG 2.4.3).
  */
 export function showScreen(name) {
+	if (name !== currentScreen) {
+		previousScreen = currentScreen;
+		currentScreen = name;
+	}
 	let shown = null;
 	for (const el of document.querySelectorAll('[data-screen]')) {
 		el.hidden = el.dataset.screen !== name;

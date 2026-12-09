@@ -29,6 +29,8 @@ async function loadEditLink(editLink) {
 	};
 }
 
+let confirmSeq = 0;
+
 function renderRow(page, lang, fallbackName, onDeleted) {
 	const row = document.createElement('li');
 	row.className = 'ds-page-row';
@@ -91,18 +93,67 @@ function renderRow(page, lang, fallbackName, onDeleted) {
 	deleteBtn.setAttribute('aria-label', t(lang, 'common.delete'));
 	deleteBtn.title = t(lang, 'common.delete');
 	deleteBtn.appendChild(ui.icon('trash', { size: 18, strokeWidth: 2 }));
-	deleteBtn.addEventListener('click', async (event) => {
+	// Confirmation inside the row instead of the browser's confirm() and
+	// alert() (critique F40): those name the site, not the page, block the
+	// tab and look like phishing in some WebViews. The question, the error
+	// and both answers live under the row they are about.
+	let confirmBox = null;
+	function closeConfirm({ focusTrash = true } = {}) {
+		confirmBox?.remove();
+		confirmBox = null;
+		row.classList.remove('is-confirming');
+		deleteBtn.setAttribute('aria-expanded', 'false');
+		if (focusTrash) deleteBtn.focus();
+	}
+	function openConfirm() {
+		if (confirmBox) return;
+		row.classList.add('is-confirming');
+		deleteBtn.setAttribute('aria-expanded', 'true');
+		confirmBox = document.createElement('div');
+		confirmBox.className = 'ds-page-row__confirm';
+		confirmBox.setAttribute('role', 'group');
+		const ask = document.createElement('p');
+		ask.className = 'ds-page-row__confirm-text';
+		ask.id = `delete-ask-${++confirmSeq}`;
+		ask.textContent = t(lang, 'myPages.deleteAsk');
+		confirmBox.setAttribute('aria-labelledby', ask.id);
+		const error = document.createElement('p');
+		error.className = 'ds-field__error';
+		error.setAttribute('role', 'alert');
+		error.hidden = true;
+		const buttons = document.createElement('div');
+		buttons.className = 'ds-page-row__confirm-actions';
+		const cancel = ui.button({ text: t(lang, 'common.cancel'), variant: 'ghost', size: 'sm', onClick: () => closeConfirm() });
+		const confirmDelete = ui.button({ text: t(lang, 'common.delete'), variant: 'danger', size: 'sm' });
+		confirmDelete.addEventListener('click', async () => {
+			confirmDelete.disabled = true;
+			cancel.disabled = true;
+			error.hidden = true;
+			try {
+				const { idHex, wtHex } = await loadEditLink(page.editLink);
+				await api.deletePage(idHex, { wt: wtHex });
+				onDeleted(page.id);
+			} catch {
+				confirmDelete.disabled = false;
+				cancel.disabled = false;
+				error.textContent = t(lang, 'common.deleteError');
+				error.hidden = false;
+			}
+		});
+		confirmBox.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') closeConfirm();
+		});
+		buttons.append(cancel, confirmDelete);
+		confirmBox.append(ask, error, buttons);
+		row.appendChild(confirmBox);
+		// Cancel first: the safe answer is the one under the thumb/Enter.
+		cancel.focus();
+	}
+	deleteBtn.setAttribute('aria-expanded', 'false');
+	deleteBtn.addEventListener('click', (event) => {
 		event.preventDefault();
-		if (!confirm(t(lang, 'common.deleteConfirm'))) return;
-		deleteBtn.disabled = true;
-		try {
-			const { idHex, wtHex } = await loadEditLink(page.editLink);
-			await api.deletePage(idHex, { wt: wtHex });
-			onDeleted(page.id);
-		} catch {
-			deleteBtn.disabled = false;
-			alert(t(lang, 'common.deleteError'));
-		}
+		if (confirmBox) closeConfirm();
+		else openConfirm();
 	});
 	actions.appendChild(deleteBtn);
 

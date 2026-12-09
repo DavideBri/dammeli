@@ -1686,3 +1686,62 @@ h1.ds-top-bar__title-text {
 	color: var(--text-faint);
 	opacity: 1;
 }
+
+/* Inline delete confirmation in a Your pages row (critique F40). */
+.ds-page-row {
+	flex-wrap: wrap;
+}
+.ds-page-row.is-confirming {
+	background: var(--surface-card);
+}
+.ds-page-row__confirm {
+	flex: 1 0 100%;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--s-2) var(--s-3);
+	padding-bottom: var(--s-1);
+}
+.ds-page-row__confirm-text {
+	margin: 0;
+	font-size: var(--size-small);
+	color: var(--text-body);
+}
+.ds-page-row__confirm .ds-field__error {
+	flex: 1 0 100%;
+	order: 2;
+}
+.ds-page-row__confirm-actions {
+	display: flex;
+	gap: var(--s-2);
+	margin-left: auto;
+}
+
+/* Errors and warnings that wrap to two lines keep their icon on the
+   first line, not centred between them. */
+.ds-field__error,
+.ds-field__warn {
+	align-items: flex-start;
+}
+.ds-field__error > svg,
+.ds-field__warn > svg {
+	flex: none;
+	margin-top: 0.15em;
+}
+/* Missing holder (critique F17): a nudge, not an error. */
+.ds-field__warn {
+	display: inline-flex;
+	gap: var(--s-2);
+	font-size: var(--size-micro);
+	color: var(--text-muted);
+}
+.ds-field__warn > svg {
+	color: var(--warn);
+}
+/* The create/save error sits right above the button it is about (F5). */
+.ds-sticky__error {
+	display: flex;
+	margin: 0 0 var(--s-3);
+	font-size: var(--size-small);
+}

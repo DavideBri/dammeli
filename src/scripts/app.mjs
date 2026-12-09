@@ -17,11 +17,13 @@
 import { initEditor } from './editor.mjs';
 import { initCreateFlow } from './create-flow.mjs';
 import { initYourPages } from './your-pages.mjs';
-import { renderMethods, showViewerState, renderViewerError, viewerErrorKind } from './viewer.mjs';
+import { showViewerState, renderViewerError, viewerErrorKind, renderViewerPage } from './viewer.mjs';
 import * as api from '../lib/api.mjs';
 import { detectLang, t } from '../lib/i18n.mjs';
 import { getSavedTheme, setSavedTheme, applyTheme, effectiveTheme } from '../lib/theme.mjs';
-import { showScreen, navigateHard } from './screens.mjs';
+import { showScreen, navigateHard, getPreviousScreen } from './screens.mjs';
+import { createDraftStore } from '../lib/draft.mjs';
+import { assemblePayload } from '../lib/payload.mjs';
 import * as ui from './ui.mjs';
 
 /** Fetches and decrypts the page a `loadFromFragment` result points to. */
@@ -113,9 +115,23 @@ export async function boot() {
 	const yourPagesRoot = document.querySelector('[data-screen="your-pages"]');
 	const viewerRoot = document.querySelector('[data-screen="viewer"]');
 
+	// Set once a new page has been created in this document: from then on
+	// the editor still holds that page's values, so "New page" must start
+	// from a clean load instead of showing them again (critique F3/F4).
+	let createdHere = false;
 	const yourPages = initYourPages(yourPagesRoot, lang, {
-		onBack: () => showScreen('editor'),
-		onNew: () => showScreen('editor'),
+		// Back to wherever Your pages was opened from (the Created screen
+		// included), not always the editor.
+		onBack: () => {
+			const previous = getPreviousScreen();
+			showScreen(previous && previous !== 'your-pages' ? previous : 'editor');
+		},
+		// A truly new page: an edit session or a just-created page reload
+		// blank at "/" (navigateHard); a draft in progress is shown as is.
+		onNew: () => {
+			if (location.hash || createdHere) navigateHard('/');
+			else showScreen('editor');
+		},
 	});
 	const goToYourPages = () => yourPages.showAndRefresh();
 
@@ -124,8 +140,23 @@ export async function boot() {
 	if (!hash) {
 		editorRoot.hidden = false;
 		buildEditorTopBar(editorRoot, lang, { onPages: goToYourPages });
-		const editor = initEditor(editorRoot, lang);
-		initCreateFlow(editorRoot, editor, lang, { onPages: goToYourPages });
+		// The unsaved draft (src/lib/draft.mjs): restored here, saved on
+		// every change, cleared once the page exists.
+		const draft = createDraftStore();
+		const editor = initEditor(editorRoot, lang, {
+			prefill: draft.load(),
+			onChange: () => {
+				if (createdHere) return;
+				draft.save(assemblePayload(editor.getCards(), { title: editor.getTitle() }));
+			},
+		});
+		initCreateFlow(editorRoot, editor, lang, {
+			onPages: goToYourPages,
+			onCreated: () => {
+				createdHere = true;
+				draft.clear();
+			},
+		});
 		showScreen('editor');
 		return;
 	}
@@ -183,34 +214,8 @@ export async function boot() {
 	try {
 		const payload = await fetchPayload(dammeli, loaded);
 
-		viewerRoot.querySelector('[data-page-kicker]').replaceChildren(ui.microLabel(t(lang, 'viewer.kicker'), { tone: 'strong' }));
-
-		const titleEl = viewerRoot.querySelector('[data-page-title]');
-		titleEl.textContent = payload.title || t(lang, 'viewer.defaultTitle');
+		renderViewerPage(viewerRoot, payload, lang);
 		document.title = `${payload.title || t(lang, 'viewer.defaultTitle')} — dammeli`;
-
-		renderMethods(viewerRoot.querySelector('[data-methods]'), payload.methods, lang);
-
-		const footerEl = viewerRoot.querySelector('[data-viewer-footer]');
-		footerEl.replaceChildren();
-		const brand = document.createElement('b');
-		brand.className = 'ds-text-muted';
-		brand.textContent = 'dammeli';
-		footerEl.append(`${t(lang, 'viewer.footerPre')} `, brand, t(lang, 'viewer.footerPost'), document.createElement('br'));
-		// The "make your own" CTA lives in the topbar now (buildViewerTopBar),
-		// not here — seen without scrolling, instead of buried at the bottom.
-		const howItWorksLink = document.createElement('a');
-		howItWorksLink.href = '/how-it-works';
-		howItWorksLink.className = 'ds-text-accent';
-		howItWorksLink.textContent = t(lang, 'viewer.howItWorks');
-		footerEl.appendChild(howItWorksLink);
-		footerEl.append(' · ');
-		const privacyLink = document.createElement('a');
-		privacyLink.href = '/privacy';
-		privacyLink.className = 'ds-text-accent';
-		privacyLink.textContent = t(lang, 'privacy.title');
-		footerEl.appendChild(privacyLink);
-
 		showViewerState(viewerRoot, 'loaded');
 	} catch (error) {
 		// A 404 from the API and a failed AES-GCM decrypt (tampered or

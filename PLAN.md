@@ -288,7 +288,19 @@ Every card must have:
    created once and doesn't exist by default. Without this line, the
    PayPal card is a dead end for half the users.
 4. **Visual confirmation** after entry: icon plus last few characters. A
-   wrong IBAN is the worst possible failure.
+   wrong IBAN is the worst possible failure. So the IBAN is also checked
+   for its country's length and its mod-97 check digits
+   (`validateIban()` in `src/lib/normalize.mjs`), and an IBAN that fails
+   blocks Create/Save. A missing holder name only warns: it is optional,
+   but the payer's bank checks it (verification of payee).
+
+### Unsaved draft
+
+The editor's content is saved as it is typed to `sessionStorage`
+(`src/lib/draft.mjs`), not `localStorage`: it survives a reload or a
+trip to the banking app in the same tab, and is gone when the tab
+closes, so an IBAN never sits on the device longer than the session that
+typed it. Cleared once the page is created. Never sent anywhere.
 
 ### Contact-based methods (0.9)
 
