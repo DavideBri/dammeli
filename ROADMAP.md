@@ -568,9 +568,34 @@ undocked domain (0.1).
       jurisdiction regardless of where the bytes sit — narrows "where the
       data lives," doesn't resolve "which country's law applies"). The
       privacy page's "note on the private beta" (backup exists, restore
-      untested) is gone too, now that both are actually true. Still open:
-      the Netlify environment variable cutover itself (can't be done from
-      here — no Netlify dashboard access)
+      untested) is gone too, now that both are actually true. Netlify's
+      environment variables were set and the cutover verified end to end
+      on both `develop`'s branch deploy and production (damme.li): a real
+      page created, read back from a fresh browser context, and deleted,
+      confirmed at every step (200 → 204 → 404) with nothing left behind.
+- [x] **Fixed a real data-integrity bug the migration above introduced**:
+      found when a creator's own read and edit links both started
+      failing right after the cutover. The migration script fetched
+      Supabase rows with a plain `select=id,...`, and PostgREST serializes
+      a `bigint` id as a bare JSON number — `JSON.parse` silently loses
+      precision above 2^53, exactly the range these ids live in (derived
+      from a hash, spread uniformly over the full signed 64-bit range).
+      Nearly every migrated row ended up stored under a slightly wrong
+      id, unreachable from its real link. The first migration's own
+      verification pass didn't catch it: it re-derived the same corrupted
+      id for both the write and the read-back check, so it was internally
+      consistent but never compared against a real id from an actual
+      link. Fixed by casting `id::text` in the Supabase query — Postgres
+      returns it as a JSON string, which `JSON.parse` never touches — and
+      the script now throws if a fetched id isn't a well-formed decimal
+      string. Re-migrated and this time verified against the true id
+      decoded from the reporting user's own link, not a re-derived one.
+      The 26 original rows (now at wrong ids) were left in place rather
+      than touched by the same script that had just gotten it wrong, then
+      removed in a separate, explicitly confirmed step: every id in D1
+      was diffed against the real id list from Supabase first, and only
+      the 26 that matched no real id were deleted, one id at a time, not
+      a blanket wipe of the table
 - [ ] Encrypted database backup, on a different provider
 - [ ] **Restore tested at least once**
 - [ ] Disk space alert
