@@ -17,13 +17,13 @@
 import { initEditor } from './editor.mjs';
 import { initCreateFlow } from './create-flow.mjs';
 import { initYourPages } from './your-pages.mjs';
-import { pagesButton, editButton, fetchPayload } from './page-view.mjs';
+import { pagesButton, editButton, fetchPayload, goEdit, cameFromApp, openOnNextLoad, takeOpenOnLoad } from './page-view.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { showViewerState, renderViewerError, viewerErrorKind, renderViewerPage } from './viewer.mjs';
 import * as api from '../lib/api.mjs';
 import { detectLang, t } from '../lib/i18n.mjs';
 import { getSavedTheme, setSavedTheme, applyTheme, effectiveTheme } from '../lib/theme.mjs';
-import { showScreen, setBaseScreen, navigateHard } from './screens.mjs';
+import { showScreen, setBaseScreen, navigateHard, setReviver, reviveCurrent } from './screens.mjs';
 import { createDraftStore } from '../lib/draft.mjs';
 import { assemblePayload } from '../lib/payload.mjs';
 import * as ui from './ui.mjs';
@@ -50,7 +50,7 @@ function showViewerError(viewerRoot, lang, kind, { topBar = true } = {}) {
  * bookmark read as "save this page" and said nothing about whether any
  * pages existed. In edit mode the bar says what this screen is (F3).
  */
-function buildEditorTopBar(editorRoot, lang, { onPages, count = 0, title } = {}) {
+function buildEditorTopBar(editorRoot, lang, { onPages, count = 0, title, onBack } = {}) {
 	const themeIcon = () => (effectiveTheme() === 'dark' ? 'sun' : 'moon');
 	const themeLabel = () => (effectiveTheme() === 'dark' ? t(lang, 'nav.themeLight') : t(lang, 'nav.themeDark'));
 
@@ -64,8 +64,11 @@ function buildEditorTopBar(editorRoot, lang, { onPages, count = 0, title } = {})
 				render();
 			},
 		});
-		const right = count > 0 ? [pagesButton(lang, count, onPages), themeBtn] : [themeBtn];
-		const { header } = ui.topBar({ title, right });
+		// Edit mode is a task with a way out (the arrow, critique F2): the
+		// theme switch stays on the home, where there is room for it (F3).
+		const right = [count > 0 ? pagesButton(lang, count, onPages) : null, onBack ? null : themeBtn].filter(Boolean);
+		const { header } = ui.topBar({ title, right, onBack, backLabel: t(lang, 'nav.back') });
+		if (onBack) header.classList.add('ds-top-bar--edit');
 		editorRoot.querySelector('[data-topbar-editor]').replaceChildren(header);
 	}
 	render();
@@ -89,8 +92,12 @@ function buildViewerTopBar(viewerRoot, lang, { own = null } = {}) {
 	// recurring, slowly, for as long as a visitor lingers on someone
 	// else's payment page without noticing this button exists.
 	createCta.classList.add('viewer-create-cta');
-	const right = own ? [editButton(lang, () => navigateHard(own.editLink)), createCta] : [createCta];
+	// Back from edit mode returns here (the read link reloads the viewer).
+	const right = own ? [editButton(lang, () => goEdit(own.id, own.editLink, { mark: false })), createCta] : [createCta];
 	const { header, titleWrap } = ui.topBar({ right });
+	// On the narrowest phones the creator's own view drops the wordmark,
+	// not the word "Modifica" (critique F6): "Fanne una tua" still leads home.
+	if (own) header.classList.add('ds-top-bar--own');
 	titleWrap.querySelector('.ds-wordmark-link')?.addEventListener('click', (event) => {
 		// Same reasoning as the "how it works"/"privacy" footer links: this
 		// page and "/" share a path, only the fragment differs, so a plain
@@ -179,6 +186,29 @@ export async function boot() {
 			},
 		});
 		setBaseScreen('editor');
+
+		// Back out of edit mode lands on the entry it was opened from: an
+		// earlier document's, redrawn here (critique F1). Only page ids
+		// travel in history state, never a key.
+		const openFromList = (saved) => {
+			history.replaceState(null, '');
+			yourPages.show();
+			yourPages.open(saved);
+		};
+		setReviver('your-pages', () => yourPages.revive());
+		setReviver('created', (state) => {
+			const saved = store.get(state.ref);
+			if (!saved) return false;
+			// The screen right after creating had nothing of the app
+			// behind it: rebuilt as list, then page, so Back stays in.
+			if (state.base) openFromList(saved);
+			else yourPages.open(saved, { replace: true });
+			return true;
+		});
+		const openId = takeOpenOnLoad();
+		const toOpen = openId ? store.get(openId) : null;
+		if (toOpen) openFromList(toOpen);
+		else reviveCurrent();
 		return;
 	}
 
@@ -197,7 +227,23 @@ export async function boot() {
 		// changing something that already exists.
 		editorRoot.hidden = false;
 		const pageId = dammeli.toHex(loaded.id);
-		buildEditorTopBar(editorRoot, lang, { onPages: goToYourPages, count: yourPages.count(), title: t(lang, 'edit.topTitle') });
+		// The way out of edit mode (critique F1/F2): Back to where it was
+		// opened from in this tab (share view, list, payer view), else to
+		// this page's share view, if this browser keeps it.
+		const leaveEdit = (steps = 1) => {
+			if (cameFromApp(pageId)) {
+				history.go(-steps);
+				return;
+			}
+			if (store.get(pageId)) openOnNextLoad(pageId);
+			navigateHard('/');
+		};
+		buildEditorTopBar(editorRoot, lang, {
+			onPages: goToYourPages,
+			count: yourPages.count(),
+			title: t(lang, 'edit.topTitle'),
+			onBack: () => leaveEdit(1),
+		});
 
 		// The form itself (initEditor()'s DOM) doesn't exist yet: only the
 		// fetch/decrypt below builds it, so a loader stands in meanwhile.
@@ -230,9 +276,14 @@ export async function boot() {
 		// (critique F6): opening another page or the list no longer loses
 		// them silently.
 		const editDraft = createDraftStore(globalThis.sessionStorage, `dammeli:draft:${pageId}`);
+		const undoDraft = createDraftStore(globalThis.sessionStorage, `dammeli:draft:${pageId}:undo`);
 		const saved = editDraft.load();
 		const restored = saved && JSON.stringify(saved) !== JSON.stringify(payload) ? saved : null;
 		if (!restored) editDraft.clear();
+		// Discarded just now: kept for one load, so "Annulla" can bring
+		// it back (critique F13).
+		const discarded = restored ? null : undoDraft.load();
+		undoDraft.clear();
 
 		loadingEl.hidden = true;
 		formEl.hidden = false;
@@ -241,25 +292,34 @@ export async function boot() {
 			onChange: () => editDraft.save(assemblePayload(editor.getCards(), { title: editor.getTitle() })),
 		});
 		showEditIntro(editorRoot, lang, payload.title);
-		if (restored) {
-			const note = editorRoot.querySelector('[data-edit-draft-note]');
-			const discard = ui.button({
-				variant: 'ghost',
-				size: 'sm',
-				text: t(lang, 'edit.discard'),
-				onClick: () => {
-					editDraft.clear();
-					location.reload();
-				},
-			});
-			note.replaceChildren(ui.notice({ tone: 'neutral', iconName: 'info', body: t(lang, 'edit.draftRestored') }), discard);
+		const note = editorRoot.querySelector('[data-edit-draft-note]');
+		/** One notice, its action inside it, under its own words. */
+		const showDraftNote = (body, actionText, onAction) => {
+			const box = ui.notice({ tone: 'neutral', iconName: 'info', body });
+			const action = ui.button({ variant: 'ghost', size: 'sm', text: actionText, onClick: onAction });
+			action.classList.add('ds-notice__action');
+			box.querySelector('.ds-notice__text').appendChild(action);
+			note.replaceChildren(box);
 			note.className = 'edit-draft-note';
 			note.hidden = false;
+		};
+		if (restored) {
+			showDraftNote(t(lang, 'edit.draftRestored'), t(lang, 'edit.discard'), () => {
+				undoDraft.save(editDraft.load() ?? restored);
+				editDraft.clear();
+				location.reload();
+			});
+		} else if (discarded) {
+			showDraftNote(t(lang, 'edit.discarded'), t(lang, 'edit.undoDiscard'), () => {
+				editDraft.save(discarded);
+				location.reload();
+			});
 		}
 		initCreateFlow(editorRoot, editor, lang, {
 			localPages: store,
 			existingPage: loaded,
 			onPages: goToYourPages,
+			onLeave: leaveEdit,
 			onSaved: () => {
 				editDraft.clear();
 				editorRoot.querySelector('[data-edit-draft-note]').hidden = true;

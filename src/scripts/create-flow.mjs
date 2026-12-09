@@ -10,8 +10,8 @@ import { assemblePayload } from '../lib/payload.mjs';
 import * as api from '../lib/api.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { t } from '../lib/i18n.mjs';
-import { setBaseScreen, pushScreen, popScreen, navigateHard } from './screens.mjs';
-import { renderPageScreen } from './page-view.mjs';
+import { setBaseScreen, pushScreen, popScreen } from './screens.mjs';
+import { renderPageScreen, goEdit } from './page-view.mjs';
 
 /** Shown in the sticky bar right above the Create button (index.astro),
  * role="alert": never below the fold, always announced (critique F5). */
@@ -42,7 +42,7 @@ export function initCreateFlow(
 	editorRoot,
 	editor,
 	lang,
-	{ localPages = createLocalPagesStore(), existingPage = null, onPages, onCreated, onSaved } = {},
+	{ localPages = createLocalPagesStore(), existingPage = null, onPages, onCreated, onSaved, onLeave } = {},
 ) {
 	const button = editorRoot.querySelector('[data-create]');
 	if (!button) return;
@@ -112,6 +112,8 @@ export function initCreateFlow(
 					onPages,
 					// The editor underneath is this same page: Back to it.
 					onEdit: () => popScreen(),
+					// The arrow leaves edit mode, to where it was opened from.
+					onLeave: () => onLeave?.(2),
 				});
 				savedRender();
 				pushScreen('created', savedRender);
@@ -156,7 +158,7 @@ export function initCreateFlow(
 				// Its own edit link, in edit mode (PUT): going back to this
 				// create-mode editor and pressing Create again made a second,
 				// duplicate page (critique F3).
-				onEdit: () => navigateHard(editUrl),
+				onEdit: () => goEdit(id, editUrl, { mark: kept }),
 			});
 			// The Created screen replaces the editor as the place Back
 			// returns to: the form below still holds the page just made.

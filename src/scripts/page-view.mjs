@@ -14,7 +14,7 @@
 import * as api from '../lib/api.mjs';
 import { renderQrCode } from '../lib/qr.mjs';
 import { t } from '../lib/i18n.mjs';
-import { pushScreen, popScreen, navigateHard } from './screens.mjs';
+import { pushScreen, replaceScreen, popScreen, navigateHard, markCurrent } from './screens.mjs';
 import { renderViewerPage, showViewerState, methodLabel, viewerErrorKind } from './viewer.mjs';
 import * as ui from './ui.mjs';
 
@@ -145,6 +145,46 @@ export function pagesButton(lang, count, onClick) {
 	return el;
 }
 
+/* Where edit mode returns to (critique F1/F2). Following an edit link
+ * reloads the app, so this tab remembers, by page id only, that it came
+ * from inside the app: edit mode's back arrow then steps Back to it. */
+const RETURN_KEY = 'dammeli:returnTo';
+const OPEN_KEY = 'dammeli:open';
+
+function session() {
+	try {
+		return globalThis.sessionStorage ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/** Leaves for a page's edit link, so that Back comes back here. */
+export function goEdit(pageId, editLink, { mark = true } = {}) {
+	if (mark) markCurrent('created', pageId);
+	session()?.setItem(RETURN_KEY, pageId);
+	navigateHard(editLink);
+}
+
+/** Whether this edit session was opened from inside the app in this tab. */
+export function cameFromApp(pageId) {
+	return session()?.getItem(RETURN_KEY) === pageId && history.length > 1;
+}
+
+/** Asks the next home load to open this page's share view (an edit link
+ * opened directly has nothing in the app to step Back to). */
+export function openOnNextLoad(pageId) {
+	session()?.setItem(OPEN_KEY, pageId);
+}
+
+/** The page id a home load should open, once. */
+export function takeOpenOnLoad() {
+	const s = session();
+	const id = s?.getItem(OPEN_KEY) ?? null;
+	s?.removeItem(OPEN_KEY);
+	return id;
+}
+
 let confirmSeq = 0;
 let renderSeq = 0;
 
@@ -244,8 +284,9 @@ function editLinkControl(lang, editUrl) {
  * @param {{id: string, title: string, readUrl: string, editUrl: string, methods: string[], savedAt?: number}} opts.page
  * @param {object} [opts.payload] known when just created or saved
  * @param {boolean} [opts.kept] whether this browser saved it to Your pages
+ * @param {Function} [opts.onLeave] saved mode: leaves edit mode (back arrow)
  */
-export function renderPageScreen(root, lang, { mode, page, payload = null, kept = true, store, onEdit, onPages, onDeleted }) {
+export function renderPageScreen(root, lang, { mode, page, payload = null, kept = true, store, onEdit, onPages, onDeleted, onLeave }) {
 	const isManage = mode === 'manage';
 	// Which page this root shows now: a late answer about another page
 	// (a slow 404 after Back and a second tap) must not touch it.
@@ -253,9 +294,9 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 	root.dataset.pageToken = token;
 	const current = () => root.dataset.pageToken === token;
 	const { header } = ui.topBar({
-		onBack: isManage ? () => popScreen() : undefined,
+		onBack: isManage ? () => popScreen() : mode === 'saved' ? onLeave : undefined,
 		backLabel: t(lang, 'nav.back'),
-		wordmarkFallback: !isManage,
+		wordmarkFallback: mode === 'created',
 		right: [
 			editButton(lang, () => {
 				// Offline, following the edit link would land on the
@@ -290,6 +331,7 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 	live.hidden = false;
 	gone.hidden = true;
 	gone.replaceChildren();
+	root.querySelector('.created-intro .page-alert')?.remove();
 
 	root.querySelector('[data-copy-link-btn]').replaceChildren(
 		ui.copyFeedbackButton({
@@ -313,7 +355,7 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 			onClick: () => window.open(buildWhatsAppUrl(lang, page.readUrl, page.title), '_blank', 'noopener,noreferrer'),
 		}),
 	);
-	root.querySelector('[data-qr]').replaceChildren(renderQrCode(page.readUrl));
+	root.querySelector('[data-qr]').replaceChildren(renderQrCode(page.readUrl, { label: t(lang, 'qr.label') }));
 	root.querySelector('[data-qr-hint]').replaceChildren(ui.microLabel(t(lang, 'created.qrHint')));
 
 	// Where this page lives from now on (critique F4), said at the one
@@ -321,19 +363,43 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 	// keep it, the edit link is the only way back to it (critique F8).
 	const keptEl = root.querySelector('[data-page-kept]');
 	keptEl.replaceChildren();
-	if (!isManage && kept) {
+	// Not kept: the warning goes above "Copia link", before anything
+	// that reads as "all done" (critique F18).
+	root.querySelector('[data-page-warn]').replaceChildren();
+	if (mode === 'created' && kept) {
+		// Said once, when the page is made; a saved edit already lives
+		// there (critique F14). The browser can still clear it: the
+		// detail is one tap away, as in the list (critique F8).
 		const p = document.createElement('p');
-		p.className = 'page-kept';
+		p.className = 'page-kept__line';
 		const link = document.createElement('button');
 		link.type = 'button';
 		link.className = 'ds-link-btn';
 		link.textContent = t(lang, 'nav.yourPages');
 		link.addEventListener('click', onPages);
 		p.append(`${t(lang, 'page.keptHere')} `, link, '.');
-		keptEl.appendChild(p);
-	} else if (!isManage) {
-		keptEl.append(ui.notice({ tone: 'keep', iconName: 'circle-alert', body: t(lang, 'page.notKept') }), editLinkControl(lang, page.editUrl));
+		const details = document.createElement('details');
+		details.className = 'page-kept__more';
+		const summary = document.createElement('summary');
+		summary.className = 'page-kept__summary your-pages-note__more';
+		summary.textContent = t(lang, 'myPages.noticeMore');
+		const body = document.createElement('p');
+		body.className = 'page-kept__body';
+		body.textContent = t(lang, 'myPages.noticeDetail');
+		details.append(summary, body);
+		const wrap = document.createElement('div');
+		wrap.className = 'page-kept';
+		wrap.append(p, details);
+		keptEl.appendChild(wrap);
+	} else if (!isManage && !kept) {
+		root.querySelector('[data-page-warn]').append(
+			ui.notice({ tone: 'keep', iconName: 'circle-alert', title: t(lang, 'page.notKeptTitle'), body: t(lang, 'page.notKept') }),
+			editLinkControl(lang, page.editUrl),
+		);
 	}
+	// A saved edit keeps the same link, already sent: the QR is the
+	// rarest need here, so it steps aside (critique F14).
+	root.querySelector('.created-qr-card').hidden = mode === 'saved';
 
 	// Preview: the payload is in hand right after creating or saving; a
 	// page opened from the list fetches it, which also tells whether it
@@ -403,8 +469,13 @@ function showGone(root, lang, page, { store, onDeleted }) {
 			onDeleted();
 		},
 	});
-	gone.replaceChildren(ui.notice({ tone: 'keep', iconName: 'circle-alert', title: title.textContent, body: text.textContent }), remove);
+	const note = ui.notice({ tone: 'keep', iconName: 'circle-alert', title: title.textContent, body: text.textContent });
+	note.classList.add('ds-notice--stacked');
+	gone.replaceChildren(note, remove);
 	gone.hidden = false;
+	// The link no longer leads anywhere: shown struck through, not as if
+	// it could still be sent (critique F12).
+	root.querySelector('.created-summary__link')?.classList.add('created-summary__link--dead');
 	root.querySelector('[data-created-badge]').replaceChildren();
 	// Nothing left to edit: Modifica would only reach the error page.
 	root.querySelector('[data-topbar-created] .ds-top-bar__text-btn')?.remove();
@@ -442,7 +513,7 @@ function showInlineAlert(root, message) {
  * saved before 0.7 have no stored share link: it is derived locally and
  * kept, so the payer view can recognise them too (critique F17).
  */
-export async function openSavedPage(lang, saved, { store, onPages }) {
+export async function openSavedPage(lang, saved, { store, onPages, replace = false }) {
 	const root = document.querySelector('[data-screen="created"]');
 	let readLink = saved.readLink;
 	let broken = false;
@@ -474,12 +545,13 @@ export async function openSavedPage(lang, saved, { store, onPages }) {
 			page,
 			store,
 			onPages,
-			onEdit: () => navigateHard(saved.editLink),
+			onEdit: () => goEdit(page.id, saved.editLink),
 			onDeleted: () => popScreen(),
 		});
 		if (broken) showGone(root, lang, page, { store, onDeleted: () => popScreen() });
 		return true;
 	};
-	render();
-	pushScreen('created', render);
+	if (!render()) return false;
+	(replace ? replaceScreen : pushScreen)('created', render, page.id);
+	return true;
 }

@@ -6,9 +6,10 @@
 // tap further (critique F5). Deleting lives there too, not in the row.
 
 import { copyText } from '../lib/clipboard.mjs';
+import * as api from '../lib/api.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { t } from '../lib/i18n.mjs';
-import { pushScreen } from './screens.mjs';
+import { pushScreen, replaceScreen } from './screens.mjs';
 import { methodLabel } from './viewer.mjs';
 import { relativeSavedDate, openSavedPage } from './page-view.mjs';
 import * as ui from './ui.mjs';
@@ -24,18 +25,38 @@ function rowName(page, lang) {
 	return page.title || t(lang, 'myPages.untitledName');
 }
 
-function rowWhen(page, lang) {
+/** When it was last changed. Pages sharing a name (or untitled) also
+ * get the time, so two rows never read the same (critique F11). */
+function rowWhen(page, lang, sameName) {
 	if (typeof page.savedAt !== 'number') return null;
 	const when = relativeSavedDate(page.savedAt, lang);
-	if (!when || page.title) return when;
+	if (!when) return null;
+	if (page.title && !sameName) return t(lang, 'myPages.changedWhen', { when });
 	const time = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(page.savedAt);
-	return t(lang, 'myPages.untitledAt', { when, time });
+	return t(lang, 'myPages.changedAt', { when, time });
+}
+
+/* Which saved pages still exist, asked once per page per visit (critique
+ * F5): a row for a deleted page said nothing until opened, and its copy
+ * button handed out a dead link. Only the page id goes over the wire. */
+const existence = new Map();
+function checkExists(id) {
+	if (!existence.has(id)) {
+		existence.set(
+			id,
+			api.getPage(id).then(
+				() => true,
+				(error) => (error?.status === 404 ? false : null),
+			),
+		);
+	}
+	return existence.get(id);
 }
 
 /** Marks of the methods and when it was last saved (critique F31). */
-function buildRowMeta(page, lang) {
+function buildRowMeta(page, lang, sameName) {
 	const methods = Array.isArray(page.methods) ? page.methods : [];
-	const when = rowWhen(page, lang);
+	const when = rowWhen(page, lang, sameName);
 	if (methods.length === 0 && !when) return null;
 	const meta = document.createElement('span');
 	meta.className = 'ds-page-row__meta';
@@ -66,9 +87,10 @@ function buildRowMeta(page, lang) {
  * long-press "copy link" or "share" on an <a> handed out write access by
  * accident (critique F21).
  */
-function renderRow(page, lang, onOpen) {
+function renderRow(page, lang, onOpen, sameName, check) {
 	const row = document.createElement('li');
 	row.className = 'ds-page-row';
+	let gone = false;
 
 	const main = document.createElement('button');
 	main.type = 'button';
@@ -79,7 +101,7 @@ function renderRow(page, lang, onOpen) {
 	name.className = 'ds-page-row__name';
 	name.textContent = rowName(page, lang);
 	text.appendChild(name);
-	const meta = buildRowMeta(page, lang);
+	const meta = buildRowMeta(page, lang, sameName);
 	if (meta) text.appendChild(meta);
 	const chevron = ui.icon('chevron-right', { size: 20, strokeWidth: 2.25 });
 	chevron.classList.add('ds-page-row__chevron');
@@ -99,7 +121,8 @@ function renderRow(page, lang, onOpen) {
 	let fallback = null;
 	copyBtn.addEventListener('click', async () => {
 		const link = page.readLink;
-		if (!link) return onOpen(page);
+		// A dead link is never copied: the page view says what happened.
+		if (!link || gone) return onOpen(page);
 		const ok = await copyText(link);
 		copyBtn.replaceChildren(ui.icon(ok ? 'check' : 'circle-alert', { size: 18, strokeWidth: 2 }));
 		ui.announce(ok ? t(lang, 'created.linkCopied') : t(lang, 'myPages.copyManual'));
@@ -122,19 +145,36 @@ function renderRow(page, lang, onOpen) {
 		}
 	});
 	row.appendChild(copyBtn);
+
+	// Asked only while the list is on screen: loading the app must not
+	// call the server about every saved page.
+	if (check) checkExists(page.id).then((exists) => {
+		if (exists !== false || !row.isConnected) return;
+		gone = true;
+		row.classList.add('ds-page-row--gone');
+		const flag = document.createElement('span');
+		flag.className = 'ds-page-row__gone';
+		flag.textContent = t(lang, 'myPages.gone');
+		text.appendChild(flag);
+		const goneLabel = t(lang, 'myPages.openGoneOf', { name: rowName(page, lang) });
+		copyBtn.setAttribute('aria-label', goneLabel);
+		copyBtn.title = goneLabel;
+		copyBtn.replaceChildren(ui.icon('circle-alert', { size: 18, strokeWidth: 2 }));
+	});
 	return row;
 }
 
 export function initYourPages(root, lang, { store = createLocalPagesStore(), onNew } = {}) {
 	const list = root.querySelector('[data-your-pages-list]');
-	const open = (page) => openSavedPage(lang, page, { store, onPages: () => showList() });
+	const open = (page, opts = {}) => openSavedPage(lang, page, { store, onPages: () => showList(), ...opts });
 
+	const newBtn = ui.iconButton({ iconName: 'plus', label: t(lang, 'nav.newPage'), onClick: onNew });
 	const { header } = ui.topBar({
 		title: t(lang, 'myPages.title'),
 		titleTag: 'h1',
 		onBack: () => history.back(),
 		backLabel: t(lang, 'nav.back'),
-		right: [ui.iconButton({ iconName: 'plus', label: t(lang, 'nav.newPage'), onClick: onNew })],
+		right: [newBtn],
 	});
 	root.querySelector('[data-topbar-your-pages]').replaceChildren(header);
 
@@ -142,7 +182,11 @@ export function initYourPages(root, lang, { store = createLocalPagesStore(), onN
 
 	function render() {
 		const pages = store.recent();
+		const check = !root.hidden;
 		noticeWrap.replaceChildren(buildStorageNote(lang));
+		// Empty, the list's own button is the one way to a new page: the
+		// bar's + said the same thing twice (critique F15).
+		newBtn.hidden = pages.length === 0;
 		if (pages.length === 0) {
 			// An <li>: the list is a <ul>, and a <div> straight inside one is
 			// invalid markup that screen readers announce oddly.
@@ -157,7 +201,12 @@ export function initYourPages(root, lang, { store = createLocalPagesStore(), onN
 			return;
 		}
 		noticeWrap.hidden = false;
-		list.replaceChildren(...pages.map((page) => renderRow(page, lang, open)));
+		const names = new Map();
+		for (const page of pages) {
+			const key = rowName(page, lang);
+			names.set(key, (names.get(key) ?? 0) + 1);
+		}
+		list.replaceChildren(...pages.map((page) => renderRow(page, lang, open, names.get(rowName(page, lang)) > 1, check)));
 	}
 
 	function showList() {
@@ -177,7 +226,17 @@ export function initYourPages(root, lang, { store = createLocalPagesStore(), onN
 	});
 
 	render();
-	return { show: showList, open, count: () => store.list().length };
+	return {
+		show: showList,
+		open,
+		count: () => store.list().length,
+		// Redraws the list in place of an entry left by an earlier document.
+		revive: () => {
+			render();
+			replaceScreen('your-pages');
+			return true;
+		},
+	};
 }
 
 /**

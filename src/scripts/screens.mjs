@@ -60,6 +60,9 @@ export function navigateHard(url) {
 		target.origin === current.origin && target.pathname === current.pathname && target.search === current.search;
 	if (samePage) {
 		location.hash = target.hash;
+		// A fresh start: a reload keeps the entry's state, which would
+		// otherwise redraw the screen it named (see reviveCurrent).
+		history.replaceState(null, '');
 		location.reload();
 	} else {
 		location.href = url;
@@ -86,7 +89,16 @@ let baseScreen = null;
 let baseRender = null;
 let seq = 0;
 const renders = new Map();
+const revivers = new Map();
 let popBound = false;
+
+/** Redraws an entry left by an earlier document of this tab (after a
+ * reload, e.g. Back out of edit mode), from its screen name and `ref`
+ * (a page id, never a key). True when it drew something. */
+function revive(state) {
+	const reviver = state?.dammeliScreen && state.doc !== DOC ? revivers.get(state.dammeliScreen) : null;
+	return Boolean(reviver?.(state));
+}
 
 function bindPop() {
 	if (popBound) return;
@@ -99,10 +111,30 @@ function bindPop() {
 				showScreen(state.dammeliScreen);
 				return;
 			}
+			// Its page is gone (Forward after a delete): step back to the
+			// screen it was opened from, the list, not the base (F16).
+			history.back();
+			return;
 		}
+		if (revive(state)) return;
 		if (baseRender?.() === false) return;
 		if (baseScreen) showScreen(baseScreen);
 	});
+}
+
+/**
+ * How to redraw `name` from an entry of an earlier document. `fn(state)`
+ * draws it with replaceScreen() and returns true, or returns false.
+ */
+export function setReviver(name, fn) {
+	revivers.set(name, fn);
+}
+
+/** At boot: redraws the entry this document opened on, if an earlier
+ * document of this tab left a screen there. */
+export function reviveCurrent() {
+	bindPop();
+	return revive(history.state);
 }
 
 /**
@@ -120,12 +152,31 @@ export function setBaseScreen(name, render = null) {
 /** Opens a screen on top of the current one, with its own history entry.
  * `render` redraws its content when Back/Forward returns to it; it can
  * return false when that content no longer exists. */
-export function pushScreen(name, render = null) {
+export function pushScreen(name, render = null, ref = null) {
 	bindPop();
 	const id = ++seq;
 	if (render) renders.set(id, render);
-	history.pushState({ dammeliScreen: name, doc: DOC, id }, '');
+	history.pushState({ dammeliScreen: name, doc: DOC, id, ref }, '');
 	showScreen(name);
+}
+
+/** Like pushScreen, in place of the current entry (a revived one). */
+export function replaceScreen(name, render = null, ref = null) {
+	bindPop();
+	const id = ++seq;
+	if (render) renders.set(id, render);
+	history.replaceState({ dammeliScreen: name, doc: DOC, id, ref }, '');
+	showScreen(name);
+}
+
+/** Names the current entry before leaving the document (to edit a page):
+ * Back to it then reopens that page's share view (critique F1). */
+export function markCurrent(name, ref) {
+	const state = history.state ?? {};
+	// `base`: the entry had no screen of its own (the one right after
+	// creating a page), so nothing of the app's lies behind it.
+	const base = !state.dammeliScreen;
+	history.replaceState({ ...state, dammeliScreen: name, doc: state.doc ?? DOC, id: state.id ?? 0, ref, base }, '');
 }
 
 /** Closes the screen on top: the same as the browser's Back. */

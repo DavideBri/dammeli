@@ -691,9 +691,11 @@
 .ds-pay-btn__note {
 	font-family: var(--font-mono);
 	font-size: var(--size-micro);
-	/* Secondary text takes the row's own ink, softened, never a grey that
-	   would sink into a strong tint. */
-	color: color-mix(in srgb, var(--tint-ink, var(--text-muted)) 80%, transparent);
+	/* Secondary text takes the row's own ink, never a grey that would
+	   sink into a strong tint. Full strength: softened, it fell to 3.8:1
+	   on dark PayPal blue (critique F19); size and mono already mark it
+	   as secondary. */
+	color: var(--tint-ink, var(--text-muted));
 	/* Wraps instead of truncating: a crypto address or a long handle is
 	 * exactly what the payer needs to check character by character. */
 	overflow-wrap: anywhere;
@@ -2258,12 +2260,94 @@ h1.ds-top-bar__title-text {
 .page-alert {
 	margin: var(--s-2) 0 0;
 }
+/* The creator's own payer view on the narrowest phones keeps the word
+   "Modifica" and lets the wordmark go (F6): "Fanne una tua" leads home. */
 @media (max-width: 379px) {
-	[data-topbar-viewer] .ds-top-bar__text-btn-label {
+	.ds-top-bar--own .ds-top-bar__title {
 		display: none;
 	}
-	[data-topbar-viewer] .ds-top-bar__text-btn {
-		min-width: 44px;
-		justify-content: center;
+	.ds-top-bar--own .ds-top-bar__right {
+		flex: 1;
+		justify-content: space-between;
 	}
+	/* Room between the wordmark and "Le tue pagine" (F7): the wordmark
+	   never shrinks under its buttons. */
+	.ds-top-bar {
+		gap: var(--s-3);
+	}
+	.ds-top-bar__title:has(> .ds-wordmark-link) {
+		min-width: max-content;
+	}
+	.ds-top-bar__right {
+		gap: 0;
+	}
+	/* Edit mode keeps arrow and "Modifica" whole at 320 (F3): the arrow
+	   already leads back, the pages button waits for wider screens. */
+	.ds-top-bar--edit .ds-top-bar__right {
+		display: none;
+	}
+}
+
+/* An action inside a notice sits under its words (F13). */
+.ds-notice__action {
+	display: flex;
+	width: fit-content;
+	min-width: 0;
+	min-height: 44px;
+	margin: 0;
+	padding-inline: 0;
+	justify-content: flex-start;
+	color: var(--text-strong);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 3px;
+}
+/* A notice whose title is a line of its own (F12). */
+.ds-notice--stacked .ds-notice__title {
+	display: block;
+	margin-bottom: 2px;
+}
+.created-summary__link--dead {
+	text-decoration: line-through;
+	color: var(--text-faint);
+}
+.page-warn:empty {
+	display: none;
+}
+.page-warn {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-2);
+}
+.page-kept__line {
+	margin: 0;
+}
+.page-kept__summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	list-style: none;
+	cursor: pointer;
+}
+.page-kept__summary::-webkit-details-marker {
+	display: none;
+}
+.page-kept__body {
+	margin: var(--s-2) auto 0;
+	max-width: 46ch;
+	font-size: var(--size-small);
+	line-height: 1.5;
+	color: var(--text-body);
+	text-align: left;
+}
+/* A saved page that no longer exists (F5): said in the row. */
+.ds-page-row__gone {
+	display: block;
+	margin-top: 2px;
+	font-size: var(--size-micro);
+	font-weight: var(--w-semibold);
+	color: var(--text-strong);
+}
+.ds-page-row--gone .ds-page-row__name {
+	color: var(--text-muted);
 }
