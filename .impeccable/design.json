@@ -407,8 +407,8 @@
       "night-ink-line": {
         "role": "neutral",
         "displayName": "Night Ink Line",
-        "canonical": "#8E867B",
-        "oklch": "oklch(62.4% 0.019 76)",
+        "canonical": "#C9C1B5",
+        "oklch": "oklch(81.4% 0.019 78)",
         "tonalRamp": [
           "oklch(15% 0.006 76)",
           "oklch(25% 0.009 76)",

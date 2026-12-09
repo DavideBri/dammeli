@@ -29,7 +29,7 @@ colors:
   night-text-muted: "#B0A79B"
   night-border-card: "#57514A"
   night-border-hairline: "#4A453F"
-  night-ink-line: "#8E867B"
+  night-ink-line: "#C9C1B5"
   night-key-side: "#5E5850"
   night-accent-hover: "#F08863"
   night-ok: "#8FB47F"
@@ -181,7 +181,7 @@ Depth is print, not light. Things a finger presses carry a hard offset shadow wi
 The layout is a single phone column (480px max, 20px gutters) centered on larger screens. Dark mode is mandatory and is not an inversion: it is layered warm graphite (almost no colour cast) with its own solid method tints and a brighter, coral accent. Zero external resources: system font stacks only, no remote fonts, no CDN assets, and every per-instance choice is a class (strict CSP, no inline styles).
 
 **Key Characteristics:**
-- Cream paper ground and warm ink in light; layered warm graphite in dark: page < card < raised keys, fields as darker wells, mid-grey strokes.
+- Cream paper ground and warm ink in light; layered warm graphite in dark: page < card < raised keys, fields as darker wells, light warm grey strokes.
 - Hard offset shadows, zero blur, only on pressable elements; pressed means translating into the shadow.
 - Per-method tints identify Satispay, Revolut, PayPal, IBAN and other methods on every surface.
 - One red action per screen; success is olive green.
@@ -213,7 +213,7 @@ A warm, low-chroma paper-and-ink palette with one terracotta accent, one olive s
 - **Ink** (ink): strong text, every 2px ink line, every hard shadow in light.
 - **Body Ink / Muted Ink / Faint Ink** (ink-body, ink-muted, ink-faint): body text, secondary text, hints and placeholders. Faint Ink was darkened to keep 4.5:1.
 - **Hairline / Card Border** (border-hairline, border-card): dividers and dashed separators; the warm 1.5px border of flat cards.
-- **Night set** (night-page, night-card, night-sunken, night-text, night-text-muted, night-border-card, night-border-hairline, night-ink-line): the dark theme. The page is deeper than the cards and the cards deeper than raised keys, so things lift by tone; fields are darker wells inside cards; pressable strokes are mid grey (#8E867B), not near-white.
+- **Night set** (night-page, night-card, night-sunken, night-text, night-text-muted, night-border-card, night-border-hairline, night-ink-line): the dark theme. The page is deeper than the cards and the cards deeper than raised keys, so things lift by tone; fields are darker wells inside cards; pressable strokes are light warm grey (#C9C1B5), lighter than the cards but not near-white.
 
 ### Method Tints
 Satispay: Coral Rosso in both themes, always with dark ink on it. Revolut: Stone Paper / tile-revolut-night. PayPal: Sky (tile-paypal, navy mark tile-paypal-mark) / tile-paypal-night, a mid blue; PayPal rows mix 45% of the tint in light so the blue reads on cream. IBAN: Olive Wash / tile-iban-night. Other methods (crypto, custom): Sunken Paper / tile-crypto-night. Marks on tiles are Ink in light and warm off-white in dark, except Satispay.
