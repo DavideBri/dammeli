@@ -1938,3 +1938,9 @@ h1.ds-top-bar__title-text {
 .ds-method-tile__mark--20 .ds-method-tile__letter {
 	font-size: 10px;
 }
+
+/* The headline's link ("un link", "un enlace") never splits across lines:
+   half a link on each line reads as two links at 320px. */
+[data-editor-h1] > a {
+	white-space: nowrap;
+}

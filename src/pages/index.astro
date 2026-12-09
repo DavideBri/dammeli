@@ -60,8 +60,9 @@ import SocialMeta from '../components/SocialMeta.astro';
 						<div data-created-badge></div>
 						<h1 class="created-title" data-created-title></h1>
 						<div class="created-summary" data-created-summary></div>
-						<!-- Holds the read URL for scripts/tests to read back — never
-						     shown to the visitor, see create-flow.mjs. -->
+						<!-- Holds the full read URL for scripts/tests to read back; the
+						     visitor only sees its first characters, in the summary
+						     above (create-flow.mjs, buildCreatedSummary). -->
 						<p data-read-link hidden></p>
 					</div>
 

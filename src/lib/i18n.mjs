@@ -16,7 +16,6 @@ const dict = {
 		'common.copied': 'Copiato!',
 		'common.open': 'Apri',
 		'common.delete': 'Elimina',
-		'common.deleting': 'Eliminazione…',
 		'common.cancel': 'Annulla',
 		'myPages.deleteAsk': 'Eliminarla? Non si può annullare.',
 		'editor.ibanErrorFormat': 'Non sembra un IBAN: inizia con le due lettere del paese, come IT, poi numeri.',
@@ -48,7 +47,6 @@ const dict = {
 		'editor.saveButton': 'Salva le modifiche',
 		'editor.creating': 'Creazione…',
 		'editor.saving': 'Salvataggio…',
-		'editor.saved': 'Salvato!',
 		'editor.createError': 'Qualcosa è andato storto creando la pagina. Riprova.',
 		'editor.saveError': 'Qualcosa è andato storto salvando le modifiche. Riprova.',
 		'editor.needOneMethod': 'Aggiungi almeno un metodo di pagamento.',
@@ -57,7 +55,6 @@ const dict = {
 		'editor.addMethodFull': 'Max {{max}}',
 		'editor.addMethodFullLabel': 'Hai già {{max}} metodi aggiunti, il massimo',
 		'editor.removeMethod': 'Rimuovi questo metodo',
-		'editor.preferredLabel': 'Metodo preferito',
 		'editor.preferredHint': 'Chi paga lo vede per primo.',
 		'editor.preferredShort': 'Preferito',
 		'editor.clearField': 'Svuota il campo',
@@ -91,7 +88,7 @@ const dict = {
 
 		'methods.crypto.label': 'Altri metodi',
 		'methods.crypto.hint':
-			"Generico apposta: crypto, un altro servizio di pagamento, qualsiasi cosa. Metti un'etichetta e il valore — fino a 5.",
+			"Generico apposta: crypto, un altro servizio di pagamento, qualsiasi cosa. Metti un'etichetta e il valore, fino a 5 voci.",
 		'methods.crypto.labelFieldLabel': 'Etichetta',
 		'methods.crypto.labelFieldPlaceholder': 'Es. Bitcoin, Wise, Klarna…',
 		'methods.crypto.valueFieldLabel': 'Valore',
@@ -145,8 +142,8 @@ const dict = {
 
 		'howItWorks.title': 'Come funziona',
 		'howItWorks.scene1Caption': 'Metti i metodi che usi già.',
-		'howItWorks.scene2Caption': 'Li cifriamo sul tuo dispositivo prima di inviarli a noi — la chiave resta solo a te.',
-		'howItWorks.scene3Caption': 'Condividi la chiave — il link — con chi vuoi farti pagare!',
+		'howItWorks.scene2Caption': 'Li cifriamo sul tuo dispositivo prima di inviarli a noi: la chiave resta solo a te.',
+		'howItWorks.scene3Caption': 'Condividi la chiave, cioè il link, con chi vuoi farti pagare!',
 		'howItWorks.scene3Tagline': 'No chiave, no party.',
 		'howItWorks.privacyQuestion': 'Vuoi entrare più nel dettaglio?',
 		'howItWorks.privacyLink': 'Leggi la nostra privacy',
@@ -161,16 +158,16 @@ const dict = {
 		'privacy.factNoTracking': 'Niente tracciamento',
 		'privacy.seeTitle': 'Cosa vediamo noi',
 		'privacy.seeBody':
-			'Niente di quello che scrivi. Cifriamo ogni pagina nel tuo browser prima ancora che parta (vedi "Come funziona"): quello che arriva ai nostri server è già un blocco illeggibile, e resta tale finché qualcuno non apre il link con la chiave giusta — chiave che non vediamo mai.',
+			'Niente di quello che scrivi. Cifriamo ogni pagina nel tuo browser prima ancora che parta (vedi "Come funziona"): quello che arriva ai nostri server è già un blocco illeggibile, e resta tale finché qualcuno non apre il link con la chiave giusta, una chiave che non vediamo mai.',
 		'privacy.dontTitle': 'Cosa non facciamo',
 		'privacy.dontBody':
 			'Nessun account, nessuna email richiesta, nessuno script di tracciamento o analytics, nessun cookie. Non sappiamo chi sei, e non proviamo a scoprirlo.',
 		'privacy.providersTitle': 'Chi ospita il sito',
 		'privacy.providersBody':
-			'Il sito e le funzioni che lo fanno funzionare girano su Netlify, il database su Cloudflare D1 — entrambe aziende americane, scelte per velocità di sviluppo, non per principio; i dati del database sono però ospitati fisicamente in Europa. Come ogni servizio web ricevono le richieste che gli mandi, quindi cose come il tuo indirizzo IP e l\'orario — ma il contenuto delle tue pagine resta sempre un blocco cifrato, illeggibile anche per loro. L\'obiettivo è spostare tutto su un server europeo appena possibile.',
+			'Il sito e le funzioni che lo fanno funzionare girano su Netlify, il database su Cloudflare D1: entrambe aziende americane, scelte per velocità di sviluppo, non per principio; i dati del database sono però ospitati fisicamente in Europa. Come ogni servizio web ricevono le richieste che gli mandi, quindi cose come il tuo indirizzo IP e l\'orario, ma il contenuto delle tue pagine resta sempre un blocco cifrato, illeggibile anche per loro. L\'obiettivo è spostare tutto su un server europeo appena possibile.',
 		'privacy.deviceTitle': 'Cosa resta sul tuo telefono',
 		'privacy.deviceBody':
-			'Il link per modificare una pagina viene salvato solo nel tuo browser, su questo dispositivo — non lo mandiamo da nessuna parte e non lo vediamo mai. Se cambi telefono o cancelli i dati del browser senza aver salvato il link altrove, quella pagina è persa per sempre: nessun recupero, è il prezzo di non avere un account.',
+			'Il link per modificare una pagina viene salvato solo nel tuo browser, su questo dispositivo: non lo mandiamo da nessuna parte e non lo vediamo mai. Se cambi telefono o cancelli i dati del browser, i link che hai condiviso continuano a funzionare, ma quella pagina non si potrà più modificare né eliminare: nessun recupero, è il prezzo di non avere un account.',
 		'privacy.sourceLine': 'Non devi crederci sulla parola: ',
 		'privacy.sourceLink': 'il codice è pubblico su GitHub',
 		'privacy.statsLine': 'Pagine create finora: {{count}}, e non possiamo leggerne nessuna.',
@@ -181,7 +178,6 @@ const dict = {
 		'common.copied': 'Copied!',
 		'common.open': 'Open',
 		'common.delete': 'Delete',
-		'common.deleting': 'Deleting…',
 		'common.cancel': 'Cancel',
 		'myPages.deleteAsk': "Delete it? This can't be undone.",
 		'editor.ibanErrorFormat': "That doesn't look like an IBAN: it starts with two country letters, like IT, then numbers.",
@@ -213,7 +209,6 @@ const dict = {
 		'editor.saveButton': 'Save changes',
 		'editor.creating': 'Creating…',
 		'editor.saving': 'Saving…',
-		'editor.saved': 'Saved!',
 		'editor.createError': 'Something went wrong creating the page. Please try again.',
 		'editor.saveError': 'Something went wrong saving your changes. Please try again.',
 		'editor.needOneMethod': 'Add at least one payment method first.',
@@ -222,7 +217,6 @@ const dict = {
 		'editor.addMethodFull': 'Max {{max}}',
 		'editor.addMethodFullLabel': 'You already added {{max}} methods, the maximum',
 		'editor.removeMethod': 'Remove this method',
-		'editor.preferredLabel': 'Preferred method',
 		'editor.preferredHint': 'The payer sees it first.',
 		'editor.preferredShort': 'Preferred',
 		'editor.clearField': 'Clear field',
@@ -254,7 +248,7 @@ const dict = {
 
 		'methods.crypto.label': 'Other methods',
 		'methods.crypto.hint':
-			'Deliberately generic: crypto, another payment service, anything. Add a label and the value — up to 5.',
+			'Deliberately generic: crypto, another payment service, anything. Add a label and the value, up to 5 entries.',
 		'methods.crypto.labelFieldLabel': 'Label',
 		'methods.crypto.labelFieldPlaceholder': 'E.g. Bitcoin, Wise, Klarna…',
 		'methods.crypto.valueFieldLabel': 'Value',
@@ -308,8 +302,8 @@ const dict = {
 
 		'howItWorks.title': 'How it works',
 		'howItWorks.scene1Caption': 'Add the ones you already use.',
-		'howItWorks.scene2Caption': 'We encrypt them on your device before they reach us — the key stays only with you.',
-		'howItWorks.scene3Caption': 'Share the key — the link — with whoever you want to pay you!',
+		'howItWorks.scene2Caption': 'We encrypt them on your device before they reach us: the key stays only with you.',
+		'howItWorks.scene3Caption': 'Share the key, that is the link, with whoever you want to pay you!',
 		'howItWorks.scene3Tagline': 'No key, no party.',
 		'howItWorks.privacyQuestion': 'Want the details?',
 		'howItWorks.privacyLink': 'Read our privacy page',
@@ -324,16 +318,16 @@ const dict = {
 		'privacy.factNoTracking': 'No tracking',
 		'privacy.seeTitle': 'What we can see',
 		'privacy.seeBody':
-			'Nothing you write. We encrypt every page in your own browser before it even leaves it (see "How it works") — what reaches our servers is already an unreadable block, and stays that way until someone opens the link with the right key, a key we never see.',
+			'Nothing you write. We encrypt every page in your own browser before it even leaves it (see "How it works"): what reaches our servers is already an unreadable block, and stays that way until someone opens the link with the right key, a key we never see.',
 		'privacy.dontTitle': "What we don't do",
 		'privacy.dontBody':
 			"No account, no email required, no tracking or analytics scripts, no cookies. We don't know who you are, and we don't try to find out.",
 		'privacy.providersTitle': 'Who hosts the site',
 		'privacy.providersBody':
-			"The site and the functions that run it live on Netlify, the database on Cloudflare D1 — both US companies, chosen for how fast they let us build, not out of principle; the database's data itself is physically hosted in Europe, though. Like any web service they receive the requests you send them, so things like your IP address and the time — but the content of your pages always stays an encrypted block, unreadable to them too. The goal is to move everything to a European server as soon as it's practical.",
+			"The site and the functions that run it live on Netlify, the database on Cloudflare D1: both US companies, chosen for how fast they let us build, not out of principle; the database's data itself is physically hosted in Europe, though. Like any web service they receive the requests you send them, so things like your IP address and the time, but the content of your pages always stays an encrypted block, unreadable to them too. The goal is to move everything to a European server as soon as it's practical.",
 		'privacy.deviceTitle': 'What stays on your phone',
 		'privacy.deviceBody':
-			"The link to edit a page is saved only in your own browser, on this device — we never send it anywhere and never see it. If you switch phones or clear your browser data without saving that link elsewhere, that page is gone for good: no recovery, that's the cost of not having an account.",
+			"The link to edit a page is saved only in your own browser, on this device: we never send it anywhere and never see it. If you switch phones or clear your browser data, the links you shared keep working, but that page can no longer be edited or deleted: no recovery, that's the cost of not having an account.",
 		'privacy.sourceLine': "Don't take our word for it: ",
 		'privacy.sourceLink': 'the code is public on GitHub',
 		'privacy.statsLine': "Pages created so far: {{count}}, and we can't read a single one.",
@@ -344,7 +338,6 @@ const dict = {
 		'common.copied': '¡Copiado!',
 		'common.open': 'Abrir',
 		'common.delete': 'Eliminar',
-		'common.deleting': 'Eliminando…',
 		'common.cancel': 'Cancelar',
 		'myPages.deleteAsk': '¿Eliminarla? No se puede deshacer.',
 		'editor.ibanErrorFormat': 'No parece un IBAN: empieza con las dos letras del país, como ES, y luego números.',
@@ -376,7 +369,6 @@ const dict = {
 		'editor.saveButton': 'Guardar cambios',
 		'editor.creating': 'Creando…',
 		'editor.saving': 'Guardando…',
-		'editor.saved': '¡Guardado!',
 		'editor.createError': 'Algo salió mal al crear la página. Inténtalo de nuevo.',
 		'editor.saveError': 'Algo salió mal al guardar los cambios. Inténtalo de nuevo.',
 		'editor.needOneMethod': 'Añade al menos un método de pago.',
@@ -385,7 +377,6 @@ const dict = {
 		'editor.addMethodFull': 'Máx. {{max}}',
 		'editor.addMethodFullLabel': 'Ya añadiste {{max}} métodos, el máximo',
 		'editor.removeMethod': 'Quitar este método',
-		'editor.preferredLabel': 'Método preferido',
 		'editor.preferredHint': 'Quien paga lo ve primero.',
 		'editor.preferredShort': 'Preferido',
 		'editor.clearField': 'Vaciar el campo',
@@ -419,7 +410,7 @@ const dict = {
 
 		'methods.crypto.label': 'Otros métodos',
 		'methods.crypto.hint':
-			'Genérico a propósito: cripto, otro servicio de pago, lo que sea. Añade una etiqueta y el valor — hasta 5.',
+			'Genérico a propósito: cripto, otro servicio de pago, lo que sea. Añade una etiqueta y el valor, hasta 5 entradas.',
 		'methods.crypto.labelFieldLabel': 'Etiqueta',
 		'methods.crypto.labelFieldPlaceholder': 'Ej. Bitcoin, Wise, Klarna…',
 		'methods.crypto.valueFieldLabel': 'Valor',
@@ -474,8 +465,8 @@ const dict = {
 		'howItWorks.title': 'Cómo funciona',
 		'howItWorks.scene1Caption': 'Añade los métodos que ya usas.',
 		'howItWorks.scene2Caption':
-			'Los ciframos en tu dispositivo antes de enviárnoslos — la clave se queda solo contigo.',
-		'howItWorks.scene3Caption': '¡Comparte la clave — el enlace — con quien quieras que te pague!',
+			'Los ciframos en tu dispositivo antes de enviárnoslos: la clave se queda solo contigo.',
+		'howItWorks.scene3Caption': '¡Comparte la clave, o sea el enlace, con quien quieras que te pague!',
 		'howItWorks.scene3Tagline': 'Sin clave, no hay fiesta.',
 		'howItWorks.privacyQuestion': '¿Quieres más detalles?',
 		'howItWorks.privacyLink': 'Lee nuestra privacidad',
@@ -490,16 +481,16 @@ const dict = {
 		'privacy.factNoTracking': 'Sin rastreo',
 		'privacy.seeTitle': 'Qué vemos nosotros',
 		'privacy.seeBody':
-			'Nada de lo que escribes. Ciframos cada página en tu navegador antes de que salga de él (mira "Cómo funciona"): lo que llega a nuestros servidores ya es un bloque ilegible, y sigue así hasta que alguien abre el enlace con la clave correcta — una clave que nunca vemos.',
+			'Nada de lo que escribes. Ciframos cada página en tu navegador antes de que salga de él (mira "Cómo funciona"): lo que llega a nuestros servidores ya es un bloque ilegible, y sigue así hasta que alguien abre el enlace con la clave correcta, una clave que nunca vemos.',
 		'privacy.dontTitle': 'Qué no hacemos',
 		'privacy.dontBody':
 			'Ninguna cuenta, ningún email requerido, ningún script de rastreo o analítica, ninguna cookie. No sabemos quién eres, y no intentamos averiguarlo.',
 		'privacy.providersTitle': 'Quién aloja el sitio',
 		'privacy.providersBody':
-			'El sitio y las funciones que lo hacen funcionar corren en Netlify, la base de datos en Cloudflare D1 — ambas empresas estadounidenses, elegidas por rapidez de desarrollo, no por principio; los datos de la base de datos están, sin embargo, alojados físicamente en Europa. Como cualquier servicio web, reciben las solicitudes que les envías, así que cosas como tu dirección IP y la hora — pero el contenido de tus páginas siempre queda como un bloque cifrado, ilegible también para ellos. El objetivo es mover todo a un servidor europeo en cuanto sea posible.',
+			'El sitio y las funciones que lo hacen funcionar corren en Netlify, la base de datos en Cloudflare D1: ambas empresas estadounidenses, elegidas por rapidez de desarrollo, no por principio; los datos de la base de datos están, sin embargo, alojados físicamente en Europa. Como cualquier servicio web, reciben las solicitudes que les envías, así que cosas como tu dirección IP y la hora, pero el contenido de tus páginas siempre queda como un bloque cifrado, ilegible también para ellos. El objetivo es mover todo a un servidor europeo en cuanto sea posible.',
 		'privacy.deviceTitle': 'Qué queda en tu teléfono',
 		'privacy.deviceBody':
-			'El enlace para editar una página se guarda solo en tu navegador, en este dispositivo — no lo enviamos a ningún sitio y nunca lo vemos. Si cambias de teléfono o borras los datos del navegador sin haber guardado el enlace en otro sitio, esa página se pierde para siempre: sin recuperación posible, es el precio de no tener cuenta.',
+			'El enlace para editar una página se guarda solo en tu navegador, en este dispositivo: no lo enviamos a ningún sitio y nunca lo vemos. Si cambias de teléfono o borras los datos del navegador, los enlaces que compartiste siguen funcionando, pero esa página ya no se podrá editar ni eliminar: sin recuperación posible, es el precio de no tener cuenta.',
 		'privacy.sourceLine': 'No tienes que creer en nuestra palabra: ',
 		'privacy.sourceLink': 'el código es público en GitHub',
 		'privacy.statsLine': 'Páginas creadas hasta ahora: {{count}}, y no podemos leer ninguna.',
