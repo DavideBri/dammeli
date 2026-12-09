@@ -5,3 +5,7 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Impeccable working material (decision mocks, review captures)
+.impeccable/mocks/
+.impeccable/review/
