@@ -525,7 +525,7 @@
 	border-radius: var(--r-sm);
 	border: var(--bw-strong) solid var(--ink-line);
 	box-shadow: var(--shadow-hard-sm);
-	color: var(--ink-0);
+	color: var(--tile-ink);
 	transition:
 		transform 0.08s,
 		box-shadow 0.08s;
@@ -839,19 +839,20 @@
 /* Method tile tint modifiers — no third-party logos, so the tint is the
    only per-method color; see src/vendor/marks.mjs for the mark itself. */
 .ds-method-tile__mark--satispay {
-	background: var(--rosso-400);
+	background: var(--tile-satispay);
+	color: var(--tile-ink-satispay);
 }
 .ds-method-tile__mark--revolut {
-	background: var(--paper-3);
+	background: var(--tile-revolut);
 }
 .ds-method-tile__mark--paypal {
-	background: var(--senape-100);
+	background: var(--tile-paypal);
 }
 .ds-method-tile__mark--iban {
-	background: var(--oliva-100);
+	background: var(--tile-iban);
 }
 .ds-method-tile__mark--crypto {
-	background: var(--paper-2);
+	background: var(--tile-crypto);
 }
 .ds-method-tile__mark--add {
 	background: var(--surface-sunken);

@@ -41,11 +41,11 @@ const METHOD_MARKS = {
 
 /** Per-method tint (background) for the tile — from tokens/colors.css. */
 export const METHOD_TINTS = {
-	satispay: 'var(--rosso-400)',
-	revolut: 'var(--paper-3)',
-	paypal: 'var(--senape-100)',
-	iban: 'var(--oliva-100)',
-	crypto: 'var(--paper-2)',
+	satispay: 'var(--tile-satispay)',
+	revolut: 'var(--tile-revolut)',
+	paypal: 'var(--tile-paypal)',
+	iban: 'var(--tile-iban)',
+	crypto: 'var(--tile-crypto)',
 };
 
 export function methodMarkSvg(type, size = 24) {
