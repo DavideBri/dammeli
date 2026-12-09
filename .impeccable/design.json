@@ -295,129 +295,129 @@
       "night-page": {
         "role": "neutral",
         "displayName": "Night Page",
-        "canonical": "#1B1713",
-        "oklch": "oklch(20.8% 0.010 67)",
+        "canonical": "#121110",
+        "oklch": "oklch(17.8% 0.003 68)",
         "tonalRamp": [
-          "oklch(15% 0.003 67)",
-          "oklch(25% 0.005 67)",
-          "oklch(35% 0.007 67)",
-          "oklch(48% 0.010 67)",
-          "oklch(60% 0.008 67)",
-          "oklch(72% 0.006 67)",
-          "oklch(84% 0.003 67)",
-          "oklch(95% 0.003 67)"
+          "oklch(15% 0.001 68)",
+          "oklch(25% 0.001 68)",
+          "oklch(35% 0.002 68)",
+          "oklch(48% 0.003 68)",
+          "oklch(60% 0.002 68)",
+          "oklch(72% 0.002 68)",
+          "oklch(84% 0.001 68)",
+          "oklch(95% 0.001 68)"
         ]
       },
       "night-card": {
         "role": "neutral",
         "displayName": "Night Card",
-        "canonical": "#2E2821",
-        "oklch": "oklch(28.1% 0.015 71)",
+        "canonical": "#2E2B27",
+        "oklch": "oklch(29.1% 0.008 75)",
         "tonalRamp": [
-          "oklch(15% 0.005 71)",
-          "oklch(25% 0.008 71)",
-          "oklch(35% 0.011 71)",
-          "oklch(48% 0.015 71)",
-          "oklch(60% 0.012 71)",
-          "oklch(72% 0.009 71)",
-          "oklch(84% 0.005 71)",
-          "oklch(95% 0.004 71)"
+          "oklch(15% 0.003 75)",
+          "oklch(25% 0.004 75)",
+          "oklch(35% 0.006 75)",
+          "oklch(48% 0.008 75)",
+          "oklch(60% 0.007 75)",
+          "oklch(72% 0.005 75)",
+          "oklch(84% 0.003 75)",
+          "oklch(95% 0.002 75)"
         ]
       },
       "night-sunken": {
         "role": "neutral",
         "displayName": "Night Sunken",
-        "canonical": "#14110E",
-        "oklch": "oklch(18.0% 0.008 67)",
+        "canonical": "#0C0B0A",
+        "oklch": "oklch(15.0% 0.003 68)",
         "tonalRamp": [
-          "oklch(15% 0.002 67)",
-          "oklch(25% 0.004 67)",
-          "oklch(35% 0.005 67)",
-          "oklch(48% 0.007 67)",
-          "oklch(60% 0.006 67)",
-          "oklch(72% 0.004 67)",
-          "oklch(84% 0.002 67)",
-          "oklch(95% 0.002 67)"
+          "oklch(15% 0.001 68)",
+          "oklch(25% 0.001 68)",
+          "oklch(35% 0.002 68)",
+          "oklch(48% 0.002 68)",
+          "oklch(60% 0.002 68)",
+          "oklch(72% 0.001 68)",
+          "oklch(84% 0.001 68)",
+          "oklch(95% 0.001 68)"
         ]
       },
       "night-text": {
         "role": "neutral",
         "displayName": "Night Text",
-        "canonical": "#EDE5D9",
-        "oklch": "oklch(92.5% 0.018 78)",
+        "canonical": "#ECE5DB",
+        "oklch": "oklch(92.5% 0.015 77)",
         "tonalRamp": [
-          "oklch(15% 0.005 78)",
-          "oklch(25% 0.009 78)",
-          "oklch(35% 0.013 78)",
-          "oklch(48% 0.018 78)",
-          "oklch(60% 0.015 78)",
-          "oklch(72% 0.010 78)",
-          "oklch(84% 0.006 78)",
-          "oklch(95% 0.005 78)"
+          "oklch(15% 0.004 77)",
+          "oklch(25% 0.008 77)",
+          "oklch(35% 0.011 77)",
+          "oklch(48% 0.015 77)",
+          "oklch(60% 0.013 77)",
+          "oklch(72% 0.009 77)",
+          "oklch(84% 0.005 77)",
+          "oklch(95% 0.004 77)"
         ]
       },
       "night-text-muted": {
         "role": "neutral",
         "displayName": "Night Muted Text",
-        "canonical": "#B3A797",
-        "oklch": "oklch(73.4% 0.026 75)",
+        "canonical": "#B0A79B",
+        "oklch": "oklch(73.3% 0.020 75)",
         "tonalRamp": [
-          "oklch(15% 0.008 75)",
-          "oklch(25% 0.013 75)",
-          "oklch(35% 0.019 75)",
-          "oklch(48% 0.025 75)",
-          "oklch(60% 0.021 75)",
-          "oklch(72% 0.015 75)",
-          "oklch(84% 0.008 75)",
-          "oklch(95% 0.007 75)"
+          "oklch(15% 0.006 75)",
+          "oklch(25% 0.010 75)",
+          "oklch(35% 0.015 75)",
+          "oklch(48% 0.019 75)",
+          "oklch(60% 0.016 75)",
+          "oklch(72% 0.011 75)",
+          "oklch(84% 0.006 75)",
+          "oklch(95% 0.005 75)"
         ]
       },
       "night-border-card": {
         "role": "neutral",
         "displayName": "Night Card Border",
-        "canonical": "#796B5A",
-        "oklch": "oklch(53.6% 0.031 72)",
+        "canonical": "#57514A",
+        "oklch": "oklch(43.8% 0.014 72)",
         "tonalRamp": [
-          "oklch(15% 0.009 72)",
-          "oklch(25% 0.016 72)",
-          "oklch(35% 0.022 72)",
-          "oklch(48% 0.030 72)",
-          "oklch(60% 0.025 72)",
-          "oklch(72% 0.017 72)",
-          "oklch(84% 0.010 72)",
-          "oklch(95% 0.008 72)"
+          "oklch(15% 0.004 72)",
+          "oklch(25% 0.007 72)",
+          "oklch(35% 0.010 72)",
+          "oklch(48% 0.013 72)",
+          "oklch(60% 0.011 72)",
+          "oklch(72% 0.008 72)",
+          "oklch(84% 0.004 72)",
+          "oklch(95% 0.004 72)"
         ]
       },
       "night-border-hairline": {
         "role": "neutral",
         "displayName": "Night Hairline",
-        "canonical": "#5A4E41",
-        "oklch": "oklch(43.2% 0.026 69)",
+        "canonical": "#4A453F",
+        "oklch": "oklch(39.3% 0.012 72)",
         "tonalRamp": [
-          "oklch(15% 0.008 69)",
-          "oklch(25% 0.013 69)",
-          "oklch(35% 0.018 69)",
-          "oklch(48% 0.025 69)",
-          "oklch(60% 0.021 69)",
-          "oklch(72% 0.015 69)",
-          "oklch(84% 0.008 69)",
-          "oklch(95% 0.007 69)"
+          "oklch(15% 0.004 72)",
+          "oklch(25% 0.006 72)",
+          "oklch(35% 0.008 72)",
+          "oklch(48% 0.012 72)",
+          "oklch(60% 0.010 72)",
+          "oklch(72% 0.007 72)",
+          "oklch(84% 0.004 72)",
+          "oklch(95% 0.003 72)"
         ]
       },
       "night-ink-line": {
         "role": "neutral",
         "displayName": "Night Ink Line",
-        "canonical": "#E8DFD2",
-        "oklch": "oklch(90.7% 0.020 77)",
+        "canonical": "#8E867B",
+        "oklch": "oklch(62.4% 0.019 76)",
         "tonalRamp": [
-          "oklch(15% 0.006 77)",
-          "oklch(25% 0.010 77)",
-          "oklch(35% 0.014 77)",
-          "oklch(48% 0.019 77)",
-          "oklch(60% 0.016 77)",
-          "oklch(72% 0.011 77)",
-          "oklch(84% 0.006 77)",
-          "oklch(95% 0.005 77)"
+          "oklch(15% 0.006 76)",
+          "oklch(25% 0.009 76)",
+          "oklch(35% 0.013 76)",
+          "oklch(48% 0.018 76)",
+          "oklch(60% 0.015 76)",
+          "oklch(72% 0.010 76)",
+          "oklch(84% 0.006 76)",
+          "oklch(95% 0.005 76)"
         ]
       },
       "night-accent-hover": {
@@ -455,65 +455,65 @@
       "tile-revolut-night": {
         "role": "neutral",
         "displayName": "Revolut Tint (dark)",
-        "canonical": "#6E645A",
-        "oklch": "oklch(51.0% 0.020 67)",
+        "canonical": "#5A554F",
+        "oklch": "oklch(45.2% 0.012 73)",
         "tonalRamp": [
-          "oklch(15% 0.006 67)",
-          "oklch(25% 0.010 67)",
-          "oklch(35% 0.014 67)",
-          "oklch(48% 0.019 67)",
-          "oklch(60% 0.016 67)",
-          "oklch(72% 0.011 67)",
-          "oklch(84% 0.006 67)",
-          "oklch(95% 0.005 67)"
+          "oklch(15% 0.003 73)",
+          "oklch(25% 0.006 73)",
+          "oklch(35% 0.008 73)",
+          "oklch(48% 0.011 73)",
+          "oklch(60% 0.009 73)",
+          "oklch(72% 0.006 73)",
+          "oklch(84% 0.003 73)",
+          "oklch(95% 0.003 73)"
         ]
       },
       "tile-paypal-night": {
         "role": "tertiary",
         "displayName": "PayPal Tint (dark)",
-        "canonical": "#8C6B22",
-        "oklch": "oklch(54.7% 0.098 83)",
+        "canonical": "#2C6AA0",
+        "oklch": "oklch(51.0% 0.107 248)",
         "tonalRamp": [
-          "oklch(15% 0.029 83)",
-          "oklch(25% 0.049 83)",
-          "oklch(35% 0.068 83)",
-          "oklch(48% 0.094 83)",
-          "oklch(60% 0.078 83)",
-          "oklch(72% 0.055 83)",
-          "oklch(84% 0.031 83)",
-          "oklch(95% 0.024 83)"
+          "oklch(15% 0.032 248)",
+          "oklch(25% 0.053 248)",
+          "oklch(35% 0.074 248)",
+          "oklch(48% 0.103 248)",
+          "oklch(60% 0.085 248)",
+          "oklch(72% 0.060 248)",
+          "oklch(84% 0.034 248)",
+          "oklch(95% 0.026 248)"
         ]
       },
       "tile-iban-night": {
         "role": "secondary",
         "displayName": "IBAN Tint (dark)",
-        "canonical": "#4D6C40",
-        "oklch": "oklch(49.5% 0.076 137)",
+        "canonical": "#3D7550",
+        "oklch": "oklch(51.3% 0.084 153)",
         "tonalRamp": [
-          "oklch(15% 0.023 137)",
-          "oklch(25% 0.038 137)",
-          "oklch(35% 0.053 137)",
-          "oklch(48% 0.073 137)",
-          "oklch(60% 0.061 137)",
-          "oklch(72% 0.043 137)",
-          "oklch(84% 0.024 137)",
-          "oklch(95% 0.019 137)"
+          "oklch(15% 0.025 153)",
+          "oklch(25% 0.042 153)",
+          "oklch(35% 0.059 153)",
+          "oklch(48% 0.081 153)",
+          "oklch(60% 0.067 153)",
+          "oklch(72% 0.048 153)",
+          "oklch(84% 0.027 153)",
+          "oklch(95% 0.021 153)"
         ]
       },
       "tile-crypto-night": {
         "role": "neutral",
         "displayName": "Other Methods Tint (dark)",
-        "canonical": "#5C544B",
-        "oklch": "oklch(45.1% 0.018 71)",
+        "canonical": "#4C4843",
+        "oklch": "oklch(40.4% 0.010 74)",
         "tonalRamp": [
-          "oklch(15% 0.005 71)",
-          "oklch(25% 0.009 71)",
-          "oklch(35% 0.012 71)",
-          "oklch(48% 0.017 71)",
-          "oklch(60% 0.014 71)",
-          "oklch(72% 0.010 71)",
-          "oklch(84% 0.006 71)",
-          "oklch(95% 0.004 71)"
+          "oklch(15% 0.003 74)",
+          "oklch(25% 0.005 74)",
+          "oklch(35% 0.007 74)",
+          "oklch(48% 0.009 74)",
+          "oklch(60% 0.008 74)",
+          "oklch(72% 0.005 74)",
+          "oklch(84% 0.003 74)",
+          "oklch(95% 0.002 74)"
         ]
       }
     },
@@ -628,19 +628,19 @@
       },
       "revolut": {
         "light": "#E3DACA",
-        "dark": "#6E645A"
+        "dark": "#5A554F"
       },
       "paypal": {
-        "light": "#F6E6C6",
-        "dark": "#8C6B22"
+        "light": "#BFD8F0",
+        "dark": "#2C6AA0"
       },
       "iban": {
         "light": "#DFE9DA",
-        "dark": "#4D6C40"
+        "dark": "#3D7550"
       },
       "other": {
         "light": "#EFE8DB",
-        "dark": "#5C544B"
+        "dark": "#4C4843"
       },
       "mix": {
         "cardHead": "45% light, 100% dark",
@@ -775,7 +775,7 @@
       }
     ],
     "dos": [
-      "Do keep the cream paper ground (#F7F2E9) in light and the warm brown ground (#1B1713) with lighter cards (#2E2821) and visible borders (#796B5A) in dark.",
+      "Do keep the cream paper ground (#F7F2E9) in light and the warm brown ground (#121110) with lighter cards (#2E2B27) and visible borders (#57514A) in dark.",
       "Do give a hard, zero-blur offset shadow to every element a finger presses, and translate it into the shadow on press or selection.",
       "Do carry a method's tint to every surface where that method appears, through the per-method tint classes.",
       "Do keep Satispay's mark in dark ink on its coral in both themes.",

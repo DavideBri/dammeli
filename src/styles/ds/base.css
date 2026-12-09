@@ -5,7 +5,7 @@
 svg{display:block}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--surface-page);color:var(--text-body);font-family:var(--font-core);font-size:var(--size-body);line-height:var(--lh-body);letter-spacing:var(--track-body);-webkit-font-smoothing:antialiased}
-::selection{background:var(--selection)}
+::selection{background:var(--selection);color:var(--selection-ink)}
 a{color:var(--text-strong);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px}
 a:hover{text-decoration-color:currentColor}
 h1,h2,h3{margin:0;color:var(--text-strong);letter-spacing:var(--track-title);line-height:var(--lh-title);font-weight:var(--w-semibold)}

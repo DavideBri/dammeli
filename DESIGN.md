@@ -20,20 +20,25 @@ colors:
   ink-faint: "#6E655A"
   border-hairline: "#DCD2C0"
   border-card: "#D3C7B3"
-  night-page: "#1B1713"
-  night-card: "#2E2821"
-  night-sunken: "#14110E"
-  night-text: "#EDE5D9"
-  night-text-muted: "#B3A797"
-  night-border-card: "#796B5A"
-  night-border-hairline: "#5A4E41"
-  night-ink-line: "#E8DFD2"
+  night-page: "#121110"
+  night-card: "#2E2B27"
+  night-raised: "#3D3934"
+  night-field: "#1A1816"
+  night-sunken: "#0C0B0A"
+  night-text: "#ECE5DB"
+  night-text-muted: "#B0A79B"
+  night-border-card: "#57514A"
+  night-border-hairline: "#4A453F"
+  night-ink-line: "#8E867B"
+  night-key-side: "#5E5850"
   night-accent-hover: "#F08863"
   night-ok: "#8FB47F"
-  tile-revolut-night: "#6E645A"
-  tile-paypal-night: "#8C6B22"
-  tile-iban-night: "#4D6C40"
-  tile-crypto-night: "#5C544B"
+  tile-paypal: "#BFD8F0"
+  tile-paypal-mark: "#00307F"
+  tile-revolut-night: "#5A554F"
+  tile-paypal-night: "#2C6AA0"
+  tile-iban-night: "#3D7550"
+  tile-crypto-night: "#4C4843"
 typography:
   display:
     fontFamily: "ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, sans-serif"
@@ -173,10 +178,10 @@ dammeli looks like something printed and handed across a table: a cream paper gr
 
 Depth is print, not light. Things a finger presses carry a hard offset shadow with zero blur and sink into it when pressed; everything that only holds content stays flat behind a warm border. Each payment method owns a tint, and that tint follows the method from the editor tile to the payer's card head and one-tap row, so the payer recognises a method by color before reading its name.
 
-The layout is a single phone column (480px max, 20px gutters) centered on larger screens. Dark mode is mandatory and is not an inversion: it is a deeper warm brown with its own deep method tints and a brighter, coral accent. Zero external resources: system font stacks only, no remote fonts, no CDN assets, and every per-instance choice is a class (strict CSP, no inline styles).
+The layout is a single phone column (480px max, 20px gutters) centered on larger screens. Dark mode is mandatory and is not an inversion: it is layered warm graphite (almost no colour cast) with its own solid method tints and a brighter, coral accent. Zero external resources: system font stacks only, no remote fonts, no CDN assets, and every per-instance choice is a class (strict CSP, no inline styles).
 
 **Key Characteristics:**
-- Cream paper ground and warm ink in light; warm dark brown (deeper page, lighter cards, visible card borders) in dark.
+- Cream paper ground and warm ink in light; layered warm graphite in dark: page < card < raised keys, fields as darker wells, mid-grey strokes.
 - Hard offset shadows, zero blur, only on pressable elements; pressed means translating into the shadow.
 - Per-method tints identify Satispay, Revolut, PayPal, IBAN and other methods on every surface.
 - One red action per screen; success is olive green.
@@ -198,7 +203,7 @@ A warm, low-chroma paper-and-ink palette with one terracotta accent, one olive s
 
 ### Tertiary
 - **Mustard** (senape): warning icons (missing account holder nudge). Never a fill for actions.
-- **Mustard Wash** (senape-wash): warning background; also the PayPal tile tint in light.
+- **Mustard Wash** (senape-wash): warning background.
 
 ### Neutral
 - **Card Paper** (paper-card): cards, fields, popover, secondary buttons in light; the inverse text on red.
@@ -208,10 +213,10 @@ A warm, low-chroma paper-and-ink palette with one terracotta accent, one olive s
 - **Ink** (ink): strong text, every 2px ink line, every hard shadow in light.
 - **Body Ink / Muted Ink / Faint Ink** (ink-body, ink-muted, ink-faint): body text, secondary text, hints and placeholders. Faint Ink was darkened to keep 4.5:1.
 - **Hairline / Card Border** (border-hairline, border-card): dividers and dashed separators; the warm 1.5px border of flat cards.
-- **Night set** (night-page, night-card, night-sunken, night-text, night-text-muted, night-border-card, night-border-hairline, night-ink-line): the dark theme. The page is deeper than the cards so cards lift by tone, and the card border is light enough to read against both.
+- **Night set** (night-page, night-card, night-sunken, night-text, night-text-muted, night-border-card, night-border-hairline, night-ink-line): the dark theme. The page is deeper than the cards and the cards deeper than raised keys, so things lift by tone; fields are darker wells inside cards; pressable strokes are mid grey (#8E867B), not near-white.
 
 ### Method Tints
-Satispay: Coral Rosso in both themes, always with dark ink on it. Revolut: Stone Paper / tile-revolut-night. PayPal: Mustard Wash / tile-paypal-night. IBAN: Olive Wash / tile-iban-night. Other methods (crypto, custom): Sunken Paper / tile-crypto-night. Marks on tiles are Ink in light and warm off-white in dark, except Satispay.
+Satispay: Coral Rosso in both themes, always with dark ink on it. Revolut: Stone Paper / tile-revolut-night. PayPal: Sky (tile-paypal, navy mark tile-paypal-mark) / tile-paypal-night, a mid blue; PayPal rows mix 45% of the tint in light so the blue reads on cream. IBAN: Olive Wash / tile-iban-night. Other methods (crypto, custom): Sunken Paper / tile-crypto-night. Marks on tiles are Ink in light and warm off-white in dark, except Satispay.
 
 ### Named Rules
 **The One Red Rule.** One red action per screen. On the payer page that action is "Fanne una tua", and it stays red and prominent; nothing else on that page is a red fill.
@@ -220,7 +225,11 @@ Satispay: Coral Rosso in both themes, always with dark ink on it. Revolut: Stone
 
 **The Method Color Rule.** A method's tint is its identity. The same tint appears on its editor tile, its payer card head (45% mixed into the card in light, 100% in dark) and its one-tap row (30% light, 34% dark). Never tint a method with another method's color or with the accent.
 
-**The Warm Ground Rule.** The ground is cream in light and warm brown in dark. No pure white, no pure black, no cool grays anywhere.
+**The Warm Ground Rule.** The ground is cream in light and warm graphite in dark (red minus blue channel at most 8, so it never reads brown). No pure white, no pure black.
+
+**The No Mud Rule.** In dark, never mix a warm tint into a dark neutral: it comes out brown. Method heads and one-tap rows use the tint solid (--tint-head and --tint-row at 100%), with text in the tint's own ink (--tint-ink) and secondary text as that ink at 80%, never a grey. Soft tokens (ok, warn, preferred pill) become outlines in dark instead of muddy fills.
+
+**The Dark Key Rule.** In dark the press shadow is a lighter key side (#5E5850) instead of black, which vanishes on the graphite. Selected ring and preferred mark are off-white in dark, because Satispay's tile shares the accent's coral. Known exception: on the dark payer page the Satispay head and the "Fanne una tua" button share that coral; the button stays filled because it must stay prominent.
 
 ## Typography
 
@@ -312,7 +321,7 @@ The payer's one-tap row: full width, at least 78px, the method tint mixed into t
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the cream paper ground (#F7F2E9) in light and the warm brown ground (#1B1713) with lighter cards (#2E2821) and visible borders (#796B5A) in dark.
+- **Do** keep the cream paper ground (#F7F2E9) in light and the graphite ground (#121110) with lighter cards (#2E2B27), raised keys (#3D3934) and card borders (#57514A) in dark.
 - **Do** give a hard, zero-blur offset shadow to every element a finger presses, and translate it into the shadow on press or selection.
 - **Do** carry a method's tint to every surface where that method appears, through the per-method tint classes.
 - **Do** keep Satispay's mark in dark ink on its coral in both themes.

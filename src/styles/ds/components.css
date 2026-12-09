@@ -309,6 +309,7 @@
 	padding: 3px 8px;
 	border-radius: var(--r-xs);
 	background: var(--ok-soft);
+	border: 1px solid var(--ok-line);
 	font-size: var(--size-micro);
 	color: var(--ok);
 }
@@ -347,6 +348,7 @@
 .ds-badge--ok {
 	background: var(--ok-soft);
 	color: var(--ok);
+	border-color: var(--ok-line);
 }
 .ds-badge--accent {
 	background: var(--accent);
@@ -695,7 +697,7 @@
 	cursor: pointer;
 	text-align: left;
 	background: color-mix(in srgb, var(--tint, var(--surface-card)) var(--tint-row), var(--surface-card));
-	color: var(--text-strong);
+	color: var(--tint-ink, var(--text-strong));
 	border: var(--bw-strong) solid var(--ink-line);
 	border-radius: var(--r-lg);
 	box-shadow: 3px 3px 0 var(--ink-shadow);
@@ -706,7 +708,10 @@
 	-webkit-tap-highlight-color: transparent;
 }
 .ds-pay-btn:hover {
-	background: color-mix(in srgb, var(--tint, var(--accent-soft)) calc(var(--tint-row) + 18%), var(--surface-card));
+	background: color-mix(in srgb, var(--tint, var(--accent-soft)) var(--tint-row-hover), var(--row-hover-base));
+}
+.ds-tint--paypal {
+	--tint-row: var(--tint-row-paypal);
 }
 .ds-pay-btn:active {
 	box-shadow: 1px 1px 0 var(--ink-shadow);
@@ -736,7 +741,9 @@
 .ds-pay-btn__note {
 	font-family: var(--font-mono);
 	font-size: var(--size-micro);
-	color: var(--text-muted);
+	/* Secondary text takes the row's own ink, softened, never a grey that
+	   would sink into a strong tint. */
+	color: color-mix(in srgb, var(--tint-ink, var(--text-muted)) 80%, transparent);
 	/* Wraps instead of truncating: a crypto address or a long handle is
 	 * exactly what the payer needs to check character by character. */
 	overflow-wrap: anywhere;
@@ -748,7 +755,7 @@
 	gap: 4px;
 	font-size: var(--size-small);
 	font-weight: var(--w-bold);
-	color: var(--text-strong);
+	color: var(--tint-ink, var(--text-strong));
 	/* Harmless on the plain <span> every other row uses (decorative, inside
 	 * that row's own single <button>) — needed when a contact-based row
 	 * uses this same look on a real, separately-clickable <button> of its
@@ -829,8 +836,8 @@
 	color: var(--text-faint);
 }
 .ds-method-tile__mark--preferred {
-	border-color: var(--accent);
-	box-shadow: 2px 2px 0 var(--accent);
+	border-color: var(--ring-select);
+	box-shadow: 2px 2px 0 var(--ring-select);
 }
 
 /* The editor popover's "preferred method" toggle: top-right corner, a
@@ -871,9 +878,9 @@
 }
 .ds-star-toggle--active,
 .ds-star-toggle--active:hover {
-	color: var(--accent);
-	background: var(--accent-soft);
-	border-color: transparent;
+	color: var(--text-accent);
+	background: var(--star-active-bg);
+	border-color: var(--star-active-line);
 }
 .ds-star-toggle--active > svg {
 	color: var(--accent);
@@ -1939,7 +1946,7 @@ h1.ds-top-bar__title-text {
 /* Selected tile (critique F23): pressed in, plus an accent ring a step
    away from the mark, so "which one am I editing" reads at a glance. */
 .ds-method-grid__btn--selected .ds-method-tile__mark {
-	outline: 2.5px solid var(--accent);
+	outline: 2.5px solid var(--ring-select);
 	outline-offset: 3px;
 }
 
@@ -2015,10 +2022,10 @@ h1.ds-top-bar__title-text {
 	transform: translate(2px, 2px);
 }
 .ds-method-grid__btn .ds-method-tile__mark--preferred {
-	box-shadow: 3px 3px 0 var(--accent);
+	box-shadow: 3px 3px 0 var(--ring-select);
 }
 .ds-method-grid__btn--selected .ds-method-tile__mark--preferred {
-	box-shadow: 1px 1px 0 var(--accent);
+	box-shadow: 1px 1px 0 var(--ring-select);
 }
 
 /* The headline's "un link": ink, with the brand red only as its underline. */
