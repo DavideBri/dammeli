@@ -584,6 +584,13 @@ undocked domain (0.1).
       was diffed against the real id list from Supabase first, and only
       the 26 that matched no real id were deleted, one id at a time, not
       a blanket wipe of the table
+- [x] Removed the Supabase keep-alive cron (`keep-db-awake.yml`) — it
+      pinged `GET /p/:id`, which now reads from D1 via
+      `createStoreFromEnv()`, not Supabase, so it had quietly stopped
+      doing the one thing it existed for. D1 itself needs no such
+      workaround (no inactivity pause documented anywhere), and Supabase
+      no longer receives writes to keep current, so there was nothing
+      left worth keeping it awake for
 - [ ] Encrypted database backup, on a different provider
 - [ ] **Restore tested at least once**
 - [ ] Disk space alert
