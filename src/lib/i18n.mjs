@@ -102,7 +102,7 @@ const dict = {
 		'contact.openAppLabel': 'Apri {{app}}',
 		'contact.rowNote': 'Funziona tramite i contatti del telefono.',
 
-		'created.badge': 'pronta',
+		'created.badge': 'Pronta',
 		'created.fallbackTitle': 'Pagina senza titolo',
 		'created.copyLink': 'Copia link',
 		'created.linkCopied': 'Link copiato',
@@ -262,7 +262,7 @@ const dict = {
 		'contact.openAppLabel': 'Open {{app}}',
 		'contact.rowNote': 'Works through your phone contacts.',
 
-		'created.badge': 'ready',
+		'created.badge': 'Ready',
 		'created.fallbackTitle': 'Untitled page',
 		'created.copyLink': 'Copy link',
 		'created.linkCopied': 'Link copied',
@@ -424,7 +424,7 @@ const dict = {
 		'contact.openAppLabel': 'Abrir {{app}}',
 		'contact.rowNote': 'Funciona a través de tus contactos.',
 
-		'created.badge': 'lista',
+		'created.badge': 'Lista',
 		'created.fallbackTitle': 'Tu página',
 		'created.copyLink': 'Copiar enlace',
 		'created.linkCopied': 'Enlace copiado',

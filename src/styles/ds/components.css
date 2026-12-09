@@ -152,11 +152,14 @@
 	padding: var(--s-5);
 }
 .ds-card--lifted {
-	box-shadow: var(--shadow-hard);
+	box-shadow: none;
 }
+/* Cards hold content, they are not pressed: a warm border, no hard shadow.
+   The hard shadow is kept for things a finger presses (tiles, buttons). */
 .ds-card--default {
 	background: var(--surface-card);
-	border: var(--bw-strong) solid var(--ink-line);
+	border: 1.5px solid var(--border-card);
+	border-radius: var(--r-lg);
 }
 .ds-card--sunken {
 	background: var(--surface-sunken);
@@ -246,7 +249,7 @@
 	transition: box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .ds-field__input:focus {
-	box-shadow: var(--shadow-hard-sm);
+	box-shadow: var(--focus-ring);
 }
 .ds-field__input--mono {
 	font-family: var(--font-mono);
@@ -319,18 +322,27 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--s-1);
-	padding: 3px 8px;
-	border-radius: var(--r-xs);
-	border: var(--bw-strong) solid var(--ink-line);
-	font-size: var(--label-size);
+	padding: 4px 10px;
+	border-radius: var(--r-pill);
+	border: 1.5px solid transparent;
+	font-size: var(--size-micro);
 	font-weight: var(--w-bold);
-	font-family: var(--font-mono);
-	letter-spacing: var(--label-track);
-	text-transform: uppercase;
+	line-height: 1.2;
 }
 .ds-badge--neutral {
 	background: var(--surface-card);
 	color: var(--text-muted);
+	border-color: var(--border-hairline);
+}
+/* The payer's "Preferito": a star and the word, on the card's tinted head. */
+.ds-badge--preferred {
+	background: var(--surface-card);
+	color: var(--text-strong);
+	border-color: var(--border-hairline);
+	flex: none;
+}
+.ds-badge--preferred > svg {
+	color: var(--accent);
 }
 .ds-badge--ok {
 	background: var(--ok-soft);
@@ -350,12 +362,10 @@
 
 /* MicroLabel */
 .ds-micro-label {
-	font-family: var(--font-mono);
-	font-size: var(--label-size);
-	letter-spacing: var(--label-track);
-	text-transform: uppercase;
-	font-weight: var(--w-semibold);
-	color: var(--text-faint);
+	font-size: var(--size-micro);
+	font-weight: var(--w-medium);
+	line-height: 1.3;
+	color: var(--text-muted);
 }
 .ds-micro-label--accent {
 	color: var(--text-accent);
@@ -415,7 +425,7 @@
 	min-height: 58px;
 	padding: 0 var(--gutter);
 	background: var(--surface-page);
-	border-bottom: var(--bw-strong) solid var(--ink-line);
+	border-bottom: 1px solid var(--border-hairline);
 }
 .ds-top-bar__title {
 	flex: 1;
@@ -633,8 +643,7 @@
 	position: relative;
 	background: var(--surface-card);
 	border: var(--bw-strong) solid var(--ink-line);
-	border-radius: var(--r-card);
-	box-shadow: var(--shadow-hard-sm);
+	border-radius: var(--r-lg);
 	padding: var(--s-4);
 	display: flex;
 	flex-direction: column;
@@ -685,11 +694,11 @@
 	padding: var(--s-4);
 	cursor: pointer;
 	text-align: left;
-	background: var(--surface-card);
+	background: color-mix(in srgb, var(--tint, var(--surface-card)) var(--tint-row), var(--surface-card));
 	color: var(--text-strong);
 	border: var(--bw-strong) solid var(--ink-line);
-	border-radius: var(--r-card);
-	box-shadow: var(--shadow-hard);
+	border-radius: var(--r-lg);
+	box-shadow: 3px 3px 0 var(--ink-shadow);
 	transition:
 		background 90ms cubic-bezier(0.22, 0.61, 0.36, 1),
 		box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -697,7 +706,7 @@
 	-webkit-tap-highlight-color: transparent;
 }
 .ds-pay-btn:hover {
-	background: var(--accent-soft);
+	background: color-mix(in srgb, var(--tint, var(--accent-soft)) calc(var(--tint-row) + 18%), var(--surface-card));
 }
 .ds-pay-btn:active {
 	box-shadow: 1px 1px 0 var(--ink-shadow);
@@ -737,12 +746,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	font-family: var(--font-mono);
-	font-size: var(--label-size);
-	letter-spacing: var(--label-track);
-	text-transform: uppercase;
+	font-size: var(--size-small);
 	font-weight: var(--w-bold);
-	color: var(--text-accent);
+	color: var(--text-strong);
 	/* Harmless on the plain <span> every other row uses (decorative, inside
 	 * that row's own single <button>) — needed when a contact-based row
 	 * uses this same look on a real, separately-clickable <button> of its
@@ -970,8 +976,7 @@
 	background: var(--surface-card);
 	padding: var(--s-3);
 	border-radius: var(--r-sm);
-	border: var(--bw-strong) solid var(--ink-line);
-	box-shadow: var(--shadow-hard);
+	border: none;
 }
 .created-view-public {
 	display: flex;
@@ -1220,6 +1225,14 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--s-5);
+	flex: 1;
+}
+.viewer-loaded[hidden] {
+	display: none;
+}
+.viewer-subtitle {
+	font-size: var(--size-body);
+	color: var(--text-muted);
 }
 .viewer-heading {
 	display: flex;
@@ -1259,10 +1272,38 @@
 	margin-top: var(--s-3);
 }
 .viewer-footer {
-	font-size: var(--size-micro);
-	color: var(--text-faint);
+	margin-top: auto;
+	padding-top: var(--s-6);
+	border-top: 1px solid var(--border-hairline);
+	font-size: var(--size-small);
+	color: var(--text-muted);
 	text-align: center;
 	line-height: 1.5;
+}
+.viewer-footer b {
+	color: var(--text-strong);
+}
+.viewer-footer__links {
+	display: flex;
+	justify-content: center;
+	gap: var(--s-6);
+	margin-top: var(--s-3);
+}
+/* Plain words on their own line, not underlined: a red underline under
+   two small words read like a spell-check mark. */
+.viewer-footer__links a,
+.editor-footnote a {
+	color: var(--text-strong);
+	font-weight: var(--w-semibold);
+	text-decoration: none;
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+}
+.viewer-footer__links a:hover,
+.editor-footnote a:hover {
+	text-decoration: underline;
+	text-underline-offset: 4px;
 }
 .ds-text-muted {
 	color: var(--text-muted);
@@ -1620,17 +1661,55 @@
 .ds-detail-card {
 	display: flex;
 	flex-direction: column;
-	gap: var(--s-4);
+	padding: 0;
+	overflow: hidden;
 }
+/* The card's head carries its method's tint (the same as its tile), so the
+   payer recognises the method by colour before reading its name. */
 .ds-detail-card__header {
 	display: flex;
 	align-items: center;
 	gap: var(--s-3);
+	padding: var(--s-4);
+	background: color-mix(in srgb, var(--tint, var(--surface-sunken)) var(--tint-head), var(--surface-card));
+	color: var(--tint-ink, var(--text-strong));
+}
+.ds-detail-card__header .ds-pay-btn__label {
+	color: inherit;
+	flex: 1;
+	min-width: 0;
 }
 .ds-detail-card__row {
 	display: flex;
 	align-items: center;
 	gap: var(--s-3);
+	padding: var(--s-4);
+	border-top: 1px solid var(--border-hairline);
+}
+.ds-detail-card__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-3);
+	padding: var(--s-4);
+	border-top: 1px solid var(--border-hairline);
+}
+.ds-detail-card__note {
+	font-size: var(--size-small);
+	color: var(--text-muted);
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+.ds-detail-card__note--value {
+	font-family: var(--font-mono);
+	color: var(--text-strong);
+}
+.ds-detail-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s-3);
+}
+.ds-detail-card__actions > .ds-btn {
+	flex: 1 1 auto;
 }
 .ds-detail-card__field {
 	flex: 1;
@@ -1652,9 +1731,7 @@
 	 * between groups, never inside one. */
 	overflow-wrap: anywhere;
 }
-.ds-detail-card__divider {
-	border-top: 1px dashed var(--border-hairline);
-}
+
 
 /* Copy failed even with the legacy fallback (src/lib/clipboard.mjs): the
    value shown as plain text, pre-selected, under whatever was tapped, so
@@ -1943,4 +2020,53 @@ h1.ds-top-bar__title-text {
    half a link on each line reads as two links at 320px. */
 [data-editor-h1] > a {
 	white-space: nowrap;
+}
+
+/* Per-method tint for payer cards and rows (renderMethods in viewer.mjs):
+   one class per method, the same tints as the editor tiles. */
+.ds-tint--satispay { --tint: var(--tile-satispay); --tint-ink: var(--tile-ink-satispay); }
+.ds-tint--revolut { --tint: var(--tile-revolut); --tint-ink: var(--tile-ink); }
+.ds-tint--paypal { --tint: var(--tile-paypal); --tint-ink: var(--tile-ink); }
+.ds-tint--iban { --tint: var(--tile-iban); --tint-ink: var(--tile-ink); }
+.ds-tint--crypto { --tint: var(--tile-crypto); --tint-ink: var(--tile-ink); }
+.ds-detail-card__header .ds-method-tile__mark {
+	box-shadow: 2px 2px 0 var(--ink-shadow);
+}
+
+/* Editor tiles: a little bigger and deeper than elsewhere, they are the
+   main thing pressed on this screen. Selected sinks into its shadow. */
+.ds-method-grid__buttons {
+	grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+}
+.ds-method-grid__btn .ds-method-tile__mark--56 {
+	width: 60px;
+	height: 60px;
+	border-radius: 12px;
+	box-shadow: 3px 3px 0 var(--ink-shadow);
+}
+.ds-method-grid__btn .ds-method-tile__mark--add {
+	box-shadow: none;
+}
+.ds-method-grid__btn--selected .ds-method-tile__mark--56,
+.ds-method-grid__btn:active .ds-method-tile__mark--56 {
+	box-shadow: 1px 1px 0 var(--ink-shadow);
+	transform: translate(2px, 2px);
+}
+.ds-method-grid__btn .ds-method-tile__mark--preferred {
+	box-shadow: 3px 3px 0 var(--accent);
+}
+.ds-method-grid__btn--selected .ds-method-tile__mark--preferred {
+	box-shadow: 1px 1px 0 var(--accent);
+}
+
+/* The headline's "un link": ink, with the brand red only as its underline. */
+[data-editor-h1] > a {
+	color: var(--text-strong);
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 4px;
+	text-underline-offset: 5px;
+}
+[data-editor-h1] > a:hover {
+	color: var(--text-strong);
+	text-decoration-color: var(--accent-hover);
 }

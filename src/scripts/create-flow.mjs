@@ -132,7 +132,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, paylo
 	const { header } = ui.topBar({ right: [pagesBtn, editBtn] });
 	createdRoot.querySelector('[data-topbar-created]').replaceChildren(header);
 
-	createdRoot.querySelector('[data-created-badge]').replaceChildren(ui.badge(t(lang, 'created.badge'), { tone: 'accent', tilt: true }));
+	createdRoot.querySelector('[data-created-badge]').replaceChildren((() => { const b = ui.badge(t(lang, 'created.badge'), { tone: 'ok' }); b.prepend(ui.icon('check', { size: 14, strokeWidth: 3 })); return b; })());
 	createdRoot.querySelector('[data-created-title]').textContent = title || t(lang, 'created.fallbackTitle');
 	createdRoot.querySelector('[data-created-summary]').replaceChildren(buildCreatedSummary(lang, payload, readUrl));
 	// Stays hidden (see index.astro) — not shown to the visitor, just
