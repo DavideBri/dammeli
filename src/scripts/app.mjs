@@ -17,7 +17,7 @@
 import { initEditor } from './editor.mjs';
 import { initCreateFlow } from './create-flow.mjs';
 import { initYourPages } from './your-pages.mjs';
-import { renderMethods, showViewerState } from './viewer.mjs';
+import { renderMethods, showViewerState, renderViewerError, viewerErrorKind } from './viewer.mjs';
 import * as api from '../lib/api.mjs';
 import { detectLang, t } from '../lib/i18n.mjs';
 import { getSavedTheme, setSavedTheme, applyTheme, effectiveTheme } from '../lib/theme.mjs';
@@ -32,6 +32,22 @@ async function fetchPayload(dammeli, loaded) {
 		await dammeli.decrypt(loaded.readKey, dammeli.fromHex(nonce), dammeli.fromHex(ct)),
 	);
 	return JSON.parse(new TextDecoder().decode(plaintext));
+}
+
+/**
+ * The viewer's error screen (viewer.mjs renderViewerError). Retry is a
+ * plain reload: the fragment stays in the address bar and, as always,
+ * never reaches the server (constraint C2).
+ */
+function showViewerError(viewerRoot, lang, kind, { topBar = true } = {}) {
+	if (topBar) {
+		buildViewerTopBar(viewerRoot, lang);
+		showScreen('viewer');
+	}
+	showViewerState(viewerRoot, 'error');
+	renderViewerError(viewerRoot.querySelector('[data-viewer-state="error"]'), kind, lang, {
+		onRetry: () => location.reload(),
+	});
 }
 
 function buildEditorTopBar(editorRoot, lang, { onPages }) {
@@ -118,11 +134,8 @@ export async function boot() {
 	let loaded;
 	try {
 		loaded = await dammeli.loadFromFragment(hash);
-	} catch {
-		buildViewerTopBar(viewerRoot, lang);
-		showScreen('viewer');
-		showViewerState(viewerRoot, 'error');
-		viewerRoot.querySelector('[data-viewer-state="error"]').textContent = t(lang, 'viewer.error');
+	} catch (error) {
+		showViewerError(viewerRoot, lang, viewerErrorKind(error, { stage: 'link' }));
 		return;
 	}
 
@@ -146,15 +159,12 @@ export async function boot() {
 		let payload;
 		try {
 			payload = await fetchPayload(dammeli, loaded);
-		} catch {
+		} catch (error) {
 			// Can't load what's supposed to be edited (deleted, tampered,
 			// truncated) — showing the empty form as if editing were working
 			// would risk looking like the page's data got lost, so this
 			// fails the same way the read-only viewer does instead.
-			buildViewerTopBar(viewerRoot, lang);
-			showScreen('viewer');
-			showViewerState(viewerRoot, 'error');
-			viewerRoot.querySelector('[data-viewer-state="error"]').textContent = t(lang, 'viewer.error');
+			showViewerError(viewerRoot, lang, viewerErrorKind(error));
 			return;
 		}
 
@@ -202,11 +212,11 @@ export async function boot() {
 		footerEl.appendChild(privacyLink);
 
 		showViewerState(viewerRoot, 'loaded');
-	} catch {
-		// Covers a 404 from the API and a failed AES-GCM decrypt (tampered
-		// or truncated data) alike — both show the same message, same spirit
-		// as the server's own uniform 404 (PLAN.md section 6).
-		showViewerState(viewerRoot, 'error');
-		viewerRoot.querySelector('[data-viewer-state="error"]').textContent = t(lang, 'viewer.error');
+	} catch (error) {
+		// A 404 from the API and a failed AES-GCM decrypt (tampered or
+		// truncated data) both read as "not found", same spirit as the
+		// server's own uniform 404 (PLAN.md section 6); only a network
+		// failure gets its own message, since retrying can fix it.
+		showViewerError(viewerRoot, lang, viewerErrorKind(error), { topBar: false });
 	}
 }

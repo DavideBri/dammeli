@@ -53,6 +53,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { o
 		iconName: 'copy',
 		text: t(lang, 'created.copyLink'),
 		copiedText: t(lang, 'created.linkCopied'),
+		failedText: t(lang, 'created.copyFailed'),
 		getValue: () => readUrl,
 	});
 	createdRoot.querySelector('[data-copy-link-btn]').replaceChildren(copyLinkBtn);

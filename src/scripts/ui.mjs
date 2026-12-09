@@ -3,6 +3,7 @@
 // uploaded design system's React components. Pure DOM construction, no
 // state: callers own state and re-render by replacing children.
 
+import { copyText } from '../lib/clipboard.mjs';
 import { iconSvg } from '../vendor/icons.mjs';
 import { methodMarkSvg, METHOD_TINTS } from '../vendor/marks.mjs';
 
@@ -388,23 +389,21 @@ export function wordmarkLink(size = 20) {
 	return link;
 }
 
-export function copyFeedbackButton({ variant, size, full, iconName, text, copiedText, getValue, onClick }) {
+export function copyFeedbackButton({ variant, size, full, iconName, text, copiedText, failedText, getValue, onClick }) {
 	const el = button({ variant, size, full, iconName, text });
-	el.addEventListener('click', async () => {
-		const value = getValue();
-		await navigator.clipboard.writeText(value);
-		onClick?.();
-		const original = el.textContent;
-		const originalIcon = iconName;
+	const iconSize = size === 'sm' ? 16 : 20;
+	const show = (name, label) => {
 		el.textContent = '';
-		if (originalIcon) el.appendChild(icon('check', { size: size === 'sm' ? 16 : 20 }));
-		el.append(document.createTextNode(copiedText));
-		setTimeout(() => {
-			el.textContent = '';
-			if (originalIcon) el.appendChild(icon(originalIcon, { size: size === 'sm' ? 16 : 20 }));
-			el.append(document.createTextNode(text));
-		}, 1500);
-		void original;
+		if (iconName) el.appendChild(icon(name, { size: iconSize }));
+		el.append(document.createTextNode(label));
+	};
+	el.addEventListener('click', async () => {
+		// copyText() never throws and falls back to execCommand (in-app
+		// browsers); a failure says so instead of doing nothing (critique F6).
+		const ok = await copyText(getValue());
+		if (ok) onClick?.();
+		show(ok ? 'check' : 'circle-alert', ok ? copiedText : (failedText ?? text));
+		setTimeout(() => show(iconName, text), ok ? 1500 : 3000);
 	});
 	return el;
 }

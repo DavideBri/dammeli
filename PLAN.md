@@ -181,6 +181,11 @@ user.**
   tile shows the label's first letter instead of a drawn mark.
   `buildDirectLink()` still special-cases `type` matching `"bitcoin"`
   case-insensitively for the BIP21 `bitcoin:` deep link.
+  On the read-only page a bitcoin entry gets both "Copy" and "Open"
+  (the `bitcoin:` link only does something with a wallet installed),
+  and an entry whose value reads as a sentence rather than an
+  identifier (spaces, no digits: "alla prossima cena") gets no action
+  at all, just selectable text (`isInfoOnly()` in `viewer.mjs`).
 - **`value` holds only the handle, never the full URL.** If Revolut
   changes its URL format, a handle only needs a deploy; a saved URL would
   leave thousands of broken, unreadable blobs.

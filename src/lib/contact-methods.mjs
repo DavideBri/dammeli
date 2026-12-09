@@ -30,3 +30,17 @@ export function isContactBased(type) {
 export const APP_SCHEMES = {
 	satispay: 'satispay://',
 };
+
+/**
+ * Whether this device is iOS/iPadOS, where APP_SCHEMES is confirmed to
+ * work. There's no feature detection for "does this URL scheme open an
+ * app", so this is the one place the viewer sniffs the platform: showing
+ * "Open" on Android would be a button that does nothing.
+ */
+export function isIOS(nav = globalThis.navigator) {
+	const ua = nav?.userAgent ?? '';
+	if (/iPhone|iPad|iPod/.test(ua)) return true;
+	// iPadOS 13+ reports itself as desktop Safari on a Mac; only the touch
+	// screen gives it away.
+	return /Macintosh/.test(ua) && (nav?.maxTouchPoints ?? 0) > 1;
+}

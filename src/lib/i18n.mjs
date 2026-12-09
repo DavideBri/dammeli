@@ -111,8 +111,17 @@ const dict = {
 			"L'elenco sta solo su questo telefono. Se cambi dispositivo o cancelli i dati del browser, restano solo i link che hai salvato.",
 
 		'viewer.loading': 'Caricamento…',
-		'viewer.error':
-			"Questa pagina non esiste, o il link è incompleto. Se l'hai appena ricevuto, chiedi a chi te l'ha mandato di controllare di averlo copiato tutto.",
+		'viewer.errorLinkTitle': 'Link incompleto',
+		'viewer.errorLinkBody':
+			"Sembra che il link si sia tagliato quando è stato copiato. Chiedi a chi te l'ha mandato di rimandartelo intero.",
+		'viewer.errorNotFoundTitle': 'Pagina non trovata',
+		'viewer.errorNotFoundBody':
+			"Chi l'ha creata potrebbe averla eliminata, oppure il link è incompleto. Chiedi a chi te l'ha mandato un link nuovo.",
+		'viewer.errorNetworkTitle': 'Pagina non raggiungibile',
+		'viewer.errorNetworkBody': 'Controlla la connessione e riprova. Il link è a posto.',
+		'viewer.retry': 'Riprova',
+		'copy.failed': 'Copia non riuscita. Tieni premuto sul testo qui sotto e scegli Copia.',
+		'created.copyFailed': 'Copia non riuscita',
 		'viewer.defaultTitle': 'Pagina di pagamento',
 		'viewer.kicker': 'Scegli come pagare',
 		'viewer.preferredBadge': 'Preferito',
@@ -252,8 +261,17 @@ const dict = {
 			'This list only lives on this phone. If you switch devices or clear browser data, only the links you saved elsewhere remain.',
 
 		'viewer.loading': 'Loading…',
-		'viewer.error':
-			"This page doesn't exist, or the link is incomplete. If you just received it, ask whoever sent it to check they copied the whole thing.",
+		'viewer.errorLinkTitle': 'Incomplete link',
+		'viewer.errorLinkBody':
+			'The link looks like it got cut off when it was copied. Ask whoever sent it to send the whole thing again.',
+		'viewer.errorNotFoundTitle': 'Page not found',
+		'viewer.errorNotFoundBody':
+			'Whoever made it may have deleted it, or the link is incomplete. Ask whoever sent it for a new link.',
+		'viewer.errorNetworkTitle': "Can't reach this page",
+		'viewer.errorNetworkBody': 'Check your connection and try again. The link itself is fine.',
+		'viewer.retry': 'Try again',
+		'copy.failed': "Couldn't copy. Press and hold the text below, then choose Copy.",
+		'created.copyFailed': "Couldn't copy",
 		'viewer.defaultTitle': 'Payment page',
 		'viewer.kicker': 'Choose how to pay',
 		'viewer.preferredBadge': 'Preferred',
@@ -395,8 +413,17 @@ const dict = {
 			'Esta lista solo está en este teléfono. Si cambias de dispositivo o borras los datos del navegador, solo quedan los enlaces que hayas guardado.',
 
 		'viewer.loading': 'Cargando…',
-		'viewer.error':
-			'Esta página no existe, o el enlace está incompleto. Si acabas de recibirlo, pídele a quien te lo envió que compruebe haberlo copiado entero.',
+		'viewer.errorLinkTitle': 'Enlace incompleto',
+		'viewer.errorLinkBody':
+			'Parece que el enlace se cortó al copiarlo. Pídele a quien te lo envió que te lo mande entero.',
+		'viewer.errorNotFoundTitle': 'Página no encontrada',
+		'viewer.errorNotFoundBody':
+			'Quien la creó puede haberla eliminado, o el enlace está incompleto. Pídele a quien te lo envió un enlace nuevo.',
+		'viewer.errorNetworkTitle': 'No se puede abrir la página',
+		'viewer.errorNetworkBody': 'Comprueba la conexión y vuelve a intentarlo. El enlace está bien.',
+		'viewer.retry': 'Reintentar',
+		'copy.failed': 'No se pudo copiar. Mantén pulsado el texto de abajo y elige Copiar.',
+		'created.copyFailed': 'No se pudo copiar',
 		'viewer.defaultTitle': 'Página de pago',
 		'viewer.kicker': 'Elige cómo pagar',
 		'viewer.preferredBadge': 'Preferido',

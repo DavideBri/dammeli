@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { methodLabel, buildDirectLink, groupIban } from '../src/scripts/viewer.mjs';
+import { methodLabel, buildDirectLink, groupIban, isInfoOnly, viewerErrorKind } from '../src/scripts/viewer.mjs';
 
 test('methodLabel: known types get a proper display name', () => {
 	assert.equal(methodLabel('satispay'), 'Satispay');
@@ -44,4 +44,32 @@ test('groupIban: groups of 4 for display, last group may be shorter', () => {
 
 test('groupIban: already-spaced input is regrouped, not double-spaced', () => {
 	assert.equal(groupIban('IT60 X054 2811 1010 0000 0123 456'), 'IT60 X054 2811 1010 0000 0123 456');
+});
+
+test('isInfoOnly: a sentence with no digits has nothing to copy', () => {
+	assert.equal(isInfoOnly({ type: 'Contanti', value: 'alla prossima cena' }), true);
+});
+
+test('isInfoOnly: identifiers stay copyable', () => {
+	assert.equal(isInfoOnly({ type: 'Bitcoin', value: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh' }), false);
+	assert.equal(isInfoOnly({ type: 'Wise', value: 'brunorossi' }), false);
+	assert.equal(isInfoOnly({ type: 'PostePay', value: '+39 340 118 4417' }), false);
+	assert.equal(isInfoOnly({ type: 'Hype', value: 'IT60 X054 2811 1010' }), false);
+	assert.equal(isInfoOnly({ type: 'revolut', value: 'bruno rossi' }), false, 'known types never');
+});
+
+test('viewerErrorKind: unparseable fragment is a truncated link', () => {
+	assert.equal(viewerErrorKind(new Error('bad'), { stage: 'link', online: true }), 'link');
+});
+
+test('viewerErrorKind: offline, fetch TypeError, 5xx and 429 are retryable network errors', () => {
+	assert.equal(viewerErrorKind(new Error('x'), { online: false }), 'network');
+	assert.equal(viewerErrorKind(new TypeError('Failed to fetch'), { online: true }), 'network');
+	assert.equal(viewerErrorKind(Object.assign(new Error('x'), { status: 503 }), { online: true }), 'network');
+	assert.equal(viewerErrorKind(Object.assign(new Error('x'), { status: 429 }), { online: true }), 'network');
+});
+
+test('viewerErrorKind: 404 and decrypt failures are "not found"', () => {
+	assert.equal(viewerErrorKind(Object.assign(new Error('not_found'), { status: 404 }), { online: true }), 'notFound');
+	assert.equal(viewerErrorKind(new DOMException('', 'OperationError'), { online: true }), 'notFound');
 });

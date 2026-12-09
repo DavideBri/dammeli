@@ -1136,6 +1136,29 @@
 	flex-direction: column;
 	gap: var(--s-3);
 }
+/* Viewer error state (viewer.mjs renderViewerError): what went wrong,
+   what to do next, and a retry only where retrying can help. */
+.viewer-error {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--s-3);
+	padding-top: var(--s-8);
+}
+.viewer-error__mark {
+	display: inline-flex;
+	color: var(--text-accent);
+	margin-bottom: var(--s-1);
+}
+.viewer-error__body {
+	max-width: 36ch;
+	font-size: var(--size-body);
+	color: var(--text-muted);
+	line-height: 1.5;
+}
+.viewer-error .ds-btn {
+	margin-top: var(--s-3);
+}
 .viewer-footer {
 	font-size: var(--size-micro);
 	color: var(--text-faint);
@@ -1532,6 +1555,50 @@
 }
 .ds-detail-card__divider {
 	border-top: 1px dashed var(--border-hairline);
+}
+
+/* Copy failed even with the legacy fallback (src/lib/clipboard.mjs): the
+   value shown as plain text, pre-selected, under whatever was tapped, so
+   the payer can copy it by hand (viewer.mjs showCopyFallback). Dashed
+   like a tear-off stub: a temporary slip, not another card. */
+.ds-copy-fallback {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-2);
+	padding: var(--s-3) var(--s-4);
+	background: var(--surface-sunken);
+	border: 1.5px dashed var(--ink-line);
+	border-radius: var(--r-sm);
+}
+.ds-copy-fallback__msg {
+	font-size: var(--size-small);
+	color: var(--text-strong);
+	line-height: 1.4;
+}
+.ds-copy-fallback__value {
+	font-family: var(--font-mono);
+	font-size: var(--size-body);
+	font-weight: var(--w-semibold);
+	color: var(--text-strong);
+	overflow-wrap: anywhere;
+	-webkit-user-select: all;
+	user-select: all;
+}
+
+/* The off-screen <textarea> clipboard.mjs selects for execCommand('copy'):
+   kept in the layout (display:none can't be selected) but invisible.
+   16px so iOS doesn't zoom the page when it gets selected. */
+.ds-offscreen {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	font-size: 16px;
+	pointer-events: none;
 }
 
 /* Editor's "reuse this contact" suggestion chip (ui.suggestionChip). */

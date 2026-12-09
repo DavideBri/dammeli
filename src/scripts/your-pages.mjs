@@ -3,6 +3,7 @@
 // "Created" screen's ghost button — never the immediately usable default,
 // which stays the editor ("the home page is already the editor").
 
+import { copyText } from '../lib/clipboard.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import * as api from '../lib/api.mjs';
 import { t } from '../lib/i18n.mjs';
@@ -73,12 +74,13 @@ function renderRow(page, lang, fallbackName, onDeleted) {
 	copyBtn.addEventListener('click', async (event) => {
 		event.preventDefault();
 		const link = (await readLinkPromise) ?? page.editLink;
-		await navigator.clipboard.writeText(link);
-		const original = copyBtn.innerHTML;
-		copyBtn.replaceChildren(ui.icon('check', { size: 18, strokeWidth: 2 }));
+		const ok = await copyText(link);
+		copyBtn.replaceChildren(ui.icon(ok ? 'check' : 'circle-alert', { size: 18, strokeWidth: 2 }));
+		copyBtn.title = ok ? t(lang, 'created.linkCopied') : t(lang, 'created.copyFailed');
 		setTimeout(() => {
-			copyBtn.innerHTML = original;
-		}, 1500);
+			copyBtn.replaceChildren(ui.icon('copy', { size: 18, strokeWidth: 2 }));
+			copyBtn.title = t(lang, 'created.copyLink');
+		}, ok ? 1500 : 3000);
 	});
 	actions.appendChild(copyBtn);
 
