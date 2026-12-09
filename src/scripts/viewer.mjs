@@ -65,7 +65,9 @@ function renderMethodCard(method, lang) {
 	// *is* its title here, same as its tile shows that label's initial
 	// instead of a drawn mark.
 	const label = isKnown ? t(lang, `methods.${method.type}.label`) : method.type;
-	const note = method.value;
+	// Revolut shows tags as "@name" everywhere in its own app; the payload
+	// stores the bare handle (PLAN.md section 5), so the "@" is display-only.
+	const note = method.type === 'revolut' ? `@${method.value.replace(/^@/, '')}` : method.value;
 	const directLink = buildDirectLink(method);
 	const action = directLink ? t(lang, 'common.open') : t(lang, 'common.copy');
 
@@ -136,7 +138,16 @@ function copyIconButton(value, label) {
 	return btn;
 }
 
-function detailFieldRow(label, value, { mono = false, copyLabel }) {
+/**
+ * IBAN in groups of 4 ("IT60 X054 2811 …"), the way banks print it: a
+ * payer who has to read it out or retype it can keep their place. Display
+ * only — the copy button still copies the bare, space-free value.
+ */
+export function groupIban(value) {
+	return value.replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 ');
+}
+
+function detailFieldRow(label, value, { mono = false, display = value, copyLabel }) {
 	const row = document.createElement('div');
 	row.className = 'ds-detail-card__row';
 
@@ -145,7 +156,7 @@ function detailFieldRow(label, value, { mono = false, copyLabel }) {
 	if (label) field.appendChild(ui.microLabel(label));
 	const valueSpan = document.createElement('span');
 	valueSpan.className = mono ? 'ds-detail-card__value ds-detail-card__value--mono' : 'ds-detail-card__value';
-	valueSpan.textContent = value;
+	valueSpan.textContent = display;
 	field.appendChild(valueSpan);
 	row.appendChild(field);
 
@@ -177,7 +188,13 @@ function buildIbanCard(method, lang) {
 	card.appendChild(detailCardHeader('iban', t(lang, 'methods.iban.label'), method.preferred, lang));
 
 	// No micro-label on this row — the header above it already says "IBAN".
-	card.appendChild(detailFieldRow(null, method.value, { mono: true, copyLabel: `${t(lang, 'common.copy')} IBAN` }));
+	card.appendChild(
+		detailFieldRow(null, method.value, {
+			mono: true,
+			display: groupIban(method.value),
+			copyLabel: `${t(lang, 'common.copy')} IBAN`,
+		}),
+	);
 
 	if (method.holder) {
 		const divider = document.createElement('div');
@@ -200,7 +217,8 @@ function buildIbanCard(method, lang) {
  * method's row has. Same row chrome as those (`.ds-pay-btn`, just not
  * itself a click target — `--static`) so it doesn't stand out as its own
  * bigger card. A note under the label explains what the row is for, then
- * two separate actions stand in for the usual single "open"/"copy"
+ * two separate actions, on their own line below the name and note (two
+ * tiers: side by side they squeezed the label down to nothing on a phone), stand in for the usual single "open"/"copy"
  * indicator: "Salva contatto" (a vCard, gets the creator into the payer's
  * contacts, name and number both right, in one tap) and, where a scheme
  * is known, "Apri" — styled and colored exactly like every other row's
