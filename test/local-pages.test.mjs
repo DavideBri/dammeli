@@ -65,3 +65,28 @@ test('a storage that throws on write does not break save()', () => {
 	const store = createLocalPagesStore(storage);
 	assert.doesNotThrow(() => store.save({ id: 'aa', editLink: 'https://damme.li/#1mAAAA' }));
 });
+
+test('save reports whether it was written', () => {
+	assert.equal(createLocalPagesStore(fakeStorage()).save({ id: 'aa', editLink: 'x' }), true);
+	const broken = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
+	assert.equal(createLocalPagesStore(broken).save({ id: 'aa', editLink: 'x' }), false);
+});
+
+test('recent: newest savedAt first, undated pages last in reverse stored order', () => {
+	const store = createLocalPagesStore(fakeStorage());
+	store.save({ id: 'old', editLink: 'a' });
+	store.save({ id: 'b', editLink: 'b', savedAt: 100 });
+	store.save({ id: 'c', editLink: 'c', savedAt: 300 });
+	store.save({ id: 'd', editLink: 'd', savedAt: 200 });
+	assert.deepEqual(store.recent().map((p) => p.id), ['c', 'd', 'b', 'old']);
+});
+
+test('get and findByReadFragment', () => {
+	const store = createLocalPagesStore(fakeStorage());
+	store.save({ id: 'aa', editLink: 'https://damme.li/#1mA', readLink: 'https://damme.li/#1rA' });
+	assert.equal(store.get('aa').id, 'aa');
+	assert.equal(store.get('zz'), null);
+	assert.equal(store.findByReadFragment('#1rA').id, 'aa');
+	assert.equal(store.findByReadFragment('#1rB'), null);
+	assert.equal(store.findByReadFragment(''), null);
+});

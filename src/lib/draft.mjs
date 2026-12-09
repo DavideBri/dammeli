@@ -14,12 +14,17 @@
 
 const KEY = 'dammeli:draft';
 
-export function createDraftStore(storage = globalThis.sessionStorage) {
+/**
+ * `key` defaults to the new-page draft. An edit session passes its own
+ * (`dammeli:draft:<page id>`) so unsaved changes to an existing page
+ * survive opening another page or the list (critique F6), page by page.
+ */
+export function createDraftStore(storage = globalThis.sessionStorage, key = KEY) {
 	return {
 		/** @returns {{title?: string, methods: Array} | null} */
 		load() {
 			try {
-				const raw = storage?.getItem(KEY);
+				const raw = storage?.getItem(key);
 				if (!raw) return null;
 				const draft = JSON.parse(raw);
 				if (!draft || !Array.isArray(draft.methods)) return null;
@@ -31,8 +36,8 @@ export function createDraftStore(storage = globalThis.sessionStorage) {
 		},
 		save(payload) {
 			try {
-				if (!payload || (payload.methods.length === 0 && !payload.title)) storage?.removeItem(KEY);
-				else storage?.setItem(KEY, JSON.stringify(payload));
+				if (!payload || (payload.methods.length === 0 && !payload.title)) storage?.removeItem(key);
+				else storage?.setItem(key, JSON.stringify(payload));
 			} catch {
 				// Storage full or disabled (private mode): the draft is a
 				// convenience, never worth an error.
@@ -40,7 +45,7 @@ export function createDraftStore(storage = globalThis.sessionStorage) {
 		},
 		clear() {
 			try {
-				storage?.removeItem(KEY);
+				storage?.removeItem(key);
 			} catch {
 				// Same as above.
 			}

@@ -30,8 +30,10 @@ export function showScreen(name) {
 	}
 	if (firstShow) {
 		firstShow = false;
+		document.dispatchEvent(new CustomEvent('dammeli:screen', { detail: name }));
 		return;
 	}
+	document.dispatchEvent(new CustomEvent('dammeli:screen', { detail: name }));
 	const heading = [...(shown?.querySelectorAll('h1') ?? [])].find((h) => !h.closest('[hidden]'));
 	if (heading) {
 		heading.tabIndex = -1;
@@ -62,4 +64,44 @@ export function navigateHard(url) {
 	} else {
 		location.href = url;
 	}
+}
+
+/*
+ * In-app history (critique F10). Screens opened on top of the one boot()
+ * shows (Your pages, a page's share view, the preview) get their own
+ * history entry, so the browser's Back button and Android's back gesture
+ * step back inside the app instead of leaving it. Entries carry only a
+ * screen name and keep the same URL: the fragment never changes, nothing
+ * new reaches the address bar or the server (constraint C2).
+ */
+let baseScreen = null;
+let popBound = false;
+
+function bindPop() {
+	if (popBound) return;
+	popBound = true;
+	window.addEventListener('popstate', (event) => {
+		const name = event.state?.dammeliScreen ?? baseScreen;
+		if (name) showScreen(name);
+	});
+}
+
+/** The screen Back returns to once every pushed screen is closed. */
+export function setBaseScreen(name) {
+	bindPop();
+	baseScreen = name;
+	showScreen(name);
+}
+
+/** Opens a screen on top of the current one, with its own history entry. */
+export function pushScreen(name) {
+	bindPop();
+	history.pushState({ dammeliScreen: name }, '');
+	showScreen(name);
+}
+
+/** Closes the screen on top: the same as the browser's Back. */
+export function popScreen() {
+	if (history.state?.dammeliScreen) history.back();
+	else if (baseScreen) showScreen(baseScreen);
 }

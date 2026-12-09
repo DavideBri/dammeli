@@ -20,13 +20,16 @@ function readAll(storage) {
 	}
 }
 
+/** @returns {boolean} whether the list was actually written. */
 function writeAll(storage, pages) {
 	try {
 		storage.setItem(STORAGE_KEY, JSON.stringify(pages));
+		return true;
 	} catch {
-		// Same as above: the create flow still works, the user just won't
-		// see this page in "your pages" next time and needs the link they
-		// were shown.
+		// Same as above: the create flow still works, but the caller is
+		// told, so the Created screen can hand out the edit link instead of
+		// silently leaving a page nobody can ever edit (critique F8).
+		return false;
 	}
 }
 
@@ -36,10 +39,40 @@ export function createLocalPagesStore(storage = globalThis.localStorage) {
 		save(page) {
 			const pages = readAll(storage).filter((p) => p.id !== page.id);
 			pages.push(page);
-			writeAll(storage, pages);
+			return writeAll(storage, pages);
 		},
 		list() {
 			return readAll(storage);
+		},
+		/** Newest first by savedAt; pages saved before savedAt existed keep
+		 * their stored order, after the dated ones (critique F15). */
+		recent() {
+			return readAll(storage)
+				.map((page, index) => ({ page, index }))
+				.sort((a, b) => {
+					const ta = typeof a.page.savedAt === 'number' ? a.page.savedAt : -1;
+					const tb = typeof b.page.savedAt === 'number' ? b.page.savedAt : -1;
+					return tb - ta || b.index - a.index;
+				})
+				.map(({ page }) => page);
+		},
+		/** @param {string} id */
+		get(id) {
+			return readAll(storage).find((p) => p.id === id) ?? null;
+		},
+		/** The saved page whose share link carries this fragment, if any.
+		 * Compared locally: nothing about it is sent anywhere (C2). */
+		findByReadFragment(fragment) {
+			if (!fragment) return null;
+			return (
+				readAll(storage).find((p) => {
+					try {
+						return p.readLink && new URL(p.readLink).hash === fragment;
+					} catch {
+						return false;
+					}
+				}) ?? null
+			);
 		},
 		/** @param {string} id */
 		remove(id) {

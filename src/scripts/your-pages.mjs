@@ -1,61 +1,45 @@
-// "Your pages" screen: the list of pages this device has created (PLAN.md
-// section 8). Reachable from the editor's bookmark icon and from the
-// "Created" screen's ghost button — never the immediately usable default,
-// which stays the editor ("the home page is already the editor").
+// "Your pages" (PLAN.md section 8): the pages this browser has created,
+// in two places.
+//   - The list screen (data-screen="your-pages"), from the labelled
+//     "Your pages" button in the top bar.
+//   - A strip at the top of the home editor (data-home-pages), so a
+//     returning visitor sees their pages where they land instead of a
+//     blank form that invites a duplicate (critique F2).
+// A row opens that page's share view (page-view.mjs): sending it again
+// or showing its QR is the common return task, editing is one labelled
+// tap further (critique F5). Deleting lives there too, not in the row.
 
 import { copyText } from '../lib/clipboard.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
-import * as api from '../lib/api.mjs';
 import { t } from '../lib/i18n.mjs';
-import { showScreen, navigateHard } from './screens.mjs';
+import { pushScreen } from './screens.mjs';
 import { methodLabel } from './viewer.mjs';
+import { relativeSavedDate, openSavedPage } from './page-view.mjs';
 import * as ui from './ui.mjs';
 
-/**
- * Everything derivable from a saved edit link: write-auth (to delete)
- * and the read link (to share). A write fragment carries the master, so
- * this needs no network round trip — see PLAN.md section 3.
- */
-async function loadEditLink(editLink) {
-	// @vite-ignore: see src/scripts/create-flow.mjs for why.
-	const dammeli = await import(/* @vite-ignore */ '/crypto.js');
-	const loaded = await dammeli.loadFromFragment(new URL(editLink).hash);
-	if (loaded.type !== 'm') {
-		throw new Error('not an edit link');
-	}
-	return {
-		idHex: dammeli.toHex(loaded.id),
-		wtHex: dammeli.toHex(loaded.writeToken),
-		readLink: `${location.origin}/#${dammeli.encodeFragment('r', loaded.readKey)}`,
-	};
-}
-
-let confirmSeq = 0;
+export { relativeSavedDate };
 
 const KNOWN_TILE_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
-const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "today", "yesterday", "3 days ago", then a plain date past a month. */
-export function relativeSavedDate(savedAt, lang, now = Date.now()) {
-	const startOf = (ts) => {
-		const d = new Date(ts);
-		d.setHours(0, 0, 0, 0);
-		return d.getTime();
-	};
-	const days = Math.round((startOf(now) - startOf(savedAt)) / DAY_MS);
-	if (days < 0) return null;
-	if (days <= 30) return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-days, 'day');
-	return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(savedAt);
+/** The name a row shows. Untitled pages keep one generic name; their
+ * meta carries the time, which never shifts when another page goes
+ * (critique F18), unlike the old "Untitled page 2". */
+function rowName(page, lang) {
+	return page.title || t(lang, 'myPages.untitledName');
 }
 
-/**
- * Tells rows apart when titles are alike or missing (critique F31): the
- * methods' marks and when the page was last saved. Pages saved before
- * this existed have neither and keep the title alone.
- */
+function rowWhen(page, lang) {
+	if (typeof page.savedAt !== 'number') return null;
+	const when = relativeSavedDate(page.savedAt, lang);
+	if (!when || page.title) return when;
+	const time = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(page.savedAt);
+	return t(lang, 'myPages.untitledAt', { when, time });
+}
+
+/** Marks of the methods and when it was last saved (critique F31). */
 function buildRowMeta(page, lang) {
 	const methods = Array.isArray(page.methods) ? page.methods : [];
-	const when = typeof page.savedAt === 'number' ? relativeSavedDate(page.savedAt, lang) : null;
+	const when = rowWhen(page, lang);
 	if (methods.length === 0 && !when) return null;
 	const meta = document.createElement('span');
 	meta.className = 'ds-page-row__meta';
@@ -81,193 +65,175 @@ function buildRowMeta(page, lang) {
 	return meta;
 }
 
-function renderRow(page, lang, fallbackName, onDeleted) {
+/**
+ * One saved page. The row is a button, not a link to the edit URL: a
+ * long-press "copy link" or "share" on an <a> handed out write access by
+ * accident (critique F21).
+ */
+function renderRow(page, lang, onOpen) {
 	const row = document.createElement('li');
 	row.className = 'ds-page-row';
 
-	const main = document.createElement('a');
+	const main = document.createElement('button');
+	main.type = 'button';
 	main.className = 'ds-page-row__main';
-	main.href = page.editLink;
-	main.addEventListener('click', (event) => {
-		// A plain click on this same-path-different-hash link would never
-		// reload (see navigateHard's doc comment) and boot() would never
-		// re-run. Modified clicks (ctrl/cmd/middle/shift) are left alone so
-		// "open in a new tab" still works — a genuinely new tab always does
-		// a real load, no matter the hash.
-		if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-		event.preventDefault();
-		navigateHard(page.editLink);
-	});
+	const text = document.createElement('span');
+	text.className = 'ds-page-row__text';
 	const name = document.createElement('span');
 	name.className = 'ds-page-row__name';
-	name.textContent = page.title || fallbackName;
-	main.appendChild(name);
+	name.textContent = rowName(page, lang);
+	text.appendChild(name);
 	const meta = buildRowMeta(page, lang);
-	if (meta) main.appendChild(meta);
+	if (meta) text.appendChild(meta);
+	const chevron = ui.icon('chevron-right', { size: 20, strokeWidth: 2.25 });
+	chevron.classList.add('ds-page-row__chevron');
+	main.append(text, chevron);
+	main.addEventListener('click', () => onOpen(page));
 	row.appendChild(main);
 
-	// The share (read) link, not the edit link this row navigates to on
-	// click — that's the one the copy button hands out. Pages saved before
-	// 0.7 didn't store it, so it's derived lazily for those. Nothing in the
-	// row displays it anymore, only the copy button needs the resolved value.
-	const readLinkPromise = page.readLink
-		? Promise.resolve(page.readLink)
-		: loadEditLink(page.editLink)
-				.then(({ readLink }) => readLink)
-				.catch(() => null);
-
-	const actions = document.createElement('div');
-	actions.className = 'ds-page-row__actions';
-
+	// Quick copy of the share link, the most common return task, right on
+	// the row; named after its page for screen readers (critique F23).
+	const copyLabel = t(lang, 'myPages.copyLinkOf', { name: rowName(page, lang) });
 	const copyBtn = document.createElement('button');
 	copyBtn.type = 'button';
 	copyBtn.className = 'ds-page-row__action';
-	copyBtn.setAttribute('aria-label', t(lang, 'created.copyLink'));
-	copyBtn.title = t(lang, 'created.copyLink');
+	copyBtn.setAttribute('aria-label', copyLabel);
+	copyBtn.title = copyLabel;
 	copyBtn.appendChild(ui.icon('copy', { size: 18, strokeWidth: 2 }));
-	copyBtn.addEventListener('click', async (event) => {
-		event.preventDefault();
-		const link = (await readLinkPromise) ?? page.editLink;
+	let fallback = null;
+	copyBtn.addEventListener('click', async () => {
+		const link = page.readLink;
+		if (!link) return onOpen(page);
 		const ok = await copyText(link);
 		copyBtn.replaceChildren(ui.icon(ok ? 'check' : 'circle-alert', { size: 18, strokeWidth: 2 }));
-		copyBtn.title = ok ? t(lang, 'created.linkCopied') : t(lang, 'created.copyFailed');
-		ui.announce(copyBtn.title);
-		setTimeout(() => {
-			copyBtn.replaceChildren(ui.icon('copy', { size: 18, strokeWidth: 2 }));
-			copyBtn.title = t(lang, 'created.copyLink');
-		}, ok ? 1500 : 3000);
+		ui.announce(ok ? t(lang, 'created.linkCopied') : t(lang, 'myPages.copyManual'));
+		setTimeout(() => copyBtn.replaceChildren(ui.icon('copy', { size: 18, strokeWidth: 2 })), 1500);
+		// A failed copy shows the link itself, selectable (critique F16):
+		// a bare alert icon with a tooltip said nothing on a phone.
+		if (!ok && !fallback) {
+			fallback = document.createElement('div');
+			fallback.className = 'ds-page-row__fallback';
+			const label = document.createElement('label');
+			const input = document.createElement('input');
+			input.readOnly = true;
+			input.value = link;
+			input.className = 'ds-page-row__fallback-input';
+			label.append(t(lang, 'myPages.copyManual'), input);
+			fallback.appendChild(label);
+			row.appendChild(fallback);
+			input.focus();
+			input.select();
+		}
 	});
-	actions.appendChild(copyBtn);
-
-	const deleteBtn = document.createElement('button');
-	deleteBtn.type = 'button';
-	deleteBtn.className = 'ds-page-row__action';
-	deleteBtn.setAttribute('aria-label', t(lang, 'common.delete'));
-	deleteBtn.title = t(lang, 'common.delete');
-	deleteBtn.appendChild(ui.icon('trash', { size: 18, strokeWidth: 2 }));
-	// Confirmation inside the row instead of the browser's confirm() and
-	// alert() (critique F40): those name the site, not the page, block the
-	// tab and look like phishing in some WebViews. The question, the error
-	// and both answers live under the row they are about.
-	let confirmBox = null;
-	function closeConfirm({ focusTrash = true } = {}) {
-		confirmBox?.remove();
-		confirmBox = null;
-		row.classList.remove('is-confirming');
-		deleteBtn.setAttribute('aria-expanded', 'false');
-		if (focusTrash) deleteBtn.focus();
-	}
-	function openConfirm() {
-		if (confirmBox) return;
-		row.classList.add('is-confirming');
-		deleteBtn.setAttribute('aria-expanded', 'true');
-		confirmBox = document.createElement('div');
-		confirmBox.className = 'ds-page-row__confirm';
-		confirmBox.setAttribute('role', 'group');
-		const ask = document.createElement('p');
-		ask.className = 'ds-page-row__confirm-text';
-		ask.id = `delete-ask-${++confirmSeq}`;
-		ask.textContent = t(lang, 'myPages.deleteAsk');
-		confirmBox.setAttribute('aria-labelledby', ask.id);
-		const error = document.createElement('p');
-		error.className = 'ds-field__error';
-		error.setAttribute('role', 'alert');
-		error.hidden = true;
-		const buttons = document.createElement('div');
-		buttons.className = 'ds-page-row__confirm-actions';
-		const cancel = ui.button({ text: t(lang, 'common.cancel'), variant: 'ghost', size: 'sm', onClick: () => closeConfirm() });
-		const confirmDelete = ui.button({ text: t(lang, 'common.delete'), variant: 'danger', size: 'sm' });
-		confirmDelete.addEventListener('click', async () => {
-			confirmDelete.disabled = true;
-			cancel.disabled = true;
-			error.hidden = true;
-			try {
-				const { idHex, wtHex } = await loadEditLink(page.editLink);
-				await api.deletePage(idHex, { wt: wtHex });
-				onDeleted(page.id);
-			} catch {
-				confirmDelete.disabled = false;
-				cancel.disabled = false;
-				error.textContent = t(lang, 'common.deleteError');
-				error.hidden = false;
-			}
-		});
-		confirmBox.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape') closeConfirm();
-		});
-		buttons.append(cancel, confirmDelete);
-		confirmBox.append(ask, error, buttons);
-		row.appendChild(confirmBox);
-		// Cancel first: the safe answer is the one under the thumb/Enter.
-		cancel.focus();
-	}
-	deleteBtn.setAttribute('aria-expanded', 'false');
-	deleteBtn.addEventListener('click', (event) => {
-		event.preventDefault();
-		if (confirmBox) closeConfirm();
-		else openConfirm();
-	});
-	actions.appendChild(deleteBtn);
-
-	row.appendChild(actions);
+	row.appendChild(copyBtn);
 	return row;
 }
 
-export function initYourPages(root, lang, { store = createLocalPagesStore(), onBack, onNew } = {}) {
+export function initYourPages(root, lang, { store = createLocalPagesStore(), onNew } = {}) {
 	const list = root.querySelector('[data-your-pages-list]');
+	const open = (page) => openSavedPage(lang, page, { store, onPages: () => showList() });
 
 	const { header } = ui.topBar({
 		title: t(lang, 'myPages.title'),
 		titleTag: 'h1',
-		onBack,
+		onBack: () => history.back(),
 		backLabel: t(lang, 'nav.back'),
 		right: [ui.iconButton({ iconName: 'plus', label: t(lang, 'nav.newPage'), onClick: onNew })],
 	});
 	root.querySelector('[data-topbar-your-pages]').replaceChildren(header);
-	root.querySelector('[data-your-pages-notice]').replaceChildren(
-		ui.notice({ iconName: 'info', body: t(lang, 'myPages.notice') }),
-	);
+
+	const noticeWrap = root.querySelector('[data-your-pages-notice]');
 
 	function render() {
-		const pages = store.list();
+		const pages = store.recent();
+		noticeWrap.replaceChildren(buildStorageNote(lang));
 		if (pages.length === 0) {
 			// An <li>: the list is a <ul>, and a <div> straight inside one is
 			// invalid markup that screen readers announce oddly.
 			const empty = document.createElement('li');
 			empty.className = 'ds-page-row-empty';
-			const iconWrap = document.createElement('span');
-			iconWrap.className = 'ds-page-row-empty__icon';
-			iconWrap.appendChild(ui.icon('bookmark', { size: 28 }));
-			empty.appendChild(iconWrap);
 			const text = document.createElement('p');
 			text.className = 'ds-page-row-empty__text';
 			text.textContent = t(lang, 'myPages.emptyText');
-			empty.appendChild(text);
-			empty.appendChild(ui.button({ variant: 'secondary', text: t(lang, 'myPages.emptyCta'), onClick: onNew }));
-			list.replaceChildren();
-			list.appendChild(empty);
+			empty.append(text, ui.button({ variant: 'secondary', text: t(lang, 'myPages.emptyCta'), iconName: 'plus', onClick: onNew }));
+			list.replaceChildren(empty);
+			noticeWrap.hidden = true;
 			return;
 		}
-		// Untitled pages share one generic name, numbered from the second one
-		// on — the first stays plain, since "Untitled page 1" reads odd when
-		// there's nothing yet to distinguish it from.
-		let untitledCount = 0;
-		list.replaceChildren(
-			...pages.map((page) => {
-				let fallbackName = null;
-				if (!page.title) {
-					untitledCount += 1;
-					const base = t(lang, 'myPages.untitledName');
-					fallbackName = untitledCount === 1 ? base : `${base} ${untitledCount}`;
-				}
-				return renderRow(page, lang, fallbackName, (id) => {
-					store.remove(id);
-					render();
-				});
-			}),
-		);
+		noticeWrap.hidden = false;
+		list.replaceChildren(...pages.map((page) => renderRow(page, lang, open)));
 	}
 
+	function showList() {
+		render();
+		pushScreen('your-pages');
+	}
+
+	// Re-rendered whenever it comes back into view (Back from a page that
+	// was just deleted, or a page saved meanwhile).
+	document.addEventListener('dammeli:screen', (event) => {
+		if (event.detail === 'your-pages') render();
+	});
+
 	render();
-	return { showAndRefresh: () => { render(); showScreen('your-pages'); } };
+	return { show: showList, open, count: () => store.list().length };
+}
+
+/**
+ * One line, with the detail one tap away (critique F7/F22): the old
+ * paragraph was 40 words of warning on every visit, below the list, and
+ * said "this phone" when it is really this browser.
+ */
+function buildStorageNote(lang) {
+	const details = document.createElement('details');
+	details.className = 'your-pages-note';
+	const summary = document.createElement('summary');
+	summary.className = 'your-pages-note__summary';
+	summary.append(ui.icon('info', { size: 16, strokeWidth: 2 }), `${t(lang, 'myPages.notice')} `);
+	const more = document.createElement('span');
+	more.className = 'your-pages-note__more';
+	more.textContent = t(lang, 'myPages.noticeMore');
+	summary.appendChild(more);
+	const body = document.createElement('p');
+	body.className = 'your-pages-note__body';
+	body.textContent = t(lang, 'myPages.noticeDetail');
+	details.append(summary, body);
+	return details;
+}
+
+/**
+ * The home strip: the last two pages and a way to all of them, above
+ * the new-page form. Hidden when there are none, so a first visit looks
+ * exactly as before.
+ */
+export function renderHomePages(container, lang, { store, onOpen, onAll }) {
+	const pages = store.recent();
+	if (pages.length === 0) {
+		container.hidden = true;
+		container.replaceChildren();
+		return;
+	}
+	container.hidden = false;
+	const head = document.createElement('div');
+	head.className = 'home-pages__head';
+	const heading = document.createElement('h2');
+	heading.className = 'home-pages__heading';
+	heading.id = 'home-pages-heading';
+	heading.textContent = t(lang, 'home.pagesHeading');
+	head.appendChild(heading);
+	if (pages.length > 2) {
+		const all = document.createElement('button');
+		all.type = 'button';
+		all.className = 'ds-link-btn';
+		all.textContent = t(lang, 'home.seeAll', { n: pages.length });
+		all.addEventListener('click', onAll);
+		head.appendChild(all);
+	}
+	const ul = document.createElement('ul');
+	ul.className = 'home-pages__list';
+	ul.append(...pages.slice(0, 2).map((page) => renderRow(page, lang, onOpen)));
+	const divider = document.createElement('p');
+	divider.className = 'home-pages__new';
+	divider.textContent = t(lang, 'home.newHeading');
+	container.replaceChildren(head, ul, divider);
 }

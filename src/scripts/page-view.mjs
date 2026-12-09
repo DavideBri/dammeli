@@ -1,0 +1,419 @@
+// One page's share view: the "Created" screen (index.astro,
+// data-screen="created"), in three modes.
+//   created: a page just made in this document ("Pronta").
+//   saved:   an existing page just saved from its edit link.
+//   manage:  a page opened from Your pages or the home strip. The
+//            returning visitor mostly wants to send it again or show its
+//            QR, not edit it (critique F5), so a row opens this, with
+//            Edit one labelled tap away and the rarer actions (edit link,
+//            delete) at the bottom.
+// Everything it needs comes from the saved edit link, which carries the
+// master key: no fragment is ever read from or written to the address
+// bar here (constraint C2); only the page id goes over the wire.
+
+import * as api from '../lib/api.mjs';
+import { renderQrCode } from '../lib/qr.mjs';
+import { t } from '../lib/i18n.mjs';
+import { pushScreen, popScreen, navigateHard } from './screens.mjs';
+import { renderViewerPage, showViewerState, methodLabel, viewerErrorKind } from './viewer.mjs';
+import * as ui from './ui.mjs';
+
+/**
+ * Everything derivable from a saved edit link: the decrypted-ready
+ * `loaded` record, write-auth (to delete) and the read link (to share).
+ * A write fragment carries the master, so this needs no network round
+ * trip (PLAN.md section 3).
+ */
+export async function loadEditLink(editLink) {
+	// @vite-ignore: see src/scripts/create-flow.mjs for why.
+	const dammeli = await import(/* @vite-ignore */ '/crypto.js');
+	const loaded = await dammeli.loadFromFragment(new URL(editLink).hash);
+	if (loaded.type !== 'm') throw new Error('not an edit link');
+	return {
+		dammeli,
+		loaded,
+		idHex: dammeli.toHex(loaded.id),
+		wtHex: dammeli.toHex(loaded.writeToken),
+		readLink: `${location.origin}/#${dammeli.encodeFragment('r', loaded.readKey)}`,
+	};
+}
+
+/** Fetches and decrypts the page a `loadFromFragment` result points to. */
+export async function fetchPayload(dammeli, loaded) {
+	const { nonce, ct } = await api.getPage(dammeli.toHex(loaded.id));
+	const plaintext = dammeli.unpad(await dammeli.decrypt(loaded.readKey, dammeli.fromHex(nonce), dammeli.fromHex(ct)));
+	return JSON.parse(new TextDecoder().decode(plaintext));
+}
+
+/** Deletes a page; one already gone counts as deleted (critique F11). */
+export async function deleteSavedPage(editLink) {
+	const { idHex, wtHex } = await loadEditLink(editLink);
+	try {
+		await api.deletePage(idHex, { wt: wtHex });
+	} catch (error) {
+		if (error?.status !== 404) throw error;
+	}
+}
+
+function buildWhatsAppUrl(lang, link, title) {
+	// The title says which dinner/trip this is about in the chat (F32).
+	const text = title
+		? t(lang, 'created.whatsappTextTitled', { title, link })
+		: t(lang, 'created.whatsappText', { link });
+	return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+const KNOWN_TILE_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
+
+/**
+ * What the page holds, before it is sent (critique F20): the methods'
+ * marks and names, and the start of the link. Only the first characters
+ * of the fragment are shown, so the screen proves a link exists without
+ * putting the whole key on display (screenshots, shoulder-surfing).
+ */
+function buildSummary(lang, methodTypes, readUrl) {
+	const wrap = document.createDocumentFragment();
+	const row = document.createElement('div');
+	row.className = 'created-summary__methods';
+	const marks = document.createElement('span');
+	marks.className = 'created-summary__marks';
+	for (const type of methodTypes) {
+		const known = KNOWN_TILE_TYPES.has(type);
+		marks.appendChild(ui.methodTile({ type: known ? type : 'crypto', size: 32, letter: known ? null : type }));
+	}
+	const names = document.createElement('span');
+	names.className = 'created-summary__names';
+	names.textContent = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(
+		methodTypes.map(methodLabel),
+	);
+	row.append(marks, names);
+
+	const link = document.createElement('p');
+	link.className = 'created-summary__link';
+	const url = new URL(readUrl);
+	link.textContent = `${url.host}/#${url.hash.slice(1, 9)}…`;
+
+	wrap.append(row, link);
+	return wrap;
+}
+
+/**
+ * "View public page" as an in-app preview instead of navigating to the
+ * read link (critique F9): the same viewer, from the in-memory payload,
+ * one Back away from this screen (its own history entry, see screens.mjs).
+ */
+function openPreview(lang, payload) {
+	const viewerRoot = document.querySelector('[data-screen="viewer"]');
+	const { header } = ui.topBar({
+		title: t(lang, 'created.previewTitle'),
+		onBack: () => popScreen(),
+		backLabel: t(lang, 'nav.back'),
+	});
+	viewerRoot.querySelector('[data-topbar-viewer]').replaceChildren(header);
+	renderViewerPage(viewerRoot, payload, lang);
+	showViewerState(viewerRoot, 'loaded');
+	pushScreen('viewer');
+}
+
+/** The labelled Edit button (critique F1/F3: words, not a lone pencil). */
+export function editButton(lang, onClick) {
+	const el = ui.button({ variant: 'secondary', size: 'sm', iconName: 'pencil', text: t(lang, 'page.edit'), onClick });
+	el.classList.add('ds-top-bar__text-btn');
+	return el;
+}
+
+/** The labelled Your pages button with how many there are. */
+export function pagesButton(lang, count, onClick) {
+	const el = ui.button({ variant: 'ghost', size: 'sm', text: t(lang, 'nav.yourPages'), onClick });
+	el.classList.add('ds-top-bar__text-btn');
+	const n = document.createElement('span');
+	n.className = 'ds-count';
+	n.textContent = String(count);
+	el.appendChild(n);
+	return el;
+}
+
+let confirmSeq = 0;
+
+/**
+ * Delete with its question under the button (critique F40): the
+ * browser's confirm() names the site, not the page, and looks like
+ * phishing in some WebViews. Cancel takes focus first.
+ */
+function deleteControl(lang, page, { store, onDeleted }) {
+	const wrap = document.createElement('div');
+	wrap.className = 'page-delete';
+	const trigger = ui.button({ variant: 'ghost', size: 'md', iconName: 'trash', text: t(lang, 'page.deletePage') });
+	trigger.classList.add('page-delete__trigger');
+	trigger.setAttribute('aria-expanded', 'false');
+	wrap.appendChild(trigger);
+
+	let box = null;
+	function close() {
+		box?.remove();
+		box = null;
+		trigger.setAttribute('aria-expanded', 'false');
+		trigger.focus();
+	}
+	trigger.addEventListener('click', () => {
+		if (box) return close();
+		trigger.setAttribute('aria-expanded', 'true');
+		box = document.createElement('div');
+		box.className = 'page-confirm';
+		box.setAttribute('role', 'group');
+		const ask = document.createElement('p');
+		ask.className = 'page-confirm__text';
+		ask.id = `delete-ask-${++confirmSeq}`;
+		ask.textContent = t(lang, 'myPages.deleteAsk');
+		box.setAttribute('aria-labelledby', ask.id);
+		const error = document.createElement('p');
+		error.className = 'ds-field__error';
+		error.setAttribute('role', 'alert');
+		error.hidden = true;
+		const buttons = document.createElement('div');
+		buttons.className = 'page-confirm__actions';
+		const cancel = ui.button({ text: t(lang, 'common.cancel'), variant: 'secondary', size: 'md', onClick: close });
+		const confirm = ui.button({ text: t(lang, 'common.delete'), variant: 'danger', size: 'md' });
+		confirm.addEventListener('click', async () => {
+			confirm.disabled = true;
+			cancel.disabled = true;
+			error.hidden = true;
+			try {
+				await deleteSavedPage(page.editUrl);
+				store.remove(page.id);
+				ui.announce(t(lang, 'page.deleted'));
+				onDeleted();
+			} catch {
+				confirm.disabled = false;
+				cancel.disabled = false;
+				error.textContent = t(lang, 'common.deleteError');
+				error.hidden = false;
+			}
+		});
+		box.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') close();
+		});
+		buttons.append(cancel, confirm);
+		box.append(ask, error, buttons);
+		wrap.appendChild(box);
+		cancel.focus();
+	});
+	return wrap;
+}
+
+/** Copy the edit link, said plainly what it grants (critique F9). */
+function editLinkControl(lang, editUrl) {
+	const wrap = document.createElement('div');
+	wrap.className = 'page-editlink';
+	wrap.appendChild(
+		ui.copyFeedbackButton({
+			variant: 'ghost',
+			size: 'md',
+			iconName: 'copy',
+			text: t(lang, 'page.copyEditLink'),
+			copiedText: t(lang, 'page.editLinkCopied'),
+			failedText: t(lang, 'created.copyFailed'),
+			getValue: () => editUrl,
+		}),
+	);
+	const caution = document.createElement('p');
+	caution.className = 'page-editlink__caution';
+	caution.textContent = t(lang, 'page.editLinkCaution');
+	wrap.appendChild(caution);
+	return wrap;
+}
+
+/**
+ * @param {Element} root the created screen
+ * @param {string} lang
+ * @param {object} opts
+ * @param {'created'|'saved'|'manage'} opts.mode
+ * @param {{id: string, title: string, readUrl: string, editUrl: string, methods: string[], savedAt?: number}} opts.page
+ * @param {object} [opts.payload] known when just created or saved
+ * @param {boolean} [opts.kept] whether this browser saved it to Your pages
+ */
+export function renderPageScreen(root, lang, { mode, page, payload = null, kept = true, store, onEdit, onPages, onDeleted }) {
+	const isManage = mode === 'manage';
+	const { header } = ui.topBar({
+		onBack: isManage ? () => popScreen() : undefined,
+		backLabel: t(lang, 'nav.back'),
+		wordmarkFallback: !isManage,
+		right: [editButton(lang, onEdit)],
+	});
+	root.querySelector('[data-topbar-created]').replaceChildren(header);
+
+	const status = root.querySelector('[data-created-badge]');
+	if (mode === 'manage') {
+		const when = typeof page.savedAt === 'number' ? relativeSavedDate(page.savedAt, lang) : null;
+		status.replaceChildren(when ? ui.microLabel(t(lang, 'page.savedWhen', { when })) : '');
+	} else {
+		const b = ui.badge(t(lang, mode === 'saved' ? 'page.savedBadge' : 'created.badge'), { tone: 'ok' });
+		b.prepend(ui.icon('check', { size: 14, strokeWidth: 3 }));
+		status.replaceChildren(b);
+	}
+	root.querySelector('[data-created-title]').textContent = page.title || t(lang, 'created.fallbackTitle');
+	root.querySelector('[data-created-summary]').replaceChildren(buildSummary(lang, page.methods, page.readUrl));
+	// Hidden: the full URLs, readable by scripts/tests only.
+	root.querySelector('[data-read-link]').textContent = page.readUrl;
+	root.querySelector('[data-edit-link]').textContent = page.editUrl;
+
+	const live = root.querySelector('[data-page-live]');
+	const gone = root.querySelector('[data-page-gone]');
+	live.hidden = false;
+	gone.hidden = true;
+	gone.replaceChildren();
+
+	root.querySelector('[data-copy-link-btn]').replaceChildren(
+		ui.copyFeedbackButton({
+			variant: 'primary',
+			size: 'lg',
+			full: true,
+			iconName: 'copy',
+			text: t(lang, 'created.copyLink'),
+			copiedText: t(lang, 'created.linkCopied'),
+			failedText: t(lang, 'created.copyFailed'),
+			getValue: () => page.readUrl,
+		}),
+	);
+	root.querySelector('[data-whatsapp-btn]').replaceChildren(
+		ui.button({
+			variant: 'secondary',
+			size: 'lg',
+			full: true,
+			iconName: 'message-circle',
+			text: t(lang, 'created.whatsapp'),
+			onClick: () => window.open(buildWhatsAppUrl(lang, page.readUrl, page.title), '_blank', 'noopener,noreferrer'),
+		}),
+	);
+	root.querySelector('[data-qr]').replaceChildren(renderQrCode(page.readUrl));
+	root.querySelector('[data-qr-hint]').replaceChildren(ui.microLabel(t(lang, 'created.qrHint')));
+
+	// Where this page lives from now on (critique F4), said at the one
+	// moment the creator is surely looking. If this browser could not
+	// keep it, the edit link is the only way back to it (critique F8).
+	const keptEl = root.querySelector('[data-page-kept]');
+	keptEl.replaceChildren();
+	if (!isManage && kept) {
+		const p = document.createElement('p');
+		p.className = 'page-kept';
+		const link = document.createElement('button');
+		link.type = 'button';
+		link.className = 'ds-link-btn';
+		link.textContent = t(lang, 'nav.yourPages');
+		link.addEventListener('click', onPages);
+		p.append(`${t(lang, 'page.keptHere')} `, link, '.');
+		keptEl.appendChild(p);
+	} else if (!isManage) {
+		keptEl.append(ui.notice({ tone: 'keep', iconName: 'circle-alert', body: t(lang, 'page.notKept') }), editLinkControl(lang, page.editUrl));
+	}
+
+	// Preview: the payload is in hand right after creating or saving; a
+	// page opened from the list fetches it, which also tells whether it
+	// still exists at all (critique F11).
+	let payloadPromise = payload ? Promise.resolve(payload) : null;
+	const viewPublicBtn = ui.button({
+		variant: 'ghost',
+		size: 'sm',
+		iconName: 'eye',
+		text: t(lang, 'created.viewPublic'),
+		onClick: async () => {
+			const loaded = await payloadPromise?.catch(() => null);
+			if (loaded) openPreview(lang, loaded);
+			else ui.announce(t(lang, 'viewer.errorNetworkTitle'));
+		},
+	});
+	root.querySelector('[data-view-public-btn]').replaceChildren(viewPublicBtn);
+	root.querySelector('[data-create-another-btn]').replaceChildren(
+		mode === 'created'
+			? ui.button({ variant: 'ghost', size: 'sm', iconName: 'plus', text: t(lang, 'created.createAnother'), onClick: () => navigateHard('/') })
+			: '',
+	);
+
+	const manageEl = root.querySelector('[data-page-manage]');
+	manageEl.replaceChildren();
+	manageEl.hidden = !isManage;
+	if (isManage) {
+		const heading = document.createElement('h2');
+		heading.className = 'page-manage__heading';
+		heading.textContent = t(lang, 'page.manageHeading');
+		manageEl.append(heading, editLinkControl(lang, page.editUrl), deleteControl(lang, page, { store, onDeleted }));
+
+		payloadPromise = loadEditLink(page.editUrl).then(({ dammeli, loaded }) => fetchPayload(dammeli, loaded));
+		payloadPromise.catch((error) => {
+			if (viewerErrorKind(error) !== 'notFound') return;
+			showGone(root, lang, page, { store, onDeleted });
+		});
+	}
+}
+
+/** A saved page that no longer exists: say so, offer to tidy the list. */
+function showGone(root, lang, page, { store, onDeleted }) {
+	const live = root.querySelector('[data-page-live]');
+	const gone = root.querySelector('[data-page-gone]');
+	live.hidden = true;
+	const title = document.createElement('p');
+	title.className = 'page-gone__title';
+	title.textContent = t(lang, 'page.goneTitle');
+	const text = document.createElement('p');
+	text.className = 'page-gone__text';
+	text.textContent = t(lang, 'page.goneText');
+	const remove = ui.button({
+		variant: 'secondary',
+		size: 'md',
+		text: t(lang, 'page.removeFromList'),
+		onClick: () => {
+			store.remove(page.id);
+			ui.announce(t(lang, 'page.removed'));
+			onDeleted();
+		},
+	});
+	gone.replaceChildren(ui.notice({ tone: 'keep', iconName: 'circle-alert', title: title.textContent, body: text.textContent }), remove);
+	gone.hidden = false;
+	root.querySelector('[data-created-badge]').replaceChildren();
+	remove.focus();
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** "today", "yesterday", "3 days ago", then a plain date past a month. */
+export function relativeSavedDate(savedAt, lang, now = Date.now()) {
+	const startOf = (ts) => {
+		const d = new Date(ts);
+		d.setHours(0, 0, 0, 0);
+		return d.getTime();
+	};
+	const days = Math.round((startOf(now) - startOf(savedAt)) / DAY_MS);
+	if (days < 0) return null;
+	if (days <= 30) return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-days, 'day');
+	return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(savedAt);
+}
+
+/** Opens a saved page's share view on top of the current screen. Pages
+ * saved before 0.7 have no stored share link: it is derived locally. */
+export async function openSavedPage(lang, saved, { store, onPages }) {
+	const root = document.querySelector('[data-screen="created"]');
+	let readLink = saved.readLink;
+	if (!readLink) {
+		try {
+			readLink = (await loadEditLink(saved.editLink)).readLink;
+		} catch {
+			readLink = saved.editLink.replace(/#.*$/, '');
+		}
+	}
+	renderPageScreen(root, lang, {
+		mode: 'manage',
+		page: {
+			id: saved.id,
+			title: saved.title ?? '',
+			readUrl: readLink,
+			editUrl: saved.editLink,
+			methods: Array.isArray(saved.methods) ? saved.methods : [],
+			savedAt: saved.savedAt,
+		},
+		store,
+		onPages,
+		onEdit: () => navigateHard(saved.editLink),
+		onDeleted: () => popScreen(),
+	});
+	pushScreen('created');
+}

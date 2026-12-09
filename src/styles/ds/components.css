@@ -474,56 +474,6 @@
 	color: var(--accent);
 }
 
-/* PageRow */
-.ds-page-row {
-	display: flex;
-	align-items: center;
-	gap: var(--s-3);
-	min-height: 66px;
-	padding: var(--s-3) var(--gutter);
-	border-bottom: 1px dashed var(--border-hairline);
-}
-.ds-page-row:hover {
-	background: var(--surface-card);
-}
-.ds-page-row__main {
-	flex: 1;
-	min-width: 0;
-	/* Fills the row's height so the whole row, not just the 25px of
-	 * text, is the tap target. */
-	align-self: stretch;
-	justify-content: center;
-	margin-block: calc(-1 * var(--s-3));
-	padding-block: var(--s-3);
-	background: none;
-	border: none;
-	padding-inline: 0;
-	text-align: left;
-	cursor: pointer;
-	display: flex;
-	flex-direction: column;
-	gap: 3px;
-	text-decoration: none;
-}
-.ds-page-row__name {
-	font-size: var(--size-body);
-	font-weight: var(--w-bold);
-	letter-spacing: -0.015em;
-	color: var(--text-strong);
-}
-.ds-page-row__action {
-	width: 44px;
-	height: 44px;
-	flex: none;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	background: none;
-	border: none;
-	cursor: pointer;
-	color: var(--text-body);
-}
-
 /* MethodTile */
 .ds-method-tile {
 	position: relative;
@@ -997,35 +947,6 @@
 .ds-body--flush {
 	padding: 0;
 	gap: 0;
-}
-.your-pages-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.your-pages-notice-wrap {
-	padding: var(--s-5) var(--gutter);
-}
-.ds-page-row__actions {
-	display: flex;
-	flex: none;
-	gap: 4px;
-}
-.ds-page-row-empty {
-	padding: var(--s-10) var(--gutter);
-	text-align: center;
-	display: flex;
-	flex-direction: column;
-	gap: var(--s-3);
-	align-items: center;
-}
-.ds-page-row-empty__icon {
-	color: var(--text-faint);
-}
-.ds-page-row-empty__text {
-	font-size: var(--size-body);
-	color: var(--text-muted);
-	max-width: 26ch;
 }
 
 /* Public viewer screen. */
@@ -1822,37 +1743,6 @@ h1.ds-top-bar__title-text {
 	opacity: 1;
 }
 
-/* Inline delete confirmation in a Your pages row (critique F40). */
-.ds-page-row {
-	flex-wrap: wrap;
-}
-.ds-page-row.is-confirming {
-	background: var(--surface-card);
-}
-.ds-page-row__confirm {
-	flex: 1 0 100%;
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--s-2) var(--s-3);
-	padding-bottom: var(--s-1);
-}
-.ds-page-row__confirm-text {
-	margin: 0;
-	font-size: var(--size-small);
-	color: var(--text-body);
-}
-.ds-page-row__confirm .ds-field__error {
-	flex: 1 0 100%;
-	order: 2;
-}
-.ds-page-row__confirm-actions {
-	display: flex;
-	gap: var(--s-2);
-	margin-left: auto;
-}
-
 /* Errors and warnings that wrap to two lines keep their icon on the
    first line, not centred between them. */
 .ds-field__error,
@@ -1962,18 +1852,6 @@ h1.ds-top-bar__title-text {
 	color: var(--text-muted);
 }
 
-/* "Your pages" row meta (critique F31): tiny method marks + saved date. */
-.ds-page-row__meta {
-	display: flex;
-	align-items: center;
-	gap: var(--s-2);
-	font-size: var(--size-micro);
-	color: var(--text-muted);
-}
-.ds-page-row__marks {
-	display: inline-flex;
-	gap: 4px;
-}
 .ds-method-tile__mark--20 {
 	width: 20px;
 	height: 20px;
@@ -2039,3 +1917,358 @@ h1.ds-top-bar__title-text {
 	color: var(--text-strong);
 	text-decoration-color: var(--accent-hover);
 }
+
+/* ── Your pages, rebuilt (critique 2026-12-09) ─────────────────────────
+   A saved page is one pressable card: the whole card opens its share
+   view, a chevron says so, and the quick copy sits behind a hairline on
+   the right. Hard shadow because a finger presses it (Press-Only Shadow
+   Rule); it slides into the shadow like the payer's one-tap rows. */
+.your-pages-list,
+.home-pages__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-3);
+}
+.your-pages-list {
+	padding: var(--s-5) var(--gutter) 0;
+}
+.ds-page-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	background: var(--surface-card);
+	border: var(--bw-strong) solid var(--ink-line);
+	border-radius: var(--r-lg);
+	box-shadow: 3px 3px 0 var(--ink-shadow);
+	transition:
+		box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		transform 90ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.ds-page-row:has(.ds-page-row__main:active) {
+	box-shadow: 1px 1px 0 var(--ink-shadow);
+	transform: translate(3px, 3px);
+}
+.ds-page-row__main {
+	flex: 1;
+	min-width: 0;
+	min-height: 68px;
+	display: flex;
+	align-items: center;
+	gap: var(--s-2);
+	padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
+	background: none;
+	border: none;
+	border-radius: calc(var(--r-lg) - 2px) 0 0 calc(var(--r-lg) - 2px);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.ds-page-row__main:hover {
+	background: var(--accent-soft);
+}
+.ds-page-row__text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.ds-page-row__name {
+	font-size: var(--size-body);
+	font-weight: var(--w-bold);
+	letter-spacing: -0.015em;
+	color: var(--text-strong);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ds-page-row__chevron {
+	flex: none;
+	color: var(--text-strong);
+}
+.ds-page-row__action {
+	flex: none;
+	width: 56px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: none;
+	border-left: 1px solid var(--border-hairline);
+	border-radius: 0 calc(var(--r-lg) - 2px) calc(var(--r-lg) - 2px) 0;
+	cursor: pointer;
+	color: var(--text-strong);
+}
+.ds-page-row__action:hover {
+	background: var(--accent-soft);
+}
+.ds-page-row__meta {
+	display: flex;
+	align-items: center;
+	gap: var(--s-2);
+	font-size: var(--size-micro);
+	color: var(--text-muted);
+}
+.ds-page-row__marks {
+	display: inline-flex;
+	gap: 4px;
+}
+.ds-page-row__fallback {
+	flex: 1 0 100%;
+	padding: 0 var(--s-4) var(--s-3);
+}
+.ds-page-row__fallback label {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-1);
+	font-size: var(--size-small);
+	color: var(--text-body);
+}
+.ds-page-row__fallback-input {
+	font: var(--size-small) / 1.4 var(--font-mono);
+	padding: var(--s-2);
+	border: 1px solid var(--border-card);
+	border-radius: var(--r-sm);
+	background: var(--surface-field);
+	color: var(--text-strong);
+}
+.ds-page-row-empty {
+	padding: var(--s-8) 0;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-4);
+	align-items: center;
+}
+.ds-page-row-empty__text {
+	margin: 0;
+	font-size: var(--size-body);
+	color: var(--text-muted);
+	max-width: 28ch;
+}
+
+/* One line about where pages live; the detail one tap away (F7/F22). */
+.your-pages-notice-wrap {
+	padding: var(--s-5) var(--gutter) var(--s-8);
+}
+.your-pages-note__summary {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--s-1) var(--s-2);
+	min-height: 44px;
+	font-size: var(--size-small);
+	color: var(--text-muted);
+	cursor: pointer;
+	list-style: none;
+}
+.your-pages-note__summary::-webkit-details-marker {
+	display: none;
+}
+.your-pages-note__more {
+	color: var(--text-strong);
+	font-weight: var(--w-semibold);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 3px;
+}
+.your-pages-note__body {
+	margin: var(--s-1) 0 0;
+	font-size: var(--size-small);
+	line-height: 1.5;
+	color: var(--text-body);
+	max-width: 60ch;
+}
+
+/* Home strip: a returning visitor's pages above the new-page form (F2). */
+.home-pages {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-3);
+}
+.home-pages__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--s-3);
+}
+.home-pages__heading {
+	margin: 0;
+	font-size: var(--size-section);
+	font-weight: var(--w-bold);
+	color: var(--text-strong);
+}
+.home-pages__new {
+	margin: var(--s-4) 0 0;
+	padding-top: var(--s-5);
+	border-top: 1px dashed var(--border-card);
+	font-size: var(--size-small);
+	font-weight: var(--w-semibold);
+	color: var(--text-muted);
+}
+
+/* A button that reads as a plain ink link, 44px tall to the finger. */
+.ds-link-btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0;
+	background: none;
+	border: none;
+	font: inherit;
+	font-weight: var(--w-semibold);
+	color: var(--text-strong);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+/* Words in the top bar instead of lone glyphs (F1/F3). */
+.ds-top-bar__text-btn {
+	min-height: 44px;
+	white-space: nowrap;
+}
+.ds-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	margin-left: 2px;
+	border-radius: 999px;
+	background: var(--text-strong);
+	color: var(--surface-page);
+	font-size: var(--size-micro);
+	font-weight: var(--w-bold);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Share view of a page (page-view.mjs). */
+.page-live {
+	display: flex;
+	flex-direction: column;
+	gap: inherit;
+}
+.page-kept {
+	margin: 0;
+	text-align: center;
+	font-size: var(--size-small);
+	color: var(--text-muted);
+}
+.page-kept .ds-link-btn {
+	min-height: 0;
+	padding-block: 12px;
+	margin-block: -12px;
+	display: inline;
+}
+.page-manage {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-3);
+	padding-top: var(--s-5);
+	border-top: 1px dashed var(--border-card);
+}
+.page-manage__heading {
+	margin: 0;
+	font-size: var(--size-small);
+	font-weight: var(--w-semibold);
+	color: var(--text-muted);
+}
+.page-editlink,
+.page-delete {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--s-1);
+}
+.page-editlink .ds-btn,
+.page-delete__trigger {
+	padding-inline: 0;
+	min-height: 44px;
+}
+.page-editlink__caution {
+	margin: 0;
+	font-size: var(--size-small);
+	color: var(--text-muted);
+	max-width: 46ch;
+}
+.page-delete__trigger {
+	color: var(--text-accent);
+}
+.page-confirm {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-3);
+	padding: var(--s-4);
+	border: 1.5px solid var(--border-card);
+	border-radius: var(--r-lg);
+	background: var(--surface-card);
+}
+.page-confirm__text {
+	margin: 0;
+	color: var(--text-strong);
+	font-weight: var(--w-semibold);
+}
+.page-confirm__actions {
+	display: flex;
+	gap: var(--s-2);
+}
+.page-confirm__actions .ds-btn {
+	flex: 1;
+	min-height: 44px;
+}
+.page-gone {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--s-4);
+}
+
+/* Edit mode (F3, F6). */
+.editor-intro__sub {
+	margin: var(--s-2) 0 0;
+	color: var(--text-muted);
+	font-size: var(--size-small);
+}
+.edit-draft-note {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--s-1);
+}
+.edit-error {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-3);
+	padding: var(--s-8) var(--gutter);
+}
+.edit-error__text {
+	margin: 0;
+	color: var(--text-body);
+}
+.edit-error__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s-2);
+	margin-top: var(--s-2);
+}
+
+/* The creator on their own share link (F17). */
+.viewer-own {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0 var(--s-2);
+	margin: var(--s-2) 0 0;
+	font-size: var(--size-small);
+	color: var(--text-muted);
+}
+
