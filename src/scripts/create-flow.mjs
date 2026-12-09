@@ -12,36 +12,129 @@ import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { renderQrCode } from '../lib/qr.mjs';
 import { t } from '../lib/i18n.mjs';
 import { showScreen, navigateHard } from './screens.mjs';
+import { renderViewerPage, showViewerState, methodLabel } from './viewer.mjs';
 import * as ui from './ui.mjs';
 
-function buildWhatsAppUrl(lang, link) {
-	const text = t(lang, 'created.whatsappText', { link });
+function buildWhatsAppUrl(lang, link, title) {
+	// The title says which dinner/trip this is about in the chat (F32).
+	const text = title
+		? t(lang, 'created.whatsappTextTitled', { title, link })
+		: t(lang, 'created.whatsappText', { link });
 	return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-function showError(root, lang, message) {
+/** Shown in the sticky bar right above the Create button (index.astro),
+ * role="alert": never below the fold, always announced (critique F5). */
+function showError(root, message, kind = 'request') {
 	const el = root.querySelector('[data-create-error]');
 	if (!el) return;
 	el.textContent = message;
+	el.dataset.kind = kind;
 	el.hidden = false;
-	void lang;
+}
+
+const KNOWN_TILE_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
+
+/** What a "Your pages" row shows besides the title (critique F31): the
+ * method types (no values) and when it was last saved. Local only, like
+ * the edit link itself. */
+function pageListMeta(payload) {
+	return { methods: (payload.methods ?? []).map((m) => m.type), savedAt: Date.now() };
+}
+
+/**
+ * What was just made, before it is sent (critique F20): the methods'
+ * marks and names, and the start of the link. Only the first characters
+ * of the fragment are shown, so the screen proves a link exists without
+ * putting the whole key on display (screenshots, shoulder-surfing).
+ */
+function buildCreatedSummary(lang, payload, readUrl) {
+	const wrap = document.createDocumentFragment();
+	const methods = payload?.methods ?? [];
+
+	const row = document.createElement('div');
+	row.className = 'created-summary__methods';
+	const marks = document.createElement('span');
+	marks.className = 'created-summary__marks';
+	for (const method of methods) {
+		const known = KNOWN_TILE_TYPES.has(method.type);
+		marks.appendChild(
+			ui.methodTile({ type: known ? method.type : 'crypto', size: 32, letter: known ? null : method.type }),
+		);
+	}
+	const names = document.createElement('span');
+	names.className = 'created-summary__names';
+	const list = methods.map((m) => methodLabel(m.type));
+	names.textContent = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(list);
+	row.append(marks, names);
+
+	const link = document.createElement('p');
+	link.className = 'created-summary__link';
+	const url = new URL(readUrl);
+	const fragment = url.hash.slice(1);
+	link.textContent = `${url.host}/#${fragment.slice(0, 8)}…`;
+
+	wrap.append(row, link);
+	return wrap;
+}
+
+/**
+ * "View public page" as an in-app preview instead of navigating to the
+ * read link (critique F9): rendering the same viewer from the in-memory
+ * payload keeps the "Created" screen, its QR and share buttons, one Back
+ * away. A history entry with the same URL (no fragment change, so nothing
+ * new ever reaches the address bar or the server, constraint C2) makes
+ * the browser's own Back button close the preview too.
+ */
+let previewOpen = false;
+let popstateBound = false;
+function openPreview(lang, payload) {
+	const viewerRoot = document.querySelector('[data-screen="viewer"]');
+	const { header } = ui.topBar({
+		title: t(lang, 'created.previewTitle'),
+		onBack: () => history.back(),
+		backLabel: t(lang, 'nav.back'),
+	});
+	viewerRoot.querySelector('[data-topbar-viewer]').replaceChildren(header);
+	renderViewerPage(viewerRoot, payload, lang);
+	showViewerState(viewerRoot, 'loaded');
+	if (!popstateBound) {
+		popstateBound = true;
+		window.addEventListener('popstate', () => {
+			if (!previewOpen) return;
+			previewOpen = false;
+			showScreen('created');
+		});
+	}
+	previewOpen = true;
+	history.pushState({ dammeliPreview: true }, '');
+	showScreen('viewer');
 }
 
 /**
  * @param {{title: string, readUrl: string, editUrl: string}} page
  */
-function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { onPages }) {
+function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, payload, isEdit }, { onPages }) {
 	// No title text — just the wordmark, like every other screen with
 	// nothing of its own to say there (it only ever repeated "pronta"/
 	// "ready" right above the badge that already says it). Two icons on
 	// the right: back to "Your pages", or straight into editing this one.
 	const pagesBtn = ui.iconButton({ iconName: 'layers', label: t(lang, 'nav.yourPages'), onClick: onPages });
-	const editBtn = ui.iconButton({ iconName: 'pencil', label: t(lang, 'nav.edit'), onClick: () => showScreen('editor') });
+	// A page just created is edited through its own edit link, in edit
+	// mode (Save, PUT): going back to the create-mode editor and pressing
+	// Create again made a second, duplicate page (critique F3). Already in
+	// edit mode, the editor on screen is that page.
+	const editBtn = ui.iconButton({
+		iconName: 'pencil',
+		label: t(lang, 'nav.edit'),
+		onClick: () => (isEdit ? showScreen('editor') : navigateHard(editUrl)),
+	});
 	const { header } = ui.topBar({ right: [pagesBtn, editBtn] });
 	createdRoot.querySelector('[data-topbar-created]').replaceChildren(header);
 
 	createdRoot.querySelector('[data-created-badge]').replaceChildren(ui.badge(t(lang, 'created.badge'), { tone: 'accent', tilt: true }));
 	createdRoot.querySelector('[data-created-title]').textContent = title || t(lang, 'created.fallbackTitle');
+	createdRoot.querySelector('[data-created-summary]').replaceChildren(buildCreatedSummary(lang, payload, readUrl));
 	// Stays hidden (see index.astro) — not shown to the visitor, just
 	// readable by scripts/tests that need the actual URL.
 	createdRoot.querySelector('[data-read-link]').textContent = readUrl;
@@ -53,6 +146,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { o
 		iconName: 'copy',
 		text: t(lang, 'created.copyLink'),
 		copiedText: t(lang, 'created.linkCopied'),
+		failedText: t(lang, 'created.copyFailed'),
 		getValue: () => readUrl,
 	});
 	createdRoot.querySelector('[data-copy-link-btn]').replaceChildren(copyLinkBtn);
@@ -63,7 +157,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { o
 		full: true,
 		iconName: 'message-circle',
 		text: t(lang, 'created.whatsapp'),
-		onClick: () => window.open(buildWhatsAppUrl(lang, readUrl), '_blank', 'noopener,noreferrer'),
+		onClick: () => window.open(buildWhatsAppUrl(lang, readUrl, title), '_blank', 'noopener,noreferrer'),
 	});
 	createdRoot.querySelector('[data-whatsapp-btn]').replaceChildren(whatsappBtn);
 
@@ -72,7 +166,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { o
 
 	// Same as data-read-link above: stays hidden, just readable by
 	// scripts/tests — no button reads from the DOM here either, "Your
-	// pages" (topbar bookmark) already keeps every edit link saved per
+	// pages" (topbar layers icon) already keeps every edit link saved per
 	// device, so there's nothing on this screen left to copy it for.
 	createdRoot.querySelector('[data-edit-link]').textContent = editUrl;
 
@@ -81,15 +175,23 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl }, { o
 		size: 'sm',
 		iconName: 'eye',
 		text: t(lang, 'created.viewPublic'),
-		// Not window.open(): same-path-different-hash new-tab opens are
-		// unreliable on WebViews that silently fall back to navigating the
-		// current tab, which — same as an in-tab link — wouldn't reload and
-		// would leave the "Created" screen on top of a stale viewer. This
-		// always works, at the cost of leaving the "Created" screen (the
-		// browser's back button returns to it).
-		onClick: () => navigateHard(readUrl),
+		// In-app preview, see openPreview(). (Navigating to the read link
+		// lost this screen: Back landed on a stale viewer.)
+		onClick: () => openPreview(lang, payload),
 	});
 	createdRoot.querySelector('[data-view-public-btn]').replaceChildren(viewPublicBtn);
+
+	// A second page (personal and work, two events) without hunting for
+	// the "+" in Your pages (critique F21). A clean load: the editor on
+	// this document still holds the page just made.
+	const anotherBtn = ui.button({
+		variant: 'ghost',
+		size: 'sm',
+		iconName: 'plus',
+		text: t(lang, 'created.createAnother'),
+		onClick: () => navigateHard('/'),
+	});
+	createdRoot.querySelector('[data-create-another-btn]').replaceChildren(anotherBtn);
 }
 
 /**
@@ -104,7 +206,7 @@ export function initCreateFlow(
 	editorRoot,
 	editor,
 	lang,
-	{ localPages = createLocalPagesStore(), existingPage = null, onPages } = {},
+	{ localPages = createLocalPagesStore(), existingPage = null, onPages, onCreated } = {},
 ) {
 	const button = editorRoot.querySelector('[data-create]');
 	if (!button) return;
@@ -116,10 +218,16 @@ export function initCreateFlow(
 		if (errorEl) errorEl.hidden = true;
 
 		const payload = assemblePayload(editor.getCards(), { title: editor.getTitle() });
+		// The button stays enabled with nothing filled in (critique F34): a
+		// greyed-out button gave no reason; pressing it now says what's
+		// missing and points at the methods.
 		if (payload.methods.length === 0) {
-			showError(editorRoot, lang, t(lang, 'editor.needOneMethod'));
+			showError(editorRoot, t(lang, 'editor.needOneMethod'), 'empty');
+			editorRoot.querySelector('.ds-method-grid__btn[data-method-id]')?.focus();
 			return;
 		}
+		// An invalid IBAN blocks Create: the editor opens it with the error.
+		if (!editor.checkBeforeSubmit()) return;
 
 		button.disabled = true;
 		editor.setDisabled(true);
@@ -150,10 +258,11 @@ export function initCreateFlow(
 					editLink: editUrl,
 					readLink: readUrl,
 					title: payload.title ?? '',
+					...pageListMeta(payload),
 				});
 
 				const createdRoot = document.querySelector('[data-screen="created"]');
-				renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl }, { onPages });
+				renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl, payload, isEdit: true }, { onPages });
 				showScreen('created');
 				button.disabled = false;
 				editor.setDisabled(false);
@@ -175,19 +284,33 @@ export function initCreateFlow(
 			const readUrl = `${location.origin}/${page.readFragment}`;
 			const editUrl = `${location.origin}/${page.writeFragment}`;
 
-			localPages.save({ id: dammeli.toHex(page.id), editLink: editUrl, readLink: readUrl, title: payload.title ?? '' });
+			localPages.save({
+				id: dammeli.toHex(page.id),
+				editLink: editUrl,
+				readLink: readUrl,
+				title: payload.title ?? '',
+				...pageListMeta(payload),
+			});
 
+			onCreated?.();
 			const createdRoot = document.querySelector('[data-screen="created"]');
-			renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl }, { onPages });
+			renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl, payload, isEdit: false }, { onPages });
 			showScreen('created');
 			button.disabled = false;
 			editor.setDisabled(false);
 			button.textContent = idleLabel;
-		} catch {
+		} catch (error) {
+			// fetch() rejects with a TypeError when the network is gone;
+			// say so, and that nothing typed was lost (it's all still in
+			// the form, and in the draft).
+			const offline = globalThis.navigator?.onLine === false || error instanceof TypeError;
 			showError(
 				editorRoot,
-				lang,
-				existingPage ? t(lang, 'editor.saveError') : t(lang, 'editor.createError'),
+				offline
+					? t(lang, 'editor.createErrorOffline')
+					: existingPage
+						? t(lang, 'editor.saveError')
+						: t(lang, 'editor.createError'),
 			);
 			button.disabled = false;
 			editor.setDisabled(false);

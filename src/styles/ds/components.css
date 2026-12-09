@@ -182,12 +182,25 @@
 .ds-field__label-row {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: flex-start;
 	gap: var(--s-2);
 }
+/* A label long enough to wrap keeps its "?" beside it, on the first line,
+   instead of the "?" dropping alone onto a line of its own. */
+.ds-field__label {
+	flex: 0 1 auto;
+	max-width: calc(100% - 28px);
+}
 .ds-field__hint-toggle {
-	width: 20px;
-	height: 20px;
+	align-self: flex-start;
+	margin-top: calc(-12px + (1lh - 20px) / 2);
+}
+.ds-field__hint-toggle {
+	/* 44px hit area around a 20px-looking "?" (WCAG 2.5.8); the negative
+	 * margin keeps the label row's layout as it was. */
+	width: 44px;
+	height: 44px;
+	margin: -12px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -247,15 +260,15 @@
 	display: flex;
 }
 .ds-field__input--clearable {
-	padding-right: 40px;
+	padding-right: 48px;
 }
 .ds-field__clear {
 	position: absolute;
 	right: var(--s-1);
 	top: 50%;
 	transform: translateY(-50%);
-	width: 32px;
-	height: 32px;
+	width: 44px;
+	height: 44px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -464,9 +477,15 @@
 .ds-page-row__main {
 	flex: 1;
 	min-width: 0;
+	/* Fills the row's height so the whole row, not just the 25px of
+	 * text, is the tap target. */
+	align-self: stretch;
+	justify-content: center;
+	margin-block: calc(-1 * var(--s-3));
+	padding-block: var(--s-3);
 	background: none;
 	border: none;
-	padding: 0;
+	padding-inline: 0;
 	text-align: left;
 	cursor: pointer;
 	display: flex;
@@ -506,7 +525,7 @@
 	border-radius: var(--r-sm);
 	border: var(--bw-strong) solid var(--ink-line);
 	box-shadow: var(--shadow-hard-sm);
-	color: var(--ink-0);
+	color: var(--tile-ink);
 	transition:
 		transform 0.08s,
 		box-shadow 0.08s;
@@ -623,10 +642,25 @@
 }
 .ds-method-grid__popover-head {
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	justify-content: space-between;
 	gap: var(--s-3);
-	padding-right: 28px; /* room for the absolutely-positioned preferred star */
+	min-height: 36px;
+}
+.ds-method-grid__popover-name {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-3);
+	min-width: 0;
+}
+.ds-method-grid__popover-name > .ds-method-tile {
+	flex: none;
+}
+.ds-method-grid__popover-title {
+	overflow-wrap: anywhere;
+}
+.ds-method-grid__popover-preferred {
+	flex: none;
 }
 .ds-method-grid__popover-title {
 	font-size: var(--size-body);
@@ -694,9 +728,9 @@
 	font-family: var(--font-mono);
 	font-size: var(--size-micro);
 	color: var(--text-muted);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	/* Wraps instead of truncating: a crypto address or a long handle is
+	 * exactly what the payer needs to check character by character. */
+	overflow-wrap: anywhere;
 }
 .ds-pay-btn__action {
 	flex: none;
@@ -733,12 +767,29 @@
 	box-shadow: var(--shadow-hard);
 	transform: none;
 }
+/* Two tiers: tile + name + note on top, the actions on their own full-
+ * width line below. "Open" stays at the right edge, where every other row
+ * keeps its action. The info column's zero basis keeps it beside the tile
+ * (letting the note wrap) instead of dropping under it. */
+.ds-pay-btn--static {
+	flex-wrap: wrap;
+	row-gap: var(--s-3);
+}
+.ds-pay-btn--static .ds-pay-btn__info {
+	flex: 1 1 0;
+}
 .ds-pay-btn__contact-actions {
-	flex: none;
+	flex: 1 0 100%;
 	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	gap: 6px;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--s-2) var(--s-4);
+}
+.ds-pay-btn__contact-actions .ds-pay-btn__action {
+	min-height: 44px;
+	padding: 0 var(--s-1);
+	margin-right: calc(-1 * var(--s-1));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -788,19 +839,20 @@
 /* Method tile tint modifiers — no third-party logos, so the tint is the
    only per-method color; see src/vendor/marks.mjs for the mark itself. */
 .ds-method-tile__mark--satispay {
-	background: var(--rosso-400);
+	background: var(--tile-satispay);
+	color: var(--tile-ink-satispay);
 }
 .ds-method-tile__mark--revolut {
-	background: var(--paper-3);
+	background: var(--tile-revolut);
 }
 .ds-method-tile__mark--paypal {
-	background: var(--senape-100);
+	background: var(--tile-paypal);
 }
 .ds-method-tile__mark--iban {
-	background: var(--oliva-100);
+	background: var(--tile-iban);
 }
 .ds-method-tile__mark--crypto {
-	background: var(--paper-2);
+	background: var(--tile-crypto);
 }
 .ds-method-tile__mark--add {
 	background: var(--surface-sunken);
@@ -813,26 +865,49 @@
 	box-shadow: 2px 2px 0 var(--accent);
 }
 
-/* The editor popover's "preferred method" star — top-right corner, no
-   label text (self-explanatory once filled/unfilled). */
+/* The editor popover's "preferred method" toggle: top-right corner, a
+   star plus the word "Preferito" (critique F30). Off: quiet outline pill.
+   On: accent-tinted, filled star, same word as the payer's badge. */
 .ds-star-toggle {
-	position: absolute;
-	top: var(--s-3);
-	right: var(--s-3);
-	background: none;
-	border: none;
-	padding: 4px;
-	margin: -4px;
-	cursor: pointer;
-	color: var(--text-faint);
+	position: relative;
 	display: inline-flex;
-	transition: color 90ms cubic-bezier(0.22, 0.61, 0.36, 1);
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 10px 0 8px;
+	border: 1px solid var(--border-hairline);
+	border-radius: 999px;
+	background: transparent;
+	font-family: var(--font-core);
+	font-size: var(--size-micro);
+	font-weight: var(--w-medium);
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		color 90ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		background-color 90ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+/* 44px tap area around the 32px pill. */
+.ds-star-toggle::before {
+	content: '';
+	position: absolute;
+	inset: -6px -2px;
+}
+.ds-star-toggle > svg {
+	flex: none;
+	color: var(--text-faint);
 }
 .ds-star-toggle:hover {
-	color: var(--text-muted);
+	color: var(--text-strong);
+	background: var(--surface-sunken);
 }
 .ds-star-toggle--active,
 .ds-star-toggle--active:hover {
+	color: var(--accent);
+	background: var(--accent-soft);
+	border-color: transparent;
+}
+.ds-star-toggle--active > svg {
 	color: var(--accent);
 }
 
@@ -900,7 +975,48 @@
 }
 .created-view-public {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: center;
+	gap: var(--s-1) var(--s-2);
+}
+
+/* What was made (critique F20): method marks + names, start of the link. */
+.created-summary {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-2);
+	margin-top: var(--s-1);
+}
+.created-summary__methods {
+	display: flex;
+	align-items: center;
+	gap: var(--s-3);
+}
+.created-summary__marks {
+	display: inline-flex;
+	flex: none;
+	gap: 6px;
+}
+.created-summary__names {
+	font-size: var(--size-small);
+	color: var(--text-body);
+	min-width: 0;
+}
+.created-summary__link {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: var(--size-micro);
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+.ds-method-tile__mark--32 {
+	width: 32px;
+	height: 32px;
+	border-width: 1.5px;
+	box-shadow: 2px 2px 0 var(--ink-shadow);
+}
+.ds-method-tile__mark--32 .ds-method-tile__letter {
+	font-size: 14px;
 }
 
 /* "Your pages" bottom sheet (src/scripts/your-pages.mjs) — an overlay over
@@ -1171,6 +1287,29 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--s-3);
+}
+/* Viewer error state (viewer.mjs renderViewerError): what went wrong,
+   what to do next, and a retry only where retrying can help. */
+.viewer-error {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--s-3);
+	padding-top: var(--s-8);
+}
+.viewer-error__mark {
+	display: inline-flex;
+	color: var(--text-accent);
+	margin-bottom: var(--s-1);
+}
+.viewer-error__body {
+	max-width: 36ch;
+	font-size: var(--size-body);
+	color: var(--text-muted);
+	line-height: 1.5;
+}
+.viewer-error .ds-btn {
+	margin-top: var(--s-3);
 }
 .viewer-footer {
 	font-size: var(--size-micro);
@@ -1562,10 +1701,56 @@
 .ds-detail-card__value--mono {
 	font-family: var(--font-mono);
 	font-size: var(--size-small);
-	word-break: break-all;
+	/* The IBAN is shown in groups of 4 (viewer.mjs groupIban()): wrap
+	 * between groups, never inside one. */
+	overflow-wrap: anywhere;
 }
 .ds-detail-card__divider {
 	border-top: 1px dashed var(--border-hairline);
+}
+
+/* Copy failed even with the legacy fallback (src/lib/clipboard.mjs): the
+   value shown as plain text, pre-selected, under whatever was tapped, so
+   the payer can copy it by hand (viewer.mjs showCopyFallback). Dashed
+   like a tear-off stub: a temporary slip, not another card. */
+.ds-copy-fallback {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-2);
+	padding: var(--s-3) var(--s-4);
+	background: var(--surface-sunken);
+	border: 1.5px dashed var(--ink-line);
+	border-radius: var(--r-sm);
+}
+.ds-copy-fallback__msg {
+	font-size: var(--size-small);
+	color: var(--text-strong);
+	line-height: 1.4;
+}
+.ds-copy-fallback__value {
+	font-family: var(--font-mono);
+	font-size: var(--size-body);
+	font-weight: var(--w-semibold);
+	color: var(--text-strong);
+	overflow-wrap: anywhere;
+	-webkit-user-select: all;
+	user-select: all;
+}
+
+/* The off-screen <textarea> clipboard.mjs selects for execCommand('copy'):
+   kept in the layout (display:none can't be selected) but invisible.
+   16px so iOS doesn't zoom the page when it gets selected. */
+.ds-offscreen {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	font-size: 16px;
+	pointer-events: none;
 }
 
 /* Editor's "reuse this contact" suggestion chip (ui.suggestionChip). */
@@ -1586,4 +1771,229 @@
 .ds-suggestion-chip:hover {
 	border-color: var(--accent);
 	border-style: solid;
+}
+
+/* Accessibility utilities and heading levels (audit 2026-12). */
+
+/* Visually hidden, still read by screen readers (the [data-announcer]
+   live region in index.astro). */
+.ds-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Small buttons stay 38px tall to the eye but get a 44px tap area. */
+.ds-btn--sm {
+	position: relative;
+}
+.ds-btn--sm::before {
+	content: '';
+	position: absolute;
+	inset: -3px 0;
+}
+
+/* Headings promoted for a correct outline keep their old look:
+   the editor's "how you want to get paid" was an h3, the created
+   screen's title an h2, Your pages' bar title a span. */
+.editor-methods-heading {
+	font-size: var(--size-section);
+}
+.created-title {
+	font-size: var(--size-title);
+	line-height: var(--lh-title);
+	letter-spacing: var(--track-title);
+	font-weight: var(--w-semibold);
+}
+/* .ds-top-bar__title-text already sets size, weight and tracking; only
+   the base h1 line-height would leak through. */
+h1.ds-top-bar__title-text {
+	line-height: inherit;
+}
+
+/* A heading focused by showScreen() isn't a control: no ring on it. */
+[data-screen] h1[tabindex='-1']:focus {
+	outline: none;
+}
+
+/* Placeholders were the browser's default gray (3.4:1); themed from the
+   palette instead, AA in both themes. */
+.ds-field__input::placeholder {
+	color: var(--text-faint);
+	opacity: 1;
+}
+
+/* Inline delete confirmation in a Your pages row (critique F40). */
+.ds-page-row {
+	flex-wrap: wrap;
+}
+.ds-page-row.is-confirming {
+	background: var(--surface-card);
+}
+.ds-page-row__confirm {
+	flex: 1 0 100%;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--s-2) var(--s-3);
+	padding-bottom: var(--s-1);
+}
+.ds-page-row__confirm-text {
+	margin: 0;
+	font-size: var(--size-small);
+	color: var(--text-body);
+}
+.ds-page-row__confirm .ds-field__error {
+	flex: 1 0 100%;
+	order: 2;
+}
+.ds-page-row__confirm-actions {
+	display: flex;
+	gap: var(--s-2);
+	margin-left: auto;
+}
+
+/* Errors and warnings that wrap to two lines keep their icon on the
+   first line, not centred between them. */
+.ds-field__error,
+.ds-field__warn {
+	align-items: flex-start;
+}
+.ds-field__error > svg,
+.ds-field__warn > svg {
+	flex: none;
+	margin-top: 0.15em;
+}
+/* Missing holder (critique F17): a nudge, not an error. */
+.ds-field__warn {
+	display: inline-flex;
+	gap: var(--s-2);
+	font-size: var(--size-micro);
+	color: var(--text-muted);
+}
+.ds-field__warn > svg {
+	color: var(--warn);
+}
+/* The create/save error sits right above the button it is about (F5). */
+.ds-sticky__error {
+	display: flex;
+	margin: 0 0 var(--s-3);
+	font-size: var(--size-small);
+}
+
+/* Popover arrow under the selected tile (critique F22), see placeArrow(). */
+.ds-method-grid__arrow--hidden {
+	display: none;
+}
+.ds-method-grid__arrow--at-5 {
+	left: calc(5% - 8px);
+}
+.ds-method-grid__arrow--at-10 {
+	left: calc(10% - 8px);
+}
+.ds-method-grid__arrow--at-15 {
+	left: calc(15% - 8px);
+}
+.ds-method-grid__arrow--at-20 {
+	left: calc(20% - 8px);
+}
+.ds-method-grid__arrow--at-25 {
+	left: calc(25% - 8px);
+}
+.ds-method-grid__arrow--at-30 {
+	left: calc(30% - 8px);
+}
+.ds-method-grid__arrow--at-35 {
+	left: calc(35% - 8px);
+}
+.ds-method-grid__arrow--at-40 {
+	left: calc(40% - 8px);
+}
+.ds-method-grid__arrow--at-45 {
+	left: calc(45% - 8px);
+}
+.ds-method-grid__arrow--at-50 {
+	left: calc(50% - 8px);
+}
+.ds-method-grid__arrow--at-55 {
+	left: calc(55% - 8px);
+}
+.ds-method-grid__arrow--at-60 {
+	left: calc(60% - 8px);
+}
+.ds-method-grid__arrow--at-65 {
+	left: calc(65% - 8px);
+}
+.ds-method-grid__arrow--at-70 {
+	left: calc(70% - 8px);
+}
+.ds-method-grid__arrow--at-75 {
+	left: calc(75% - 8px);
+}
+.ds-method-grid__arrow--at-80 {
+	left: calc(80% - 8px);
+}
+.ds-method-grid__arrow--at-85 {
+	left: calc(85% - 8px);
+}
+.ds-method-grid__arrow--at-90 {
+	left: calc(90% - 8px);
+}
+.ds-method-grid__arrow--at-95 {
+	left: calc(95% - 8px);
+}
+
+/* Selected tile (critique F23): pressed in, plus an accent ring a step
+   away from the mark, so "which one am I editing" reads at a glance. */
+.ds-method-grid__btn--selected .ds-method-tile__mark {
+	outline: 2.5px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* "+" tile at the limit (critique F42). */
+.ds-method-grid__btn--full {
+	cursor: default;
+	opacity: 1;
+}
+.ds-method-grid__btn--full .ds-method-tile__mark {
+	opacity: 0.45;
+}
+.ds-method-grid__btn--full .ds-method-grid__label {
+	color: var(--text-muted);
+}
+
+/* "Your pages" row meta (critique F31): tiny method marks + saved date. */
+.ds-page-row__meta {
+	display: flex;
+	align-items: center;
+	gap: var(--s-2);
+	font-size: var(--size-micro);
+	color: var(--text-muted);
+}
+.ds-page-row__marks {
+	display: inline-flex;
+	gap: 4px;
+}
+.ds-method-tile__mark--20 {
+	width: 20px;
+	height: 20px;
+	border-width: 1px;
+	border-radius: 5px;
+	box-shadow: none;
+}
+.ds-method-tile__mark--20 .ds-method-tile__letter {
+	font-size: 10px;
+}
+
+/* The headline's link ("un link", "un enlace") never splits across lines:
+   half a link on each line reads as two links at 320px. */
+[data-editor-h1] > a {
+	white-space: nowrap;
 }

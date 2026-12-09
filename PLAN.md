@@ -181,6 +181,11 @@ user.**
   tile shows the label's first letter instead of a drawn mark.
   `buildDirectLink()` still special-cases `type` matching `"bitcoin"`
   case-insensitively for the BIP21 `bitcoin:` deep link.
+  On the read-only page a bitcoin entry gets both "Copy" and "Open"
+  (the `bitcoin:` link only does something with a wallet installed),
+  and an entry whose value reads as a sentence rather than an
+  identifier (spaces, no digits: "alla prossima cena") gets no action
+  at all, just selectable text (`isInfoOnly()` in `viewer.mjs`).
 - **`value` holds only the handle, never the full URL.** If Revolut
   changes its URL format, a handle only needs a deploy; a saved URL would
   leave thousands of broken, unreadable blobs.
@@ -283,7 +288,19 @@ Every card must have:
    created once and doesn't exist by default. Without this line, the
    PayPal card is a dead end for half the users.
 4. **Visual confirmation** after entry: icon plus last few characters. A
-   wrong IBAN is the worst possible failure.
+   wrong IBAN is the worst possible failure. So the IBAN is also checked
+   for its country's length and its mod-97 check digits
+   (`validateIban()` in `src/lib/normalize.mjs`), and an IBAN that fails
+   blocks Create/Save. A missing holder name only warns: it is optional,
+   but the payer's bank checks it (verification of payee).
+
+### Unsaved draft
+
+The editor's content is saved as it is typed to `sessionStorage`
+(`src/lib/draft.mjs`), not `localStorage`: it survives a reload or a
+trip to the banking app in the same tab, and is gone when the tab
+closes, so an IBAN never sits on the device longer than the session that
+typed it. Cleared once the page is created. Never sent anywhere.
 
 ### Contact-based methods (0.9)
 

@@ -1,11 +1,14 @@
 /* dammeli — colore. Carta calda, inchiostro caldo, un rosso che non urla. */
 :root{
-  /* base ramp — warm paper neutrals */
+  /* base ramp — warm paper neutrals.
+     ink-3 and rosso-500 were nudged darker (from #867C70 and #D14A2B) so
+     faint text and paper-on-red buttons reach WCAG AA 4.5:1; the logo
+     mark keeps the original red, it isn't text. */
   --paper-0:#FFFDF8;--paper-1:#F7F2E9;--paper-2:#EFE8DB;--paper-3:#E3DACA;--paper-4:#CFC4B1;
-  --ink-0:#1A1714;--ink-1:#2E2925;--ink-2:#5B534A;--ink-3:#867C70;--ink-4:#ADA294;
+  --ink-0:#1A1714;--ink-1:#2E2925;--ink-2:#5B534A;--ink-3:#6E655A;--ink-4:#ADA294;
 
   /* brand */
-  --rosso-600:#B33A22;--rosso-500:#D14A2B;--rosso-400:#E2694B;--rosso-100:#F7DDD4;
+  --rosso-600:#B33A22;--rosso-500:#C44628;--rosso-400:#E2694B;--rosso-100:#F7DDD4;
   --oliva-600:#4A6B3E;--oliva-500:#5C8250;--oliva-100:#DFE9DA;
   --senape-500:#C08A24;--senape-100:#F6E6C6;
 
@@ -35,6 +38,10 @@
   --warn-soft:var(--senape-100);
   --focus-ring:0 0 0 3px color-mix(in srgb,var(--accent) 32%,transparent);
   --selection:var(--rosso-100);
+  /* method tiles: tint + the mark drawn on it (critique F44: the light
+     pastels glared on the dark page; dark mode gets its own deep tints) */
+  --tile-satispay:var(--rosso-400);--tile-revolut:var(--paper-3);--tile-paypal:var(--senape-100);--tile-iban:var(--oliva-100);--tile-crypto:var(--paper-2);
+  --tile-ink:var(--ink-0);--tile-ink-satispay:var(--ink-0);
 }
 :root[data-theme="dark"],.theme-dark{
   --surface-page:#2E2924;
@@ -44,7 +51,7 @@
   --text-body:#EDE5D9;
   --text-strong:#FFFDF8;
   --text-muted:#B3A797;
-  --text-faint:#8B8073;
+  --text-faint:#A89C8E;
   --text-inverse:#1A1714;
   --text-accent:#F08863;
   --border-hairline:#4A4238;
@@ -61,6 +68,8 @@
   --warn:#D9A945;
   --warn-soft:#33280F;
   --selection:#3A241C;
+  --tile-satispay:#E2694B;--tile-revolut:#504941;--tile-paypal:#54421C;--tile-iban:#35452D;--tile-crypto:#433D38;
+  --tile-ink:#EDE5D9;--tile-ink-satispay:#1A1714;
 }
 /* Tema chiaro esplicito: vince sul tema di sistema. */
 :root[data-theme="light"]{
@@ -69,14 +78,20 @@
   --text-accent:var(--rosso-600);--border-hairline:#DCD2C0;--border-strong:var(--ink-0);--ink-line:var(--ink-0);--ink-shadow:#1A1714;--border-focus:var(--rosso-500);
   --accent:var(--rosso-500);--accent-hover:var(--rosso-600);--accent-soft:var(--rosso-100);--on-accent:#FFFDF8;
   --ok:var(--oliva-600);--ok-soft:var(--oliva-100);--warn:var(--senape-500);--warn-soft:var(--senape-100);--selection:var(--rosso-100);
+  /* method tiles: tint + the mark drawn on it (critique F44: the light
+     pastels glared on the dark page; dark mode gets its own deep tints) */
+  --tile-satispay:var(--rosso-400);--tile-revolut:var(--paper-3);--tile-paypal:var(--senape-100);--tile-iban:var(--oliva-100);--tile-crypto:var(--paper-2);
+  --tile-ink:var(--ink-0);--tile-ink-satispay:var(--ink-0);
 }
 /* Tema di sistema: stessi valori del blocco [data-theme="dark"]. */
 @media (prefers-color-scheme:dark){
   :root{
     --surface-page:#2E2924;--surface-card:#3B342C;--surface-sunken:#221E18;--surface-inverse:#FFFDF8;
-    --text-body:#EDE5D9;--text-strong:#FFFDF8;--text-muted:#B3A797;--text-faint:#8B8073;--text-inverse:#1A1714;
+    --text-body:#EDE5D9;--text-strong:#FFFDF8;--text-muted:#B3A797;--text-faint:#A89C8E;--text-inverse:#1A1714;
     --text-accent:#F08863;--border-hairline:#4A4238;--border-strong:#E8DFD2;--ink-line:#E8DFD2;--ink-shadow:#000000;--border-focus:#E2694B;
     --accent:#E2694B;--accent-hover:#F08863;--accent-soft:#3A241C;--on-accent:#1A1714;
     --ok:#8FB47F;--ok-soft:#25301F;--warn:#D9A945;--warn-soft:#33280F;--selection:#3A241C;
+    --tile-satispay:#E2694B;--tile-revolut:#504941;--tile-paypal:#54421C;--tile-iban:#35452D;--tile-crypto:#433D38;
+    --tile-ink:#EDE5D9;--tile-ink-satispay:#1A1714;
   }
 }

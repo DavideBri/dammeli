@@ -3,6 +3,7 @@
 // uploaded design system's React components. Pure DOM construction, no
 // state: callers own state and re-render by replacing children.
 
+import { copyText } from '../lib/clipboard.mjs';
 import { iconSvg } from '../vendor/icons.mjs';
 import { methodMarkSvg, METHOD_TINTS } from '../vendor/marks.mjs';
 
@@ -120,6 +121,7 @@ export function field({
 	}
 	if (hint) {
 		const hintEl = document.createElement('span');
+		hintEl.id = `${id}-hint`;
 		hintEl.className = 'ds-field__hint';
 		hintEl.textContent = hint;
 		if (labelRow) {
@@ -132,7 +134,10 @@ export function field({
 			const hintToggle = document.createElement('button');
 			hintToggle.type = 'button';
 			hintToggle.className = 'ds-field__hint-toggle';
-			hintToggle.setAttribute('aria-label', hintToggleLabel || hint);
+			// Names the field too: a list of identical "Show the hint"
+			// buttons is useless when navigating by control (critique F38).
+			hintToggle.setAttribute('aria-label', label ? `${hintToggleLabel || hint} (${label})` : hintToggleLabel || hint);
+			hintToggle.setAttribute('aria-controls', `${id}-hint`);
 			hintToggle.setAttribute('aria-expanded', 'false');
 			hintToggle.innerHTML = iconSvg('circle-help', { size: 15, strokeWidth: 1.75 });
 			hintToggle.addEventListener('click', () => {
@@ -187,8 +192,14 @@ export function field({
 	}
 	wrap.appendChild(row);
 
+	// The confirm/error line is announced politely and read as part of the
+	// input's description, together with the hint (hidden hints still
+	// count for aria-describedby).
 	const slot = document.createElement('div');
+	slot.id = `${id}-status`;
+	slot.setAttribute('aria-live', 'polite');
 	wrap.appendChild(slot);
+	input.setAttribute('aria-describedby', [hint ? `${id}-hint` : null, slot.id].filter(Boolean).join(' '));
 
 	return {
 		wrap,
@@ -197,12 +208,14 @@ export function field({
 		/** Replaces the confirm/error slot with an arbitrary element (e.g. pasteConfirm()). */
 		setConfirmNode(node) {
 			input.classList.remove('ds-field__input--error');
+			input.removeAttribute('aria-invalid');
 			slot.replaceChildren(...(node ? [node] : []));
 		},
 		/** Shows a green paste-confirmation, or clears it when `text` is falsy. */
 		setConfirm(text) {
 			slot.replaceChildren();
 			input.classList.remove('ds-field__input--error');
+			input.removeAttribute('aria-invalid');
 			if (!text) return;
 			const span = document.createElement('span');
 			span.className = 'ds-field__confirm';
@@ -210,9 +223,25 @@ export function field({
 			span.append(document.createTextNode(text));
 			slot.appendChild(span);
 		},
+		/** A soft, non-blocking advisory line (e.g. "holder recommended"). */
+		setWarning(text) {
+			slot.replaceChildren();
+			input.classList.remove('ds-field__input--error');
+			input.removeAttribute('aria-invalid');
+			if (!text) return;
+			const span = document.createElement('span');
+			span.className = 'ds-field__warn';
+			span.appendChild(icon('info', { size: 14, strokeWidth: 2.5 }));
+			const textSpan = document.createElement('span');
+			textSpan.textContent = text;
+			span.appendChild(textSpan);
+			slot.appendChild(span);
+		},
 		setError(text) {
 			slot.replaceChildren();
 			input.classList.toggle('ds-field__input--error', !!text);
+			if (text) input.setAttribute('aria-invalid', 'true');
+			else input.removeAttribute('aria-invalid');
 			if (!text) return;
 			const span = document.createElement('span');
 			span.className = 'ds-field__error';
@@ -324,14 +353,34 @@ export function starToggle({ active, label, hint, onClick }) {
 	button.type = 'button';
 	button.className = `ds-star-toggle${active ? ' ds-star-toggle--active' : ''}`;
 	button.setAttribute('aria-pressed', String(active));
-	button.setAttribute('aria-label', label);
 	if (hint) button.title = hint;
-	button.innerHTML = iconSvg('star', { size: 22, strokeWidth: 1.75, filled: active });
+	// A visible word next to the star (critique F30): an unlabelled star
+	// read as "favourite" in the user's own list, not "shown first to the
+	// payer". The word is the button's accessible name; pressed state
+	// comes from aria-pressed.
+	button.innerHTML = iconSvg('star', { size: 18, strokeWidth: 2, filled: active });
+	const text = document.createElement('span');
+	text.textContent = label;
+	button.appendChild(text);
 	button.addEventListener('click', onClick);
 	return button;
 }
 
-export function topBar({ title, onBack, backLabel, right = [], wordmarkFallback = true } = {}) {
+/**
+ * Reads a short status out loud via the page's one polite live region
+ * (`[data-announcer]` in index.astro). Cleared first so repeating the same
+ * message ("Copiato!" twice) is still announced.
+ */
+export function announce(text) {
+	const region = document.querySelector('[data-announcer]');
+	if (!region || !text) return;
+	region.textContent = '';
+	setTimeout(() => {
+		region.textContent = text;
+	}, 50);
+}
+
+export function topBar({ title, titleTag = 'span', onBack, backLabel, right = [], wordmarkFallback = true } = {}) {
 	const header = document.createElement('header');
 	header.className = 'ds-top-bar';
 
@@ -344,7 +393,9 @@ export function topBar({ title, onBack, backLabel, right = [], wordmarkFallback 
 	const titleWrap = document.createElement('div');
 	titleWrap.className = 'ds-top-bar__title';
 	if (title) {
-		const span = document.createElement('span');
+		// titleTag 'h1' where the bar's title is the screen's only heading
+		// (Your pages): same look, but a real heading for screen readers.
+		const span = document.createElement(titleTag);
 		span.className = 'ds-top-bar__title-text';
 		span.textContent = title;
 		titleWrap.appendChild(span);
@@ -388,23 +439,22 @@ export function wordmarkLink(size = 20) {
 	return link;
 }
 
-export function copyFeedbackButton({ variant, size, full, iconName, text, copiedText, getValue, onClick }) {
+export function copyFeedbackButton({ variant, size, full, iconName, text, copiedText, failedText, getValue, onClick }) {
 	const el = button({ variant, size, full, iconName, text });
-	el.addEventListener('click', async () => {
-		const value = getValue();
-		await navigator.clipboard.writeText(value);
-		onClick?.();
-		const original = el.textContent;
-		const originalIcon = iconName;
+	const iconSize = size === 'sm' ? 16 : 20;
+	const show = (name, label) => {
 		el.textContent = '';
-		if (originalIcon) el.appendChild(icon('check', { size: size === 'sm' ? 16 : 20 }));
-		el.append(document.createTextNode(copiedText));
-		setTimeout(() => {
-			el.textContent = '';
-			if (originalIcon) el.appendChild(icon(originalIcon, { size: size === 'sm' ? 16 : 20 }));
-			el.append(document.createTextNode(text));
-		}, 1500);
-		void original;
+		if (iconName) el.appendChild(icon(name, { size: iconSize }));
+		el.append(document.createTextNode(label));
+	};
+	el.addEventListener('click', async () => {
+		// copyText() never throws and falls back to execCommand (in-app
+		// browsers); a failure says so instead of doing nothing (critique F6).
+		const ok = await copyText(getValue());
+		if (ok) onClick?.();
+		show(ok ? 'check' : 'circle-alert', ok ? copiedText : (failedText ?? text));
+		announce(ok ? copiedText : (failedText ?? text));
+		setTimeout(() => show(iconName, text), ok ? 1500 : 3000);
 	});
 	return el;
 }

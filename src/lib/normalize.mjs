@@ -59,3 +59,46 @@ export function maskMiddle(value, { head = 3, tail = 3 } = {}) {
 	if (v.length <= head + tail) return v;
 	return `${v.slice(0, head)}…${v.slice(-tail)}`;
 }
+
+/**
+ * IBAN length per country, for the SEPA area (where every method this
+ * product supports lives). A country not listed here still gets the
+ * checksum check below, just not a length check: better than rejecting a
+ * real IBAN because a table is incomplete.
+ */
+export const IBAN_LENGTHS = {
+	AD: 24, AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18,
+	EE: 20, ES: 24, FI: 18, FR: 27, GB: 22, GI: 23, GR: 27, HR: 21, HU: 28,
+	IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27, MT: 31,
+	NL: 18, NO: 15, PL: 28, PT: 25, RO: 24, SE: 24, SI: 19, SK: 24, SM: 27,
+	VA: 22,
+};
+
+/**
+ * Checks an already-normalized IBAN (normalizeIban): shape, the
+ * country's length, and the ISO 7064 mod-97 check digits. The checksum
+ * is what catches a mistyped or swapped digit anywhere in the number,
+ * which a "ends with 3456" confirmation never could (critique F1: a wrong
+ * IBAN is "the worst possible failure", PLAN.md section 7).
+ *
+ * @returns {{ok: true} | {ok: false, reason: 'format'|'length'|'checksum', country?: string, expected?: number, actual?: number}}
+ */
+export function validateIban(iban) {
+	const v = iban ?? '';
+	if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(v)) return { ok: false, reason: 'format' };
+	const country = v.slice(0, 2);
+	const expected = IBAN_LENGTHS[country];
+	if (expected && v.length !== expected) {
+		return { ok: false, reason: 'length', country, expected, actual: v.length };
+	}
+	// Move the first 4 chars to the end, letters -> 10..35, then mod 97
+	// digit by digit (the full number is far beyond Number precision).
+	const rearranged = v.slice(4) + v.slice(0, 4);
+	let remainder = 0;
+	for (const ch of rearranged) {
+		const code = ch.charCodeAt(0);
+		const digits = code >= 65 ? String(code - 55) : ch;
+		for (const d of digits) remainder = (remainder * 10 + Number(d)) % 97;
+	}
+	return remainder === 1 ? { ok: true } : { ok: false, reason: 'checksum', country };
+}

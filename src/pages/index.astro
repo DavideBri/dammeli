@@ -18,7 +18,10 @@ import SocialMeta from '../components/SocialMeta.astro';
 		<script type="module" src="/crypto.js"></script>
 	</head>
 	<body>
-		<div id="app">
+		<!-- Polite live region for short status messages (ui.announce()):
+		     "Copiato", "Link copiato", copy failures. Visually hidden. -->
+		<div class="ds-sr-only" aria-live="polite" data-announcer></div>
+		<main id="app">
 			<section class="ds-page" data-screen="editor" hidden>
 				<div data-topbar-editor></div>
 				<!-- Shown only while an edit link's existing page is being
@@ -34,7 +37,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 						<div data-title-field></div>
 
 						<div class="editor-methods-section">
-							<h3 data-editor-methods-heading></h3>
+							<h2 class="editor-methods-heading" data-editor-methods-heading></h2>
 							<div>
 								<div class="ds-method-grid__buttons" data-method-tiles></div>
 								<div data-method-popover-wrap></div>
@@ -42,9 +45,9 @@ import SocialMeta from '../components/SocialMeta.astro';
 						</div>
 
 						<p data-editor-footnote class="editor-footnote"></p>
-						<p data-create-error class="ds-field__error" hidden></p>
 					</div>
 					<div class="ds-sticky">
+						<p data-create-error class="ds-field__error ds-sticky__error" role="alert" hidden></p>
 						<button type="button" class="ds-btn ds-btn--primary ds-btn--lg ds-btn--full" data-create disabled></button>
 					</div>
 				</div>
@@ -55,9 +58,11 @@ import SocialMeta from '../components/SocialMeta.astro';
 				<div class="ds-body ds-body--lg-gap">
 					<div class="created-intro">
 						<div data-created-badge></div>
-						<h2 data-created-title></h2>
-						<!-- Holds the read URL for scripts/tests to read back — never
-						     shown to the visitor, see create-flow.mjs. -->
+						<h1 class="created-title" data-created-title></h1>
+						<div class="created-summary" data-created-summary></div>
+						<!-- Holds the full read URL for scripts/tests to read back; the
+						     visitor only sees its first characters, in the summary
+						     above (create-flow.mjs, buildCreatedSummary). -->
 						<p data-read-link hidden></p>
 					</div>
 
@@ -75,7 +80,10 @@ import SocialMeta from '../components/SocialMeta.astro';
 					     scripts/tests, never shown on this screen — "Your pages"
 					     (topbar bookmark) is where a saved edit link is reachable. -->
 					<p data-edit-link hidden></p>
-					<div class="created-view-public" data-view-public-btn></div>
+					<div class="created-view-public">
+						<div data-view-public-btn></div>
+						<div data-create-another-btn></div>
+					</div>
 				</div>
 			</section>
 
@@ -109,7 +117,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 					</div>
 				</div>
 			</section>
-		</div>
+		</main>
 		<script type="module">
 			import { boot } from '../scripts/app.mjs';
 			boot();
