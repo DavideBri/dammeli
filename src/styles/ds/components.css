@@ -1616,9 +1616,9 @@
 }
 
 /* Public viewer's IBAN card (buildIbanCard in src/scripts/viewer.mjs) —
-   the one method with more than one copyable field. Contact-based
-   methods (buildContactRow) render at the same row height as every
-   other method instead: those are one-tap rows (.ds-pay-btn) or the same tinted-head card. */
+   the one method with more than one copyable field. Contact-based and
+   other non-one-tap methods use the same tinted-head card; one-tap
+   methods are .ds-pay-btn rows. */
 .ds-detail-card {
 	display: flex;
 	flex-direction: column;
