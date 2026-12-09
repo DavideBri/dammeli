@@ -95,6 +95,40 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	const tilesEl = root.querySelector('[data-method-tiles]');
 	const popoverWrap = root.querySelector('[data-method-popover-wrap]');
 	const createBtn = root.querySelector('[data-create]');
+	const stickyBar = createBtn?.closest('.ds-sticky') ?? null;
+
+	/*
+	 * While a method's popover is open the Create bar stops floating over
+	 * the page and waits at its end, so the whole popover can be scrolled
+	 * into view instead of hiding under it. It slides out, and back in
+	 * once the popover closes.
+	 */
+	let barDocked = true;
+	let barTimer = 0;
+	const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+	function setBarDocked(docked) {
+		if (!stickyBar || docked === barDocked) return;
+		barDocked = docked;
+		clearTimeout(barTimer);
+		stickyBar.classList.remove('ds-sticky--leaving', 'ds-sticky--entering');
+		if (docked) {
+			stickyBar.classList.remove('ds-sticky--inline');
+			if (!reducedMotion()) {
+				// Restart the entrance even if it ran a moment ago.
+				void stickyBar.offsetWidth;
+				stickyBar.classList.add('ds-sticky--entering');
+				barTimer = setTimeout(() => stickyBar.classList.remove('ds-sticky--entering'), 220);
+			}
+		} else if (reducedMotion()) {
+			stickyBar.classList.add('ds-sticky--inline');
+		} else {
+			stickyBar.classList.add('ds-sticky--leaving');
+			barTimer = setTimeout(() => {
+				stickyBar.classList.remove('ds-sticky--leaving');
+				stickyBar.classList.add('ds-sticky--inline');
+			}, 160);
+		}
+	}
 
 	// The headline doubles as the "how it works" pointer: its one link word
 	// (e.g. "one link"/"un link") goes straight to that page, no separate
@@ -571,6 +605,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		arrowEl = null;
 		ibanFieldRef = null;
 		holderFieldRef = null;
+		setBarDocked(!selected);
 		if (!selected) return;
 
 		const arrow = document.createElement('span');
