@@ -30,9 +30,6 @@ import SocialMeta from '../components/SocialMeta.astro';
 				<div class="editor-loading" data-editor-loading hidden></div>
 				<div data-editor-form>
 					<div class="ds-body">
-						<!-- A returning visitor's pages, above the new-page form
-						     (your-pages.mjs renderHomePages). Hidden when empty. -->
-						<section class="home-pages" data-home-pages hidden aria-labelledby="home-pages-heading"></section>
 						<!-- Edit mode only (app.mjs): restored unsaved changes. -->
 						<div data-edit-draft-note hidden></div>
 						<div class="editor-intro">
@@ -93,7 +90,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 							<div data-view-public-btn></div>
 							<div data-create-another-btn></div>
 						</div>
-						<section class="page-manage" data-page-manage hidden></section>
+						<details class="page-manage" data-page-manage hidden></details>
 					</div>
 				</div>
 			</section>

@@ -1,10 +1,6 @@
 // "Your pages" (PLAN.md section 8): the pages this browser has created,
-// in two places.
-//   - The list screen (data-screen="your-pages"), from the labelled
-//     "Your pages" button in the top bar.
-//   - A strip at the top of the home editor (data-home-pages), so a
-//     returning visitor sees their pages where they land instead of a
-//     blank form that invites a duplicate (critique F2).
+// on their own screen (data-screen="your-pages"), from the labelled
+// "Your pages" button with its count in the top bar.
 // A row opens that page's share view (page-view.mjs): sending it again
 // or showing its QR is the common return task, editing is one labelled
 // tap further (critique F5). Deleting lives there too, not in the row.
@@ -204,41 +200,4 @@ function buildStorageNote(lang) {
 	body.textContent = t(lang, 'myPages.noticeDetail');
 	details.append(summary, body);
 	return details;
-}
-
-/**
- * The home strip: the last two pages and a way to all of them, above
- * the new-page form. Hidden when there are none, so a first visit looks
- * exactly as before.
- */
-export function renderHomePages(container, lang, { store, onOpen, onAll }) {
-	const pages = store.recent();
-	if (pages.length === 0) {
-		container.hidden = true;
-		container.replaceChildren();
-		return;
-	}
-	container.hidden = false;
-	const head = document.createElement('div');
-	head.className = 'home-pages__head';
-	const heading = document.createElement('h2');
-	heading.className = 'home-pages__heading';
-	heading.id = 'home-pages-heading';
-	heading.textContent = t(lang, 'home.pagesHeading');
-	head.appendChild(heading);
-	if (pages.length > 2) {
-		const all = document.createElement('button');
-		all.type = 'button';
-		all.className = 'ds-link-btn';
-		all.textContent = t(lang, 'home.seeAll', { n: pages.length });
-		all.addEventListener('click', onAll);
-		head.appendChild(all);
-	}
-	const ul = document.createElement('ul');
-	ul.className = 'home-pages__list';
-	ul.append(...pages.slice(0, 2).map((page) => renderRow(page, lang, onOpen)));
-	const divider = document.createElement('p');
-	divider.className = 'home-pages__new';
-	divider.textContent = t(lang, 'home.newHeading');
-	container.replaceChildren(head, ul, divider);
 }

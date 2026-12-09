@@ -16,8 +16,8 @@
 
 import { initEditor } from './editor.mjs';
 import { initCreateFlow } from './create-flow.mjs';
-import { initYourPages, renderHomePages } from './your-pages.mjs';
-import { pagesButton, fetchPayload } from './page-view.mjs';
+import { initYourPages } from './your-pages.mjs';
+import { pagesButton, editButton, fetchPayload } from './page-view.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { showViewerState, renderViewerError, viewerErrorKind, renderViewerPage } from './viewer.mjs';
 import * as api from '../lib/api.mjs';
@@ -71,7 +71,9 @@ function buildEditorTopBar(editorRoot, lang, { onPages, count = 0, title } = {})
 	render();
 }
 
-function buildViewerTopBar(viewerRoot, lang) {
+/** `own`: this browser's saved page for this link, if any (critique
+ * F17). Its creator gets the same Modifica button as on the share view. */
+function buildViewerTopBar(viewerRoot, lang, { own = null } = {}) {
 	// The wordmark sits in its usual title slot (left) and doubles as a home
 	// link, same as everywhere else it appears with no page title of its
 	// own — see ui.mjs's topBar(). The "make your own" CTA moves here from
@@ -87,7 +89,8 @@ function buildViewerTopBar(viewerRoot, lang) {
 	// recurring, slowly, for as long as a visitor lingers on someone
 	// else's payment page without noticing this button exists.
 	createCta.classList.add('viewer-create-cta');
-	const { header, titleWrap } = ui.topBar({ right: [createCta] });
+	const right = own ? [editButton(lang, () => navigateHard(own.editLink)), createCta] : [createCta];
+	const { header, titleWrap } = ui.topBar({ right });
 	titleWrap.querySelector('.ds-wordmark-link')?.addEventListener('click', (event) => {
 		// Same reasoning as the "how it works"/"privacy" footer links: this
 		// page and "/" share a path, only the fragment differs, so a plain
@@ -143,10 +146,10 @@ export async function boot() {
 
 	if (!hash) {
 		editorRoot.hidden = false;
-		const homePages = editorRoot.querySelector('[data-home-pages]');
+		// Only the labelled top-bar button leads to saved pages: the home
+		// stays the new-page form (user's call, 2026-12-09).
 		const refreshHome = () => {
 			buildEditorTopBar(editorRoot, lang, { onPages: goToYourPages, count: yourPages.count() });
-			renderHomePages(homePages, lang, { store, onOpen: yourPages.open, onAll: goToYourPages });
 		};
 		refreshHome();
 		// Back on the editor after deleting a page from its share view,
@@ -265,7 +268,10 @@ export async function boot() {
 		return;
 	}
 
-	buildViewerTopBar(viewerRoot, lang);
+	// The creator opening their own share link (from the chat they sent
+	// it to) can edit it from here. Matched locally, against this
+	// browser's saved pages: nothing is sent anywhere (C2).
+	buildViewerTopBar(viewerRoot, lang, { own: store.findByReadFragment(hash) });
 	showScreen('viewer');
 	showViewerState(viewerRoot, 'loading');
 	viewerRoot.querySelector('[data-viewer-state="loading"]').replaceChildren(ui.loader(t(lang, 'viewer.loading')));
@@ -274,11 +280,6 @@ export async function boot() {
 
 		renderViewerPage(viewerRoot, payload, lang);
 		document.title = `${payload.title || t(lang, 'viewer.defaultTitle')} — dammeli`;
-		// The creator opening their own share link (from the chat they
-		// sent it to) gets a quiet way to manage it (critique F17). The
-		// match is local, against this browser's saved pages.
-		const own = store.findByReadFragment(hash);
-		if (own) showOwnPageLink(viewerRoot, lang, own);
 		showViewerState(viewerRoot, 'loaded');
 	} catch (error) {
 		// A 404 from the API and a failed AES-GCM decrypt (tampered or
@@ -325,20 +326,4 @@ function renderEditError(container, lang, kind, { saved, onRemove }) {
 	container.replaceChildren(wrap);
 	h1.tabIndex = -1;
 	h1.focus();
-}
-
-function showOwnPageLink(viewerRoot, lang, own) {
-	const heading = viewerRoot.querySelector('.viewer-heading');
-	heading.querySelector('.viewer-own')?.remove();
-	const p = document.createElement('p');
-	p.className = 'viewer-own';
-	// A button, not a link to the edit URL: a long-press "share" on an
-	// <a> would hand out write access (critique F21).
-	const link = document.createElement('button');
-	link.type = 'button';
-	link.className = 'ds-link-btn';
-	link.textContent = t(lang, 'viewer.ownEdit');
-	link.addEventListener('click', () => navigateHard(own.editLink));
-	p.append(ui.icon('pencil', { size: 14, strokeWidth: 2.25 }), `${t(lang, 'viewer.ownPage')} `, link);
-	heading.appendChild(p);
 }

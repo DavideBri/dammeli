@@ -1923,8 +1923,7 @@ h1.ds-top-bar__title-text {
    view, a chevron says so, and the quick copy sits behind a hairline on
    the right. Hard shadow because a finger presses it (Press-Only Shadow
    Rule); it slides into the shadow like the payer's one-tap rows. */
-.your-pages-list,
-.home-pages__list {
+.your-pages-list {
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -2085,33 +2084,6 @@ h1.ds-top-bar__title-text {
 	max-width: 60ch;
 }
 
-/* Home strip: a returning visitor's pages above the new-page form (F2). */
-.home-pages {
-	display: flex;
-	flex-direction: column;
-	gap: var(--s-3);
-}
-.home-pages__head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: var(--s-3);
-}
-.home-pages__heading {
-	margin: 0;
-	font-size: var(--size-section);
-	font-weight: var(--w-bold);
-	color: var(--text-strong);
-}
-.home-pages__new {
-	margin: var(--s-4) 0 0;
-	padding-top: var(--s-5);
-	border-top: 1px dashed var(--border-card);
-	font-size: var(--size-small);
-	font-weight: var(--w-semibold);
-	color: var(--text-muted);
-}
-
 /* A button that reads as a plain ink link, 44px tall to the finger. */
 .ds-link-btn {
 	display: inline-flex;
@@ -2169,17 +2141,34 @@ h1.ds-top-bar__title-text {
 	display: inline;
 }
 .page-manage {
-	display: flex;
-	flex-direction: column;
-	gap: var(--s-3);
-	padding-top: var(--s-5);
 	border-top: 1px dashed var(--border-card);
+	padding-top: var(--s-2);
 }
-.page-manage__heading {
-	margin: 0;
+.page-manage__summary {
+	display: flex;
+	align-items: center;
+	gap: var(--s-2);
+	min-height: 44px;
 	font-size: var(--size-small);
 	font-weight: var(--w-semibold);
 	color: var(--text-muted);
+	cursor: pointer;
+	list-style: none;
+}
+.page-manage__summary::-webkit-details-marker {
+	display: none;
+}
+.page-manage__chevron {
+	transition: transform 120ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.page-manage[open] .page-manage__chevron {
+	transform: rotate(180deg);
+}
+.page-manage__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-3);
+	padding-top: var(--s-2);
 }
 .page-editlink,
 .page-delete {
@@ -2261,18 +2250,6 @@ h1.ds-top-bar__title-text {
 	margin-top: var(--s-2);
 }
 
-/* The creator on their own share link (F17). */
-.viewer-own {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0 var(--s-2);
-	margin: var(--s-2) 0 0;
-	font-size: var(--size-small);
-	color: var(--text-muted);
-}
-
-
 /* One red action per screen (red team P3-10): the delete trigger is
    ink; only the confirm button inside the question is red. */
 .page-delete__trigger {
@@ -2280,4 +2257,13 @@ h1.ds-top-bar__title-text {
 }
 .page-alert {
 	margin: var(--s-2) 0 0;
+}
+@media (max-width: 379px) {
+	[data-topbar-viewer] .ds-top-bar__text-btn-label {
+		display: none;
+	}
+	[data-topbar-viewer] .ds-top-bar__text-btn {
+		min-width: 44px;
+		justify-content: center;
+	}
 }

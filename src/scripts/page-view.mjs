@@ -118,9 +118,18 @@ function openPreview(lang, payload) {
 	pushScreen('viewer', render);
 }
 
-/** The labelled Edit button (critique F1/F3: words, not a lone pencil). */
+/** The one Edit button, the same wherever a page can be edited (share
+ * view, payer view of one's own page): pencil and word, quiet like "Le
+ * tue pagine", never a lone glyph. */
 export function editButton(lang, onClick) {
-	const el = ui.button({ variant: 'secondary', size: 'sm', iconName: 'pencil', text: t(lang, 'page.edit'), onClick });
+	const el = ui.button({ variant: 'ghost', size: 'sm', iconName: 'pencil', text: '', onClick });
+	// The word in its own span: on the narrowest phones, next to "Fanne
+	// una tua", only the pencil shows; the name stays for screen readers.
+	const label = document.createElement('span');
+	label.className = 'ds-top-bar__text-btn-label';
+	label.textContent = t(lang, 'page.edit');
+	el.appendChild(label);
+	el.setAttribute('aria-label', t(lang, 'page.edit'));
 	el.classList.add('ds-top-bar__text-btn');
 	return el;
 }
@@ -348,14 +357,22 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 			: '',
 	);
 
+	// The rare actions stay folded away: the edit link is powerful and
+	// almost never needed, and delete is final.
 	const manageEl = root.querySelector('[data-page-manage]');
 	manageEl.replaceChildren();
+	manageEl.open = false;
 	manageEl.hidden = !isManage;
 	if (isManage) {
-		const heading = document.createElement('h2');
-		heading.className = 'page-manage__heading';
-		heading.textContent = t(lang, 'page.manageHeading');
-		manageEl.append(heading, editLinkControl(lang, page.editUrl), deleteControl(lang, page, { store, onDeleted }));
+		const summary = document.createElement('summary');
+		summary.className = 'page-manage__summary';
+		const chevron = ui.icon('chevron-down', { size: 16, strokeWidth: 2.25 });
+		chevron.classList.add('page-manage__chevron');
+		summary.append(t(lang, 'page.manageHeading'), chevron);
+		const body = document.createElement('div');
+		body.className = 'page-manage__body';
+		body.append(editLinkControl(lang, page.editUrl), deleteControl(lang, page, { store, onDeleted }));
+		manageEl.append(summary, body);
 
 		payloadPromise = loadEditLink(page.editUrl).then(({ dammeli, loaded }) => fetchPayload(dammeli, loaded));
 		payloadPromise.catch((error) => {

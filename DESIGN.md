@@ -306,7 +306,7 @@ Gently rounded, never pill-shaped for actions. Controls and tiles use 10px corne
 - **Confirmation:** olive micro line or paste-confirm chip showing the last characters in mono.
 
 ### Navigation
-- **Top bar:** page-colored, 58px, hairline bottom. Left: wordmark (20px bold, -0.045em, red dot) as home link, or a back button and title. Right: words before glyphs. A ghost "Le tue pagine" button with an ink count pill (only when pages exist), the theme toggle, a bordered "Modifica" button with pencil on a page's share view, or, on the payer page, the small red "Fanne una tua" button with a slow shine sweep.
+- **Top bar:** page-colored, 58px, hairline bottom. Left: wordmark (20px bold, -0.045em, red dot) as home link, or a back button and title. Right: words before glyphs. A ghost "Le tue pagine" button with an ink count pill (only when pages exist), the theme toggle, a ghost "Modifica" button with pencil (the same one on a page's share view and on the payer view of one's own page, before "Fanne una tua"), or, on the payer page, the small red "Fanne una tua" button with a slow shine sweep.
 - **Footer links:** plain ink words, semibold, no underline at rest, underline on hover.
 
 ### Method Tile (signature)
@@ -318,8 +318,8 @@ The selected tile opens a flat card-paper panel (2px ink border, 20px corners) b
 ### Pay Row and Detail Card (signature)
 The payer's one-tap row: full width, at least 78px, the method tint mixed into the card, 2px ink border, 20px corners, 3px hard shadow; tile, 20px bold name, mono note that wraps, and an ink action word with icon on the right. Pressing slides it 3px into its shadow. Methods with several values (IBAN) become a flat detail card whose head carries the method tint and whose rows hold mono values with outline copy buttons.
 
-### Saved Page Row and Home Strip
-A saved page is one pressable card (card paper, 2px ink border, 20px corners, Press row shadow): bold name, then tiny method marks and a relative date in muted micro text (untitled pages add the time), a chevron, and a quick copy behind a hairline on the right. The whole card opens the page's share view; it never links to the edit URL. On the home editor, a returning visitor sees the last two as a strip with "Vedi tutte (n)" above a dashed divider and the new-page form. Delete and the edit link live at the bottom of the share view, the delete trigger in ink with red only on its confirm.
+### Saved Page Row
+A saved page is one pressable card (card paper, 2px ink border, 20px corners, Press row shadow): bold name, then tiny method marks and a relative date in muted micro text (untitled pages add the time), a chevron, and a quick copy behind a hairline on the right. The whole card opens the page's share view; it never links to the edit URL. The home stays the new-page form; saved pages are reached only through the top-bar button. Delete and the edit link sit folded under "Altre azioni" at the bottom of the share view, the delete trigger in ink with red only on its confirm.
 
 ## Do's and Don'ts
 
