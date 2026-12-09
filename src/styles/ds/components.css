@@ -186,8 +186,11 @@
 	gap: var(--s-2);
 }
 .ds-field__hint-toggle {
-	width: 20px;
-	height: 20px;
+	/* 44px hit area around a 20px-looking "?" (WCAG 2.5.8); the negative
+	 * margin keeps the label row's layout as it was. */
+	width: 44px;
+	height: 44px;
+	margin: -12px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -247,15 +250,15 @@
 	display: flex;
 }
 .ds-field__input--clearable {
-	padding-right: 40px;
+	padding-right: 48px;
 }
 .ds-field__clear {
 	position: absolute;
 	right: var(--s-1);
 	top: 50%;
 	transform: translateY(-50%);
-	width: 32px;
-	height: 32px;
+	width: 44px;
+	height: 44px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -464,9 +467,15 @@
 .ds-page-row__main {
 	flex: 1;
 	min-width: 0;
+	/* Fills the row's height so the whole row, not just the 25px of
+	 * text, is the tap target. */
+	align-self: stretch;
+	justify-content: center;
+	margin-block: calc(-1 * var(--s-3));
+	padding-block: var(--s-3);
 	background: none;
 	border: none;
-	padding: 0;
+	padding-inline: 0;
 	text-align: left;
 	cursor: pointer;
 	display: flex;
@@ -838,8 +847,9 @@
 	right: var(--s-3);
 	background: none;
 	border: none;
-	padding: 4px;
-	margin: -4px;
+	/* 22px star + padding = 44px hit area; margin cancels it out visually. */
+	padding: 11px;
+	margin: -11px;
 	cursor: pointer;
 	color: var(--text-faint);
 	display: inline-flex;
@@ -1619,4 +1629,60 @@
 .ds-suggestion-chip:hover {
 	border-color: var(--accent);
 	border-style: solid;
+}
+
+/* Accessibility utilities and heading levels (audit 2026-12). */
+
+/* Visually hidden, still read by screen readers (the [data-announcer]
+   live region in index.astro). */
+.ds-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Small buttons stay 38px tall to the eye but get a 44px tap area. */
+.ds-btn--sm {
+	position: relative;
+}
+.ds-btn--sm::before {
+	content: '';
+	position: absolute;
+	inset: -3px 0;
+}
+
+/* Headings promoted for a correct outline keep their old look:
+   the editor's "how you want to get paid" was an h3, the created
+   screen's title an h2, Your pages' bar title a span. */
+.editor-methods-heading {
+	font-size: var(--size-section);
+}
+.created-title {
+	font-size: var(--size-title);
+	line-height: var(--lh-title);
+	letter-spacing: var(--track-title);
+	font-weight: var(--w-semibold);
+}
+/* .ds-top-bar__title-text already sets size, weight and tracking; only
+   the base h1 line-height would leak through. */
+h1.ds-top-bar__title-text {
+	line-height: inherit;
+}
+
+/* A heading focused by showScreen() isn't a control: no ring on it. */
+[data-screen] h1[tabindex='-1']:focus {
+	outline: none;
+}
+
+/* Placeholders were the browser's default gray (3.4:1); themed from the
+   palette instead, AA in both themes. */
+.ds-field__input::placeholder {
+	color: var(--text-faint);
+	opacity: 1;
 }

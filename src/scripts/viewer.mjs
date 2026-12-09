@@ -120,6 +120,7 @@ function actionIndicator(text, iconName, tag = 'span') {
 
 /** Briefly swaps an indicator to "Copiato!" with a check, then back. */
 function flashCopied(indicator, lang, restoreText, restoreIcon) {
+	ui.announce(t(lang, 'common.copied'));
 	indicator.label.textContent = t(lang, 'common.copied');
 	indicator.el.lastElementChild.replaceWith(ui.icon('check', { size: 15, strokeWidth: 2.5 }));
 	setTimeout(() => {
@@ -189,6 +190,7 @@ function renderMethodCard(method, lang) {
 			const copyBtn = ui.button({ variant: 'secondary', size: 'sm', iconName: 'copy', text: copyLabel });
 			copyBtn.addEventListener('click', async () => {
 				if (!(await copyOrFallback(method.value, row, lang))) return;
+				ui.announce(t(lang, 'common.copied'));
 				copyBtn.replaceChildren(ui.icon('check', { size: 16 }), document.createTextNode(t(lang, 'common.copied')));
 				setTimeout(() => {
 					copyBtn.replaceChildren(ui.icon('copy', { size: 16 }), document.createTextNode(copyLabel));
@@ -234,6 +236,7 @@ function copyIconButton(value, label, getAnchor, lang) {
 	btn.appendChild(ui.icon('copy', { size: 18, strokeWidth: 2 }));
 	btn.addEventListener('click', async () => {
 		if (!(await copyOrFallback(value, getAnchor(), lang))) return;
+		ui.announce(t(lang, 'common.copied'));
 		btn.replaceChildren(ui.icon('check', { size: 18, strokeWidth: 2 }));
 		setTimeout(() => {
 			btn.replaceChildren(ui.icon('copy', { size: 18, strokeWidth: 2 }));

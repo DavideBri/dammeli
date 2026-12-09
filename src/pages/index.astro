@@ -18,7 +18,10 @@ import SocialMeta from '../components/SocialMeta.astro';
 		<script type="module" src="/crypto.js"></script>
 	</head>
 	<body>
-		<div id="app">
+		<!-- Polite live region for short status messages (ui.announce()):
+		     "Copiato", "Link copiato", copy failures. Visually hidden. -->
+		<div class="ds-sr-only" aria-live="polite" data-announcer></div>
+		<main id="app">
 			<section class="ds-page" data-screen="editor" hidden>
 				<div data-topbar-editor></div>
 				<!-- Shown only while an edit link's existing page is being
@@ -34,7 +37,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 						<div data-title-field></div>
 
 						<div class="editor-methods-section">
-							<h3 data-editor-methods-heading></h3>
+							<h2 class="editor-methods-heading" data-editor-methods-heading></h2>
 							<div>
 								<div class="ds-method-grid__buttons" data-method-tiles></div>
 								<div data-method-popover-wrap></div>
@@ -42,7 +45,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 						</div>
 
 						<p data-editor-footnote class="editor-footnote"></p>
-						<p data-create-error class="ds-field__error" hidden></p>
+						<p data-create-error class="ds-field__error" role="alert" hidden></p>
 					</div>
 					<div class="ds-sticky">
 						<button type="button" class="ds-btn ds-btn--primary ds-btn--lg ds-btn--full" data-create disabled></button>
@@ -55,7 +58,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 				<div class="ds-body ds-body--lg-gap">
 					<div class="created-intro">
 						<div data-created-badge></div>
-						<h2 data-created-title></h2>
+						<h1 class="created-title" data-created-title></h1>
 						<!-- Holds the read URL for scripts/tests to read back — never
 						     shown to the visitor, see create-flow.mjs. -->
 						<p data-read-link hidden></p>
@@ -102,7 +105,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 					</div>
 				</div>
 			</section>
-		</div>
+		</main>
 		<script type="module">
 			import { boot } from '../scripts/app.mjs';
 			boot();

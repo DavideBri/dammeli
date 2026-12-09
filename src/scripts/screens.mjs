@@ -3,10 +3,30 @@
 // a `location.hash` change — the fragment stays reserved for the read/
 // write link the app was opened with (constraint C2, PLAN.md section 2).
 
+let firstShow = true;
+
+/**
+ * After the first screen (whatever boot() shows on load, where the
+ * browser's own focus handling is right), every switch moves focus to the
+ * new screen's main heading: otherwise focus stays on a button that just
+ * got hidden and a screen reader announces nothing (WCAG 2.4.3).
+ */
 export function showScreen(name) {
+	let shown = null;
 	for (const el of document.querySelectorAll('[data-screen]')) {
 		el.hidden = el.dataset.screen !== name;
+		if (!el.hidden) shown = el;
 	}
+	if (firstShow) {
+		firstShow = false;
+		return;
+	}
+	const heading = [...(shown?.querySelectorAll('h1') ?? [])].find((h) => !h.closest('[hidden]'));
+	if (heading) {
+		heading.tabIndex = -1;
+		heading.focus();
+	}
+	window.scrollTo(0, 0);
 }
 
 /**

@@ -121,6 +121,7 @@ export function field({
 	}
 	if (hint) {
 		const hintEl = document.createElement('span');
+		hintEl.id = `${id}-hint`;
 		hintEl.className = 'ds-field__hint';
 		hintEl.textContent = hint;
 		if (labelRow) {
@@ -133,7 +134,10 @@ export function field({
 			const hintToggle = document.createElement('button');
 			hintToggle.type = 'button';
 			hintToggle.className = 'ds-field__hint-toggle';
-			hintToggle.setAttribute('aria-label', hintToggleLabel || hint);
+			// Names the field too: a list of identical "Show the hint"
+			// buttons is useless when navigating by control (critique F38).
+			hintToggle.setAttribute('aria-label', label ? `${hintToggleLabel || hint} (${label})` : hintToggleLabel || hint);
+			hintToggle.setAttribute('aria-controls', `${id}-hint`);
 			hintToggle.setAttribute('aria-expanded', 'false');
 			hintToggle.innerHTML = iconSvg('circle-help', { size: 15, strokeWidth: 1.75 });
 			hintToggle.addEventListener('click', () => {
@@ -188,8 +192,14 @@ export function field({
 	}
 	wrap.appendChild(row);
 
+	// The confirm/error line is announced politely and read as part of the
+	// input's description, together with the hint (hidden hints still
+	// count for aria-describedby).
 	const slot = document.createElement('div');
+	slot.id = `${id}-status`;
+	slot.setAttribute('aria-live', 'polite');
 	wrap.appendChild(slot);
+	input.setAttribute('aria-describedby', [hint ? `${id}-hint` : null, slot.id].filter(Boolean).join(' '));
 
 	return {
 		wrap,
@@ -214,6 +224,8 @@ export function field({
 		setError(text) {
 			slot.replaceChildren();
 			input.classList.toggle('ds-field__input--error', !!text);
+		if (text) input.setAttribute('aria-invalid', 'true');
+		else input.removeAttribute('aria-invalid');
 			if (!text) return;
 			const span = document.createElement('span');
 			span.className = 'ds-field__error';
@@ -332,7 +344,21 @@ export function starToggle({ active, label, hint, onClick }) {
 	return button;
 }
 
-export function topBar({ title, onBack, backLabel, right = [], wordmarkFallback = true } = {}) {
+/**
+ * Reads a short status out loud via the page's one polite live region
+ * (`[data-announcer]` in index.astro). Cleared first so repeating the same
+ * message ("Copiato!" twice) is still announced.
+ */
+export function announce(text) {
+	const region = document.querySelector('[data-announcer]');
+	if (!region || !text) return;
+	region.textContent = '';
+	setTimeout(() => {
+		region.textContent = text;
+	}, 50);
+}
+
+export function topBar({ title, titleTag = 'span', onBack, backLabel, right = [], wordmarkFallback = true } = {}) {
 	const header = document.createElement('header');
 	header.className = 'ds-top-bar';
 
@@ -345,7 +371,9 @@ export function topBar({ title, onBack, backLabel, right = [], wordmarkFallback 
 	const titleWrap = document.createElement('div');
 	titleWrap.className = 'ds-top-bar__title';
 	if (title) {
-		const span = document.createElement('span');
+		// titleTag 'h1' where the bar's title is the screen's only heading
+		// (Your pages): same look, but a real heading for screen readers.
+		const span = document.createElement(titleTag);
 		span.className = 'ds-top-bar__title-text';
 		span.textContent = title;
 		titleWrap.appendChild(span);
@@ -403,6 +431,7 @@ export function copyFeedbackButton({ variant, size, full, iconName, text, copied
 		const ok = await copyText(getValue());
 		if (ok) onClick?.();
 		show(ok ? 'check' : 'circle-alert', ok ? copiedText : (failedText ?? text));
+		announce(ok ? copiedText : (failedText ?? text));
 		setTimeout(() => show(iconName, text), ok ? 1500 : 3000);
 	});
 	return el;

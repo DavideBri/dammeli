@@ -77,6 +77,7 @@ function renderRow(page, lang, fallbackName, onDeleted) {
 		const ok = await copyText(link);
 		copyBtn.replaceChildren(ui.icon(ok ? 'check' : 'circle-alert', { size: 18, strokeWidth: 2 }));
 		copyBtn.title = ok ? t(lang, 'created.linkCopied') : t(lang, 'created.copyFailed');
+		ui.announce(copyBtn.title);
 		setTimeout(() => {
 			copyBtn.replaceChildren(ui.icon('copy', { size: 18, strokeWidth: 2 }));
 			copyBtn.title = t(lang, 'created.copyLink');
@@ -114,6 +115,7 @@ export function initYourPages(root, lang, { store = createLocalPagesStore(), onB
 
 	const { header } = ui.topBar({
 		title: t(lang, 'myPages.title'),
+		titleTag: 'h1',
 		onBack,
 		backLabel: t(lang, 'nav.back'),
 		right: [ui.iconButton({ iconName: 'plus', label: t(lang, 'nav.newPage'), onClick: onNew })],
@@ -126,7 +128,9 @@ export function initYourPages(root, lang, { store = createLocalPagesStore(), onB
 	function render() {
 		const pages = store.list();
 		if (pages.length === 0) {
-			const empty = document.createElement('div');
+			// An <li>: the list is a <ul>, and a <div> straight inside one is
+			// invalid markup that screen readers announce oddly.
+			const empty = document.createElement('li');
 			empty.className = 'ds-page-row-empty';
 			const iconWrap = document.createElement('span');
 			iconWrap.className = 'ds-page-row-empty__icon';
