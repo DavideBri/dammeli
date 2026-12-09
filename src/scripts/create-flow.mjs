@@ -9,19 +9,9 @@
 import { assemblePayload } from '../lib/payload.mjs';
 import * as api from '../lib/api.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
-import { renderQrCode } from '../lib/qr.mjs';
 import { t } from '../lib/i18n.mjs';
-import { showScreen, navigateHard } from './screens.mjs';
-import { renderViewerPage, showViewerState, methodLabel } from './viewer.mjs';
-import * as ui from './ui.mjs';
-
-function buildWhatsAppUrl(lang, link, title) {
-	// The title says which dinner/trip this is about in the chat (F32).
-	const text = title
-		? t(lang, 'created.whatsappTextTitled', { title, link })
-		: t(lang, 'created.whatsappText', { link });
-	return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}
+import { setBaseScreen, pushScreen, popScreen } from './screens.mjs';
+import { renderPageScreen, goEdit } from './page-view.mjs';
 
 /** Shown in the sticky bar right above the Create button (index.astro),
  * role="alert": never below the fold, always announced (critique F5). */
@@ -33,165 +23,11 @@ function showError(root, message, kind = 'request') {
 	el.hidden = false;
 }
 
-const KNOWN_TILE_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
-
 /** What a "Your pages" row shows besides the title (critique F31): the
  * method types (no values) and when it was last saved. Local only, like
  * the edit link itself. */
 function pageListMeta(payload) {
 	return { methods: (payload.methods ?? []).map((m) => m.type), savedAt: Date.now() };
-}
-
-/**
- * What was just made, before it is sent (critique F20): the methods'
- * marks and names, and the start of the link. Only the first characters
- * of the fragment are shown, so the screen proves a link exists without
- * putting the whole key on display (screenshots, shoulder-surfing).
- */
-function buildCreatedSummary(lang, payload, readUrl) {
-	const wrap = document.createDocumentFragment();
-	const methods = payload?.methods ?? [];
-
-	const row = document.createElement('div');
-	row.className = 'created-summary__methods';
-	const marks = document.createElement('span');
-	marks.className = 'created-summary__marks';
-	for (const method of methods) {
-		const known = KNOWN_TILE_TYPES.has(method.type);
-		marks.appendChild(
-			ui.methodTile({ type: known ? method.type : 'crypto', size: 32, letter: known ? null : method.type }),
-		);
-	}
-	const names = document.createElement('span');
-	names.className = 'created-summary__names';
-	const list = methods.map((m) => methodLabel(m.type));
-	names.textContent = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(list);
-	row.append(marks, names);
-
-	const link = document.createElement('p');
-	link.className = 'created-summary__link';
-	const url = new URL(readUrl);
-	const fragment = url.hash.slice(1);
-	link.textContent = `${url.host}/#${fragment.slice(0, 8)}…`;
-
-	wrap.append(row, link);
-	return wrap;
-}
-
-/**
- * "View public page" as an in-app preview instead of navigating to the
- * read link (critique F9): rendering the same viewer from the in-memory
- * payload keeps the "Created" screen, its QR and share buttons, one Back
- * away. A history entry with the same URL (no fragment change, so nothing
- * new ever reaches the address bar or the server, constraint C2) makes
- * the browser's own Back button close the preview too.
- */
-let previewOpen = false;
-let popstateBound = false;
-function openPreview(lang, payload) {
-	const viewerRoot = document.querySelector('[data-screen="viewer"]');
-	const { header } = ui.topBar({
-		title: t(lang, 'created.previewTitle'),
-		onBack: () => history.back(),
-		backLabel: t(lang, 'nav.back'),
-	});
-	viewerRoot.querySelector('[data-topbar-viewer]').replaceChildren(header);
-	renderViewerPage(viewerRoot, payload, lang);
-	showViewerState(viewerRoot, 'loaded');
-	if (!popstateBound) {
-		popstateBound = true;
-		window.addEventListener('popstate', () => {
-			if (!previewOpen) return;
-			previewOpen = false;
-			showScreen('created');
-		});
-	}
-	previewOpen = true;
-	history.pushState({ dammeliPreview: true }, '');
-	showScreen('viewer');
-}
-
-/**
- * @param {{title: string, readUrl: string, editUrl: string}} page
- */
-function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, payload, isEdit }, { onPages }) {
-	// No title text — just the wordmark, like every other screen with
-	// nothing of its own to say there (it only ever repeated "pronta"/
-	// "ready" right above the badge that already says it). Two icons on
-	// the right: back to "Your pages", or straight into editing this one.
-	const pagesBtn = ui.iconButton({ iconName: 'bookmark', label: t(lang, 'nav.yourPages'), onClick: onPages });
-	// A page just created is edited through its own edit link, in edit
-	// mode (Save, PUT): going back to the create-mode editor and pressing
-	// Create again made a second, duplicate page (critique F3). Already in
-	// edit mode, the editor on screen is that page.
-	const editBtn = ui.iconButton({
-		iconName: 'pencil',
-		label: t(lang, 'nav.edit'),
-		onClick: () => (isEdit ? showScreen('editor') : navigateHard(editUrl)),
-	});
-	const { header } = ui.topBar({ right: [pagesBtn, editBtn] });
-	createdRoot.querySelector('[data-topbar-created]').replaceChildren(header);
-
-	createdRoot.querySelector('[data-created-badge]').replaceChildren(ui.badge(t(lang, 'created.badge'), { tone: 'accent', tilt: true }));
-	createdRoot.querySelector('[data-created-title]').textContent = title || t(lang, 'created.fallbackTitle');
-	createdRoot.querySelector('[data-created-summary]').replaceChildren(buildCreatedSummary(lang, payload, readUrl));
-	// Stays hidden (see index.astro) — not shown to the visitor, just
-	// readable by scripts/tests that need the actual URL.
-	createdRoot.querySelector('[data-read-link]').textContent = readUrl;
-
-	const copyLinkBtn = ui.copyFeedbackButton({
-		variant: 'primary',
-		size: 'lg',
-		full: true,
-		iconName: 'copy',
-		text: t(lang, 'created.copyLink'),
-		copiedText: t(lang, 'created.linkCopied'),
-		failedText: t(lang, 'created.copyFailed'),
-		getValue: () => readUrl,
-	});
-	createdRoot.querySelector('[data-copy-link-btn]').replaceChildren(copyLinkBtn);
-
-	const whatsappBtn = ui.button({
-		variant: 'secondary',
-		size: 'lg',
-		full: true,
-		iconName: 'message-circle',
-		text: t(lang, 'created.whatsapp'),
-		onClick: () => window.open(buildWhatsAppUrl(lang, readUrl, title), '_blank', 'noopener,noreferrer'),
-	});
-	createdRoot.querySelector('[data-whatsapp-btn]').replaceChildren(whatsappBtn);
-
-	createdRoot.querySelector('[data-qr]').replaceChildren(renderQrCode(readUrl));
-	createdRoot.querySelector('[data-qr-hint]').replaceChildren(ui.microLabel(t(lang, 'created.qrHint')));
-
-	// Same as data-read-link above: stays hidden, just readable by
-	// scripts/tests — no button reads from the DOM here either, "Your
-	// pages" (topbar bookmark) already keeps every edit link saved per
-	// device, so there's nothing on this screen left to copy it for.
-	createdRoot.querySelector('[data-edit-link]').textContent = editUrl;
-
-	const viewPublicBtn = ui.button({
-		variant: 'ghost',
-		size: 'sm',
-		iconName: 'eye',
-		text: t(lang, 'created.viewPublic'),
-		// In-app preview, see openPreview(). (Navigating to the read link
-		// lost this screen: Back landed on a stale viewer.)
-		onClick: () => openPreview(lang, payload),
-	});
-	createdRoot.querySelector('[data-view-public-btn]').replaceChildren(viewPublicBtn);
-
-	// A second page (personal and work, two events) without hunting for
-	// the "+" in Your pages (critique F21). A clean load: the editor on
-	// this document still holds the page just made.
-	const anotherBtn = ui.button({
-		variant: 'ghost',
-		size: 'sm',
-		iconName: 'plus',
-		text: t(lang, 'created.createAnother'),
-		onClick: () => navigateHard('/'),
-	});
-	createdRoot.querySelector('[data-create-another-btn]').replaceChildren(anotherBtn);
 }
 
 /**
@@ -206,11 +42,11 @@ export function initCreateFlow(
 	editorRoot,
 	editor,
 	lang,
-	{ localPages = createLocalPagesStore(), existingPage = null, onPages, onCreated } = {},
+	{ localPages = createLocalPagesStore(), existingPage = null, onPages, onCreated, onSaved, onLeave } = {},
 ) {
 	const button = editorRoot.querySelector('[data-create]');
 	if (!button) return;
-	const idleLabel = existingPage ? t(lang, 'editor.saveButton') : t(lang, 'editor.createButton');
+	let idleLabel = existingPage ? t(lang, 'editor.saveButton') : t(lang, 'editor.createButton');
 	button.textContent = idleLabel;
 
 	button.addEventListener('click', async () => {
@@ -248,22 +84,39 @@ export function initCreateFlow(
 					wt: dammeli.toHex(existingPage.writeToken),
 				});
 
-				const editUrl = location.href;
+				// Built from the keys, never from location.href: after Back
+				// the address bar can show another page's fragment while this
+				// one is still on screen, and saving that would store the
+				// wrong edit link for good.
+				const editUrl = `${location.origin}/#${dammeli.encodeFragment('m', existingPage.master)}`;
 				const readUrl = `${location.origin}/#${dammeli.encodeFragment('r', existingPage.readKey)}`;
-				// Re-save in case this device's localStorage lost track of it
-				// (e.g. the edit link was opened from a bookmark saved
-				// elsewhere): idempotent either way.
-				localPages.save({
-					id: dammeli.toHex(existingPage.id),
+				// Re-save in case this browser lost track of it (e.g. the edit
+				// link was kept elsewhere and opened here): idempotent either way.
+				const id = dammeli.toHex(existingPage.id);
+				const kept = localPages.save({
+					id,
 					editLink: editUrl,
 					readLink: readUrl,
 					title: payload.title ?? '',
 					...pageListMeta(payload),
 				});
+				onSaved?.();
 
 				const createdRoot = document.querySelector('[data-screen="created"]');
-				renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl, payload, isEdit: true }, { onPages });
-				showScreen('created');
+				const savedRender = () => renderPageScreen(createdRoot, lang, {
+					mode: 'saved',
+					page: { id, title: payload.title ?? '', readUrl, editUrl, methods: payload.methods.map((m) => m.type) },
+					payload,
+					kept,
+					store: localPages,
+					onPages,
+					// The editor underneath is this same page: Back to it.
+					onEdit: () => popScreen(),
+					// The arrow leaves edit mode, to where it was opened from.
+					onLeave: () => onLeave?.(2),
+				});
+				savedRender();
+				pushScreen('created', savedRender);
 				button.disabled = false;
 				editor.setDisabled(false);
 				button.textContent = idleLabel;
@@ -284,8 +137,9 @@ export function initCreateFlow(
 			const readUrl = `${location.origin}/${page.readFragment}`;
 			const editUrl = `${location.origin}/${page.writeFragment}`;
 
-			localPages.save({
-				id: dammeli.toHex(page.id),
+			const id = dammeli.toHex(page.id);
+			const kept = localPages.save({
+				id,
 				editLink: editUrl,
 				readLink: readUrl,
 				title: payload.title ?? '',
@@ -294,12 +148,42 @@ export function initCreateFlow(
 
 			onCreated?.();
 			const createdRoot = document.querySelector('[data-screen="created"]');
-			renderCreatedScreen(createdRoot, lang, { title: payload.title ?? '', readUrl, editUrl, payload, isEdit: false }, { onPages });
-			showScreen('created');
+			const createdRender = () => renderPageScreen(createdRoot, lang, {
+				mode: 'created',
+				page: { id, title: payload.title ?? '', readUrl, editUrl, methods: payload.methods.map((m) => m.type) },
+				payload,
+				kept,
+				store: localPages,
+				onPages,
+				// Its own edit link, in edit mode (PUT): going back to this
+				// create-mode editor and pressing Create again made a second,
+				// duplicate page (critique F3).
+				onEdit: () => goEdit(id, editUrl, { mark: kept }),
+			});
+			// The Created screen replaces the editor as the place Back
+			// returns to: the form below still holds the page just made.
+			// Redrawn on the way back, since a saved page opened from the
+			// list meanwhile draws into the same screen.
+			createdRender();
+			setBaseScreen('created', createdRender);
 			button.disabled = false;
 			editor.setDisabled(false);
 			button.textContent = idleLabel;
 		} catch (error) {
+			// Deleted meanwhile (another tab or device): retrying a save can
+			// never work. The typed changes are still here, so the next
+			// press makes them a new page, with a new link (red team P2-6).
+			if (existingPage && error?.status === 404) {
+				const dammeli = await import(/* @vite-ignore */ '/crypto.js');
+				localPages.remove(dammeli.toHex(existingPage.id));
+				existingPage = null;
+				idleLabel = t(lang, 'editor.createButton');
+				showError(editorRoot, t(lang, 'edit.goneOnSave'));
+				button.disabled = false;
+				editor.setDisabled(false);
+				button.textContent = idleLabel;
+				return;
+			}
 			// fetch() rejects with a TypeError when the network is gone;
 			// say so, and that nothing typed was lost (it's all still in
 			// the form, and in the draft).

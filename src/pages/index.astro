@@ -30,6 +30,8 @@ import SocialMeta from '../components/SocialMeta.astro';
 				<div class="editor-loading" data-editor-loading hidden></div>
 				<div data-editor-form>
 					<div class="ds-body">
+						<!-- Edit mode only (app.mjs): restored unsaved changes. -->
+						<div data-edit-draft-note hidden></div>
 						<div class="editor-intro">
 							<h1 data-editor-h1></h1>
 						</div>
@@ -66,23 +68,32 @@ import SocialMeta from '../components/SocialMeta.astro';
 						<p data-read-link hidden></p>
 					</div>
 
-					<div class="created-actions">
-						<div data-copy-link-btn></div>
-						<div data-whatsapp-btn></div>
-					</div>
+					<!-- A saved page that no longer exists (page-view.mjs). -->
+					<div class="page-gone" data-page-gone hidden></div>
 
-					<div class="ds-card ds-card--sunken created-qr-card">
-						<div class="created-qr-frame" data-qr></div>
-						<div data-qr-hint></div>
-					</div>
+					<div class="page-live" data-page-live>
+						<!-- This browser could not keep the page: said before
+						     anything reads as "done" (page-view.mjs). -->
+						<div class="page-warn" data-page-warn></div>
+						<div class="created-actions">
+							<div data-copy-link-btn></div>
+							<div data-whatsapp-btn></div>
+						</div>
 
-					<!-- Same as data-read-link above: holds the edit URL for
-					     scripts/tests, never shown on this screen — "Your pages"
-					     (topbar bookmark) is where a saved edit link is reachable. -->
-					<p data-edit-link hidden></p>
-					<div class="created-view-public">
-						<div data-view-public-btn></div>
-						<div data-create-another-btn></div>
+						<div class="ds-card ds-card--default created-qr-card">
+							<div class="created-qr-frame" data-qr></div>
+							<div data-qr-hint></div>
+						</div>
+
+						<!-- Same as data-read-link above: the edit URL for
+						     scripts/tests only. -->
+						<p data-edit-link hidden></p>
+						<div data-page-kept></div>
+						<div class="created-view-public">
+							<div data-view-public-btn></div>
+							<div data-create-another-btn></div>
+						</div>
+						<details class="page-manage" data-page-manage hidden></details>
 					</div>
 				</div>
 			</section>
@@ -102,8 +113,8 @@ import SocialMeta from '../components/SocialMeta.astro';
 					<div data-viewer-state="error" hidden></div>
 					<div data-viewer-state="loaded" hidden class="viewer-loaded">
 						<div class="viewer-heading">
-							<div data-page-kicker></div>
 							<h1 class="viewer-title" data-page-title></h1>
+							<p class="viewer-subtitle" data-page-kicker></p>
 						</div>
 						<div data-methods class="viewer-methods"></div>
 						<p class="viewer-footer" data-viewer-footer></p>

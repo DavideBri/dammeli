@@ -5,7 +5,7 @@ import { qrcode } from '../vendor/qrcode.mjs';
  * combined into a single <path> rather than one element per module —
  * plenty fast, and much less DOM for a code that can have 1000+ modules.
  */
-export function renderQrCode(text, { cellSize = 4, margin = 4 } = {}) {
+export function renderQrCode(text, { cellSize = 4, margin = 4, label = 'QR code for this link' } = {}) {
 	const qr = qrcode(0, 'M'); // typeNumber 0 = auto-pick the smallest version that fits
 	qr.addData(text);
 	qr.make();
@@ -18,7 +18,7 @@ export function renderQrCode(text, { cellSize = 4, margin = 4 } = {}) {
 	svg.setAttribute('width', String(size));
 	svg.setAttribute('height', String(size));
 	svg.setAttribute('role', 'img');
-	svg.setAttribute('aria-label', 'QR code for this link');
+	svg.setAttribute('aria-label', label);
 
 	const background = document.createElementNS(svg.namespaceURI, 'rect');
 	background.setAttribute('width', String(size));

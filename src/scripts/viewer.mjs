@@ -56,7 +56,29 @@ function orderWithPreferredFirst(methods) {
 }
 
 function preferredBadge(lang) {
-	return ui.badge(t(lang, 'viewer.preferredBadge'), { tone: 'accent' });
+	const badge = ui.badge(t(lang, 'viewer.preferredBadge'), { tone: 'preferred' });
+	badge.prepend(ui.icon('star', { size: 13, strokeWidth: 2.4 }));
+	return badge;
+}
+
+/** The tint class a method's card or row takes (same tints as its tile). */
+function tintClass(type) {
+	return `ds-tint--${KNOWN_TYPES.has(type) ? type : 'crypto'}`;
+}
+
+/**
+ * A payer card that isn't one single tap target (IBAN, contact-based,
+ * a crypto address, an information-only entry): a head in the method's
+ * tint with its tile, name and "Preferito", then a body.
+ */
+function staticCard(method, label, lang) {
+	const isKnown = KNOWN_TYPES.has(method.type);
+	const card = document.createElement('div');
+	card.className = `ds-card ds-card--default ds-detail-card ${tintClass(method.type)}`;
+	card.appendChild(
+		detailCardHeader(isKnown ? method.type : 'crypto', label, method.preferred, lang, isKnown ? null : method.type),
+	);
+	return card;
 }
 
 /**
@@ -107,7 +129,7 @@ async function copyOrFallback(value, anchor, lang) {
 	return ok;
 }
 
-/** The red uppercase "APRI ↗" / "COPIA ⧉" indicator every row carries. */
+/** The "Apri ↗" / "Copia ⧉" indicator every one-tap row carries. */
 function actionIndicator(text, iconName, tag = 'span') {
 	const el = document.createElement(tag);
 	el.className = 'ds-pay-btn__action';
@@ -180,12 +202,17 @@ function renderMethodCard(method, lang) {
 	const isCrypto = method.type?.toLowerCase() === 'bitcoin';
 
 	if (isCrypto || isInfoOnly(method)) {
-		const row = document.createElement('div');
-		row.className = 'ds-pay-btn ds-pay-btn--static';
-		row.append(methodTileFor(method), methodInfo(label, note, method.preferred, lang));
+		const row = staticCard(method, label, lang);
+		const body = document.createElement('div');
+		body.className = 'ds-detail-card__body';
+		const noteEl = document.createElement('p');
+		noteEl.className = `ds-detail-card__note${isCrypto ? ' ds-detail-card__note--value' : ''}`;
+		noteEl.textContent = note;
+		body.appendChild(noteEl);
+		row.appendChild(body);
 		if (isCrypto) {
-			const actions = document.createElement('span');
-			actions.className = 'ds-pay-btn__contact-actions';
+			const actions = document.createElement('div');
+			actions.className = 'ds-detail-card__actions';
 			const copyLabel = t(lang, 'common.copy');
 			const copyBtn = ui.button({ variant: 'secondary', size: 'sm', iconName: 'copy', text: copyLabel });
 			copyBtn.addEventListener('click', async () => {
@@ -196,12 +223,12 @@ function renderMethodCard(method, lang) {
 					copyBtn.replaceChildren(ui.icon('copy', { size: 16 }), document.createTextNode(copyLabel));
 				}, 1500);
 			});
-			const open = actionIndicator(t(lang, 'common.open'), 'arrow-up-right', 'button');
-			open.el.addEventListener('click', () => {
+			const open = ui.button({ variant: 'secondary', size: 'sm', iconName: 'arrow-up-right', text: t(lang, 'common.open') });
+			open.addEventListener('click', () => {
 				window.location.href = directLink;
 			});
-			actions.append(copyBtn, open.el);
-			row.appendChild(actions);
+			actions.append(copyBtn, open);
+			body.appendChild(actions);
 		}
 		return row;
 	}
@@ -211,7 +238,7 @@ function renderMethodCard(method, lang) {
 
 	const btn = document.createElement('button');
 	btn.type = 'button';
-	btn.className = 'ds-pay-btn';
+	btn.className = `ds-pay-btn ${tintClass(method.type)}`;
 	btn.append(methodTileFor(method), methodInfo(label, note, method.preferred, lang));
 	const indicator = actionIndicator(actionText, actionIcon);
 	btn.appendChild(indicator.el);
@@ -271,10 +298,10 @@ function detailFieldRow(label, value, { mono = false, display = value, copyLabel
 	return row;
 }
 
-function detailCardHeader(type, label, preferred, lang) {
+function detailCardHeader(type, label, preferred, lang, letter = null) {
 	const header = document.createElement('div');
 	header.className = 'ds-detail-card__header';
-	header.appendChild(ui.methodTile({ type, size: 48, preferred: !!preferred }));
+	header.appendChild(ui.methodTile({ type, size: 48, letter }));
 	const title = document.createElement('span');
 	title.className = 'ds-pay-btn__label';
 	title.textContent = label;
@@ -290,9 +317,7 @@ function detailCardHeader(type, label, preferred, lang) {
  * method.
  */
 function buildIbanCard(method, lang) {
-	const card = document.createElement('div');
-	card.className = 'ds-card ds-card--default ds-card--lifted ds-detail-card';
-	card.appendChild(detailCardHeader('iban', t(lang, 'methods.iban.label'), method.preferred, lang));
+	const card = staticCard(method, t(lang, 'methods.iban.label'), lang);
 
 	// No micro-label on this row — the header above it already says "IBAN".
 	card.appendChild(
@@ -305,9 +330,6 @@ function buildIbanCard(method, lang) {
 	);
 
 	if (method.holder) {
-		const divider = document.createElement('div');
-		divider.className = 'ds-detail-card__divider';
-		card.appendChild(divider);
 		card.appendChild(
 			detailFieldRow(t(lang, 'methods.iban.holderTitle'), method.holder, {
 				copyLabel: `${t(lang, 'common.copy')} ${t(lang, 'methods.iban.holderTitle')}`,
@@ -337,13 +359,16 @@ function buildIbanCard(method, lang) {
 function buildContactRow(method, lang) {
 	const label = t(lang, `methods.${method.type}.label`);
 
-	const row = document.createElement('div');
-	row.className = 'ds-pay-btn ds-pay-btn--static';
-	row.appendChild(ui.methodTile({ type: method.type, size: 48, preferred: !!method.preferred }));
-	row.appendChild(methodInfo(label, t(lang, 'contact.rowNote'), method.preferred, lang));
+	const card = staticCard(method, label, lang);
+	const body = document.createElement('div');
+	body.className = 'ds-detail-card__body';
+	const noteEl = document.createElement('p');
+	noteEl.className = 'ds-detail-card__note';
+	noteEl.textContent = t(lang, 'contact.rowNote');
+	body.appendChild(noteEl);
 
-	const actions = document.createElement('span');
-	actions.className = 'ds-pay-btn__contact-actions';
+	const actions = document.createElement('div');
+	actions.className = 'ds-detail-card__actions';
 	actions.appendChild(
 		ui.button({
 			variant: 'secondary',
@@ -357,18 +382,19 @@ function buildContactRow(method, lang) {
 	// an "Open" that does nothing on Android is worse than no button.
 	const scheme = APP_SCHEMES[method.type];
 	if (scheme && isIOS()) {
-		const open = actionIndicator(t(lang, 'common.open'), 'arrow-up-right', 'button');
+		const open = ui.button({ variant: 'secondary', size: 'sm', iconName: 'arrow-up-right', text: t(lang, 'common.open') });
 		const openLabel = t(lang, 'contact.openAppLabel', { app: label });
-		open.el.setAttribute('aria-label', openLabel);
-		open.el.title = openLabel;
-		open.el.addEventListener('click', () => {
+		open.setAttribute('aria-label', openLabel);
+		open.title = openLabel;
+		open.addEventListener('click', () => {
 			window.location.href = scheme;
 		});
-		actions.appendChild(open.el);
+		actions.appendChild(open);
 	}
-	row.appendChild(actions);
+	body.appendChild(actions);
+	card.appendChild(body);
 
-	return row;
+	return card;
 }
 
 function downloadVCard(method) {
@@ -453,7 +479,7 @@ export function renderViewerError(container, kind, lang, { onRetry } = {}) {
  * what the payer will see.
  */
 export function renderViewerPage(viewerRoot, payload, lang) {
-	viewerRoot.querySelector('[data-page-kicker]').replaceChildren(ui.microLabel(t(lang, 'viewer.kicker'), { tone: 'strong' }));
+	viewerRoot.querySelector('[data-page-kicker]').textContent = t(lang, 'viewer.kicker');
 
 	const titleEl = viewerRoot.querySelector('[data-page-title]');
 	titleEl.textContent = payload.title || t(lang, 'viewer.defaultTitle');
@@ -463,22 +489,20 @@ export function renderViewerPage(viewerRoot, payload, lang) {
 	const footerEl = viewerRoot.querySelector('[data-viewer-footer]');
 	footerEl.replaceChildren();
 	const brand = document.createElement('b');
-	brand.className = 'ds-text-muted';
 	brand.textContent = 'dammeli';
-	footerEl.append(`${t(lang, 'viewer.footerPre')} `, brand, t(lang, 'viewer.footerPost'), document.createElement('br'));
+	footerEl.append(`${t(lang, 'viewer.footerPre')} `, brand, t(lang, 'viewer.footerPost'));
+	const links = document.createElement('span');
+	links.className = 'viewer-footer__links';
 	// The "make your own" CTA lives in the topbar now (buildViewerTopBar),
 	// not here — seen without scrolling, instead of buried at the bottom.
 	const howItWorksLink = document.createElement('a');
 	howItWorksLink.href = '/how-it-works';
-	howItWorksLink.className = 'ds-text-accent';
 	howItWorksLink.textContent = t(lang, 'viewer.howItWorks');
-	footerEl.appendChild(howItWorksLink);
-	footerEl.append(' · ');
 	const privacyLink = document.createElement('a');
 	privacyLink.href = '/privacy';
-	privacyLink.className = 'ds-text-accent';
 	privacyLink.textContent = t(lang, 'privacy.title');
-	footerEl.appendChild(privacyLink);
+	links.append(howItWorksLink, privacyLink);
+	footerEl.appendChild(links);
 }
 
 /** Shows exactly one `[data-viewer-state="<state>"]` child, hides the rest. */
