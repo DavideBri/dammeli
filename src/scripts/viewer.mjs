@@ -129,7 +129,7 @@ async function copyOrFallback(value, anchor, lang) {
 	return ok;
 }
 
-/** The red uppercase "APRI ↗" / "COPIA ⧉" indicator every row carries. */
+/** The "Apri ↗" / "Copia ⧉" indicator every one-tap row carries. */
 function actionIndicator(text, iconName, tag = 'span') {
 	const el = document.createElement(tag);
 	el.className = 'ds-pay-btn__action';

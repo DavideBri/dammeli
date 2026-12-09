@@ -112,7 +112,7 @@
 }
 .ds-btn--danger {
 	background: transparent;
-	color: var(--rosso-600);
+	color: var(--text-accent);
 }
 .ds-btn--danger:hover {
 	background: var(--accent-soft);
@@ -299,7 +299,7 @@
 	align-items: center;
 	gap: var(--s-2);
 	font-size: var(--size-micro);
-	color: var(--rosso-600);
+	color: var(--text-accent);
 }
 .ds-paste-confirm {
 	align-self: flex-start;
@@ -759,45 +759,6 @@
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
-/* A "row" with the same chrome as .ds-pay-btn but not itself a single
- * click target — for a contact-based method (viewer.mjs's
- * buildContactRow()), which needs two separate actions (save contact,
- * open the app) instead of the one every other method's row has. */
-.ds-pay-btn--static {
-	cursor: default;
-}
-.ds-pay-btn--static:hover {
-	background: var(--surface-card);
-}
-.ds-pay-btn--static:active {
-	box-shadow: var(--shadow-hard);
-	transform: none;
-}
-/* Two tiers: tile + name + note on top, the actions on their own full-
- * width line below. "Open" stays at the right edge, where every other row
- * keeps its action. The info column's zero basis keeps it beside the tile
- * (letting the note wrap) instead of dropping under it. */
-.ds-pay-btn--static {
-	flex-wrap: wrap;
-	row-gap: var(--s-3);
-}
-.ds-pay-btn--static .ds-pay-btn__info {
-	flex: 1 1 0;
-}
-.ds-pay-btn__contact-actions {
-	flex: 1 0 100%;
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--s-2) var(--s-4);
-}
-.ds-pay-btn__contact-actions .ds-pay-btn__action {
-	min-height: 44px;
-	padding: 0 var(--s-1);
-	margin-right: calc(-1 * var(--s-1));
-}
-
 @media (prefers-reduced-motion: reduce) {
 	.ds-btn,
 	.ds-icon-btn,
@@ -1657,7 +1618,7 @@
 /* Public viewer's IBAN card (buildIbanCard in src/scripts/viewer.mjs) —
    the one method with more than one copyable field. Contact-based
    methods (buildContactRow) render at the same row height as every
-   other method instead, see .ds-pay-btn--static below. */
+   other method instead: those are one-tap rows (.ds-pay-btn) or the same tinted-head card. */
 .ds-detail-card {
 	display: flex;
 	flex-direction: column;

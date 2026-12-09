@@ -1,0 +1,796 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T11:46:23.414Z",
+  "title": "Design System: dammeli",
+  "extensions": {
+    "colorMeta": {
+      "rosso": {
+        "role": "primary",
+        "displayName": "Terracotta Rosso",
+        "canonical": "#C44628",
+        "oklch": "oklch(56.5% 0.167 35)",
+        "tonalRamp": [
+          "oklch(15% 0.048 35)",
+          "oklch(25% 0.080 35)",
+          "oklch(35% 0.112 35)",
+          "oklch(48% 0.154 35)",
+          "oklch(60% 0.128 35)",
+          "oklch(72% 0.090 35)",
+          "oklch(84% 0.051 35)",
+          "oklch(95% 0.040 35)"
+        ]
+      },
+      "rosso-deep": {
+        "role": "primary",
+        "displayName": "Deep Rosso",
+        "canonical": "#B33A22",
+        "oklch": "oklch(52.1% 0.161 33)",
+        "tonalRamp": [
+          "oklch(15% 0.048 33)",
+          "oklch(25% 0.080 33)",
+          "oklch(35% 0.112 33)",
+          "oklch(48% 0.154 33)",
+          "oklch(60% 0.128 33)",
+          "oklch(72% 0.090 33)",
+          "oklch(84% 0.051 33)",
+          "oklch(95% 0.040 33)"
+        ]
+      },
+      "rosso-bright": {
+        "role": "primary",
+        "displayName": "Coral Rosso",
+        "canonical": "#E2694B",
+        "oklch": "oklch(66.2% 0.158 35)",
+        "tonalRamp": [
+          "oklch(15% 0.047 35)",
+          "oklch(25% 0.079 35)",
+          "oklch(35% 0.110 35)",
+          "oklch(48% 0.152 35)",
+          "oklch(60% 0.126 35)",
+          "oklch(72% 0.088 35)",
+          "oklch(84% 0.051 35)",
+          "oklch(95% 0.039 35)"
+        ]
+      },
+      "rosso-wash": {
+        "role": "primary",
+        "displayName": "Rosso Wash",
+        "canonical": "#F7DDD4",
+        "oklch": "oklch(91.6% 0.031 40)",
+        "tonalRamp": [
+          "oklch(15% 0.009 40)",
+          "oklch(25% 0.016 40)",
+          "oklch(35% 0.022 40)",
+          "oklch(48% 0.030 40)",
+          "oklch(60% 0.025 40)",
+          "oklch(72% 0.018 40)",
+          "oklch(84% 0.010 40)",
+          "oklch(95% 0.008 40)"
+        ]
+      },
+      "oliva": {
+        "role": "secondary",
+        "displayName": "Olive",
+        "canonical": "#4A6B3E",
+        "oklch": "oklch(49.0% 0.079 138)",
+        "tonalRamp": [
+          "oklch(15% 0.024 138)",
+          "oklch(25% 0.039 138)",
+          "oklch(35% 0.055 138)",
+          "oklch(48% 0.076 138)",
+          "oklch(60% 0.063 138)",
+          "oklch(72% 0.044 138)",
+          "oklch(84% 0.025 138)",
+          "oklch(95% 0.020 138)"
+        ]
+      },
+      "oliva-wash": {
+        "role": "secondary",
+        "displayName": "Olive Wash",
+        "canonical": "#DFE9DA",
+        "oklch": "oklch(92.2% 0.023 135)",
+        "tonalRamp": [
+          "oklch(15% 0.007 135)",
+          "oklch(25% 0.011 135)",
+          "oklch(35% 0.016 135)",
+          "oklch(48% 0.022 135)",
+          "oklch(60% 0.018 135)",
+          "oklch(72% 0.013 135)",
+          "oklch(84% 0.007 135)",
+          "oklch(95% 0.006 135)"
+        ]
+      },
+      "senape": {
+        "role": "tertiary",
+        "displayName": "Mustard",
+        "canonical": "#C08A24",
+        "oklch": "oklch(67.0% 0.128 78)",
+        "tonalRamp": [
+          "oklch(15% 0.038 78)",
+          "oklch(25% 0.064 78)",
+          "oklch(35% 0.090 78)",
+          "oklch(48% 0.123 78)",
+          "oklch(60% 0.103 78)",
+          "oklch(72% 0.072 78)",
+          "oklch(84% 0.041 78)",
+          "oklch(95% 0.032 78)"
+        ]
+      },
+      "senape-wash": {
+        "role": "tertiary",
+        "displayName": "Mustard Wash",
+        "canonical": "#F6E6C6",
+        "oklch": "oklch(93.0% 0.045 85)",
+        "tonalRamp": [
+          "oklch(15% 0.014 85)",
+          "oklch(25% 0.023 85)",
+          "oklch(35% 0.032 85)",
+          "oklch(48% 0.044 85)",
+          "oklch(60% 0.036 85)",
+          "oklch(72% 0.025 85)",
+          "oklch(84% 0.015 85)",
+          "oklch(95% 0.011 85)"
+        ]
+      },
+      "paper-card": {
+        "role": "neutral",
+        "displayName": "Card Paper",
+        "canonical": "#FFFDF8",
+        "oklch": "oklch(99.4% 0.007 89)",
+        "tonalRamp": [
+          "oklch(15% 0.002 89)",
+          "oklch(25% 0.003 89)",
+          "oklch(35% 0.005 89)",
+          "oklch(48% 0.007 89)",
+          "oklch(60% 0.006 89)",
+          "oklch(72% 0.004 89)",
+          "oklch(84% 0.002 89)",
+          "oklch(95% 0.002 89)"
+        ]
+      },
+      "paper-page": {
+        "role": "neutral",
+        "displayName": "Page Cream",
+        "canonical": "#F7F2E9",
+        "oklch": "oklch(96.3% 0.013 82)",
+        "tonalRamp": [
+          "oklch(15% 0.004 82)",
+          "oklch(25% 0.007 82)",
+          "oklch(35% 0.009 82)",
+          "oklch(48% 0.013 82)",
+          "oklch(60% 0.010 82)",
+          "oklch(72% 0.007 82)",
+          "oklch(84% 0.004 82)",
+          "oklch(95% 0.003 82)"
+        ]
+      },
+      "paper-sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Paper",
+        "canonical": "#EFE8DB",
+        "oklch": "oklch(93.3% 0.019 83)",
+        "tonalRamp": [
+          "oklch(15% 0.006 83)",
+          "oklch(25% 0.009 83)",
+          "oklch(35% 0.013 83)",
+          "oklch(48% 0.018 83)",
+          "oklch(60% 0.015 83)",
+          "oklch(72% 0.011 83)",
+          "oklch(84% 0.006 83)",
+          "oklch(95% 0.005 83)"
+        ]
+      },
+      "paper-stone": {
+        "role": "neutral",
+        "displayName": "Stone Paper",
+        "canonical": "#E3DACA",
+        "oklch": "oklch(89.1% 0.024 82)",
+        "tonalRamp": [
+          "oklch(15% 0.007 82)",
+          "oklch(25% 0.012 82)",
+          "oklch(35% 0.017 82)",
+          "oklch(48% 0.023 82)",
+          "oklch(60% 0.019 82)",
+          "oklch(72% 0.013 82)",
+          "oklch(84% 0.008 82)",
+          "oklch(95% 0.006 82)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1A1714",
+        "oklch": "oklch(20.7% 0.008 67)",
+        "tonalRamp": [
+          "oklch(15% 0.002 67)",
+          "oklch(25% 0.004 67)",
+          "oklch(35% 0.005 67)",
+          "oklch(48% 0.007 67)",
+          "oklch(60% 0.006 67)",
+          "oklch(72% 0.004 67)",
+          "oklch(84% 0.002 67)",
+          "oklch(95% 0.002 67)"
+        ]
+      },
+      "ink-body": {
+        "role": "neutral",
+        "displayName": "Body Ink",
+        "canonical": "#2E2925",
+        "oklch": "oklch(28.5% 0.010 61)",
+        "tonalRamp": [
+          "oklch(15% 0.003 61)",
+          "oklch(25% 0.005 61)",
+          "oklch(35% 0.007 61)",
+          "oklch(48% 0.010 61)",
+          "oklch(60% 0.008 61)",
+          "oklch(72% 0.006 61)",
+          "oklch(84% 0.003 61)",
+          "oklch(95% 0.003 61)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5B534A",
+        "oklch": "oklch(44.7% 0.018 71)",
+        "tonalRamp": [
+          "oklch(15% 0.005 71)",
+          "oklch(25% 0.009 71)",
+          "oklch(35% 0.012 71)",
+          "oklch(48% 0.017 71)",
+          "oklch(60% 0.014 71)",
+          "oklch(72% 0.010 71)",
+          "oklch(84% 0.006 71)",
+          "oklch(95% 0.004 71)"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#6E655A",
+        "oklch": "oklch(51.2% 0.020 73)",
+        "tonalRamp": [
+          "oklch(15% 0.006 73)",
+          "oklch(25% 0.010 73)",
+          "oklch(35% 0.014 73)",
+          "oklch(48% 0.020 73)",
+          "oklch(60% 0.016 73)",
+          "oklch(72% 0.011 73)",
+          "oklch(84% 0.007 73)",
+          "oklch(95% 0.005 73)"
+        ]
+      },
+      "border-hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#DCD2C0",
+        "oklch": "oklch(86.7% 0.027 82)",
+        "tonalRamp": [
+          "oklch(15% 0.008 82)",
+          "oklch(25% 0.013 82)",
+          "oklch(35% 0.019 82)",
+          "oklch(48% 0.026 82)",
+          "oklch(60% 0.021 82)",
+          "oklch(72% 0.015 82)",
+          "oklch(84% 0.009 82)",
+          "oklch(95% 0.007 82)"
+        ]
+      },
+      "border-card": {
+        "role": "neutral",
+        "displayName": "Card Border",
+        "canonical": "#D3C7B3",
+        "oklch": "oklch(83.4% 0.030 81)",
+        "tonalRamp": [
+          "oklch(15% 0.009 81)",
+          "oklch(25% 0.015 81)",
+          "oklch(35% 0.021 81)",
+          "oklch(48% 0.029 81)",
+          "oklch(60% 0.024 81)",
+          "oklch(72% 0.017 81)",
+          "oklch(84% 0.010 81)",
+          "oklch(95% 0.008 81)"
+        ]
+      },
+      "night-page": {
+        "role": "neutral",
+        "displayName": "Night Page",
+        "canonical": "#1B1713",
+        "oklch": "oklch(20.8% 0.010 67)",
+        "tonalRamp": [
+          "oklch(15% 0.003 67)",
+          "oklch(25% 0.005 67)",
+          "oklch(35% 0.007 67)",
+          "oklch(48% 0.010 67)",
+          "oklch(60% 0.008 67)",
+          "oklch(72% 0.006 67)",
+          "oklch(84% 0.003 67)",
+          "oklch(95% 0.003 67)"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "#2E2821",
+        "oklch": "oklch(28.1% 0.015 71)",
+        "tonalRamp": [
+          "oklch(15% 0.005 71)",
+          "oklch(25% 0.008 71)",
+          "oklch(35% 0.011 71)",
+          "oklch(48% 0.015 71)",
+          "oklch(60% 0.012 71)",
+          "oklch(72% 0.009 71)",
+          "oklch(84% 0.005 71)",
+          "oklch(95% 0.004 71)"
+        ]
+      },
+      "night-sunken": {
+        "role": "neutral",
+        "displayName": "Night Sunken",
+        "canonical": "#14110E",
+        "oklch": "oklch(18.0% 0.008 67)",
+        "tonalRamp": [
+          "oklch(15% 0.002 67)",
+          "oklch(25% 0.004 67)",
+          "oklch(35% 0.005 67)",
+          "oklch(48% 0.007 67)",
+          "oklch(60% 0.006 67)",
+          "oklch(72% 0.004 67)",
+          "oklch(84% 0.002 67)",
+          "oklch(95% 0.002 67)"
+        ]
+      },
+      "night-text": {
+        "role": "neutral",
+        "displayName": "Night Text",
+        "canonical": "#EDE5D9",
+        "oklch": "oklch(92.5% 0.018 78)",
+        "tonalRamp": [
+          "oklch(15% 0.005 78)",
+          "oklch(25% 0.009 78)",
+          "oklch(35% 0.013 78)",
+          "oklch(48% 0.018 78)",
+          "oklch(60% 0.015 78)",
+          "oklch(72% 0.010 78)",
+          "oklch(84% 0.006 78)",
+          "oklch(95% 0.005 78)"
+        ]
+      },
+      "night-text-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted Text",
+        "canonical": "#B3A797",
+        "oklch": "oklch(73.4% 0.026 75)",
+        "tonalRamp": [
+          "oklch(15% 0.008 75)",
+          "oklch(25% 0.013 75)",
+          "oklch(35% 0.019 75)",
+          "oklch(48% 0.025 75)",
+          "oklch(60% 0.021 75)",
+          "oklch(72% 0.015 75)",
+          "oklch(84% 0.008 75)",
+          "oklch(95% 0.007 75)"
+        ]
+      },
+      "night-border-card": {
+        "role": "neutral",
+        "displayName": "Night Card Border",
+        "canonical": "#796B5A",
+        "oklch": "oklch(53.6% 0.031 72)",
+        "tonalRamp": [
+          "oklch(15% 0.009 72)",
+          "oklch(25% 0.016 72)",
+          "oklch(35% 0.022 72)",
+          "oklch(48% 0.030 72)",
+          "oklch(60% 0.025 72)",
+          "oklch(72% 0.017 72)",
+          "oklch(84% 0.010 72)",
+          "oklch(95% 0.008 72)"
+        ]
+      },
+      "night-border-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#5A4E41",
+        "oklch": "oklch(43.2% 0.026 69)",
+        "tonalRamp": [
+          "oklch(15% 0.008 69)",
+          "oklch(25% 0.013 69)",
+          "oklch(35% 0.018 69)",
+          "oklch(48% 0.025 69)",
+          "oklch(60% 0.021 69)",
+          "oklch(72% 0.015 69)",
+          "oklch(84% 0.008 69)",
+          "oklch(95% 0.007 69)"
+        ]
+      },
+      "night-ink-line": {
+        "role": "neutral",
+        "displayName": "Night Ink Line",
+        "canonical": "#E8DFD2",
+        "oklch": "oklch(90.7% 0.020 77)",
+        "tonalRamp": [
+          "oklch(15% 0.006 77)",
+          "oklch(25% 0.010 77)",
+          "oklch(35% 0.014 77)",
+          "oklch(48% 0.019 77)",
+          "oklch(60% 0.016 77)",
+          "oklch(72% 0.011 77)",
+          "oklch(84% 0.006 77)",
+          "oklch(95% 0.005 77)"
+        ]
+      },
+      "night-accent-hover": {
+        "role": "primary",
+        "displayName": "Night Accent Hover",
+        "canonical": "#F08863",
+        "oklch": "oklch(73.2% 0.137 40)",
+        "tonalRamp": [
+          "oklch(15% 0.041 40)",
+          "oklch(25% 0.069 40)",
+          "oklch(35% 0.096 40)",
+          "oklch(48% 0.132 40)",
+          "oklch(60% 0.110 40)",
+          "oklch(72% 0.077 40)",
+          "oklch(84% 0.044 40)",
+          "oklch(95% 0.034 40)"
+        ]
+      },
+      "night-ok": {
+        "role": "secondary",
+        "displayName": "Sage",
+        "canonical": "#8FB47F",
+        "oklch": "oklch(72.9% 0.084 136)",
+        "tonalRamp": [
+          "oklch(15% 0.025 136)",
+          "oklch(25% 0.042 136)",
+          "oklch(35% 0.059 136)",
+          "oklch(48% 0.081 136)",
+          "oklch(60% 0.068 136)",
+          "oklch(72% 0.047 136)",
+          "oklch(84% 0.027 136)",
+          "oklch(95% 0.021 136)"
+        ]
+      },
+      "tile-revolut-night": {
+        "role": "neutral",
+        "displayName": "Revolut Tint (dark)",
+        "canonical": "#6E645A",
+        "oklch": "oklch(51.0% 0.020 67)",
+        "tonalRamp": [
+          "oklch(15% 0.006 67)",
+          "oklch(25% 0.010 67)",
+          "oklch(35% 0.014 67)",
+          "oklch(48% 0.019 67)",
+          "oklch(60% 0.016 67)",
+          "oklch(72% 0.011 67)",
+          "oklch(84% 0.006 67)",
+          "oklch(95% 0.005 67)"
+        ]
+      },
+      "tile-paypal-night": {
+        "role": "tertiary",
+        "displayName": "PayPal Tint (dark)",
+        "canonical": "#8C6B22",
+        "oklch": "oklch(54.7% 0.098 83)",
+        "tonalRamp": [
+          "oklch(15% 0.029 83)",
+          "oklch(25% 0.049 83)",
+          "oklch(35% 0.068 83)",
+          "oklch(48% 0.094 83)",
+          "oklch(60% 0.078 83)",
+          "oklch(72% 0.055 83)",
+          "oklch(84% 0.031 83)",
+          "oklch(95% 0.024 83)"
+        ]
+      },
+      "tile-iban-night": {
+        "role": "secondary",
+        "displayName": "IBAN Tint (dark)",
+        "canonical": "#4D6C40",
+        "oklch": "oklch(49.5% 0.076 137)",
+        "tonalRamp": [
+          "oklch(15% 0.023 137)",
+          "oklch(25% 0.038 137)",
+          "oklch(35% 0.053 137)",
+          "oklch(48% 0.073 137)",
+          "oklch(60% 0.061 137)",
+          "oklch(72% 0.043 137)",
+          "oklch(84% 0.024 137)",
+          "oklch(95% 0.019 137)"
+        ]
+      },
+      "tile-crypto-night": {
+        "role": "neutral",
+        "displayName": "Other Methods Tint (dark)",
+        "canonical": "#5C544B",
+        "oklch": "oklch(45.1% 0.018 71)",
+        "tonalRamp": [
+          "oklch(15% 0.005 71)",
+          "oklch(25% 0.009 71)",
+          "oklch(35% 0.012 71)",
+          "oklch(48% 0.017 71)",
+          "oklch(60% 0.014 71)",
+          "oklch(72% 0.010 71)",
+          "oklch(84% 0.006 71)",
+          "oklch(95% 0.004 71)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Editor headline; payer title at 32px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Created screen title, h2."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and top-bar titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and inputs."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Secondary copy, summaries, footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case field labels and button text."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Hints, tile names, badges, footnotes."
+      },
+      "data": {
+        "displayName": "Data (mono)",
+        "purpose": "IBAN, handles, addresses, the link, last digits. Never labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "press-sm",
+        "value": "2px 2px 0 var(--ink-shadow)",
+        "purpose": "Buttons, outline icon buttons, small method tiles."
+      },
+      {
+        "name": "press-row",
+        "value": "3px 3px 0 var(--ink-shadow)",
+        "purpose": "Payer one-tap rows and editor method tiles."
+      },
+      {
+        "name": "pressed",
+        "value": "1px 1px 0 var(--ink-shadow)",
+        "purpose": "Active/selected state, paired with a 1-3px translate into the shadow."
+      },
+      {
+        "name": "press-preferred",
+        "value": "3px 3px 0 var(--accent)",
+        "purpose": "The starred method tile in the editor."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent)",
+        "purpose": "Field focus."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-press",
+        "value": "90ms cubic-bezier(0.22, 0.61, 0.36, 1)",
+        "purpose": "Background, shadow and transform on press and hover."
+      },
+      {
+        "name": "tile-press",
+        "value": "80ms",
+        "purpose": "Method tile sink-in."
+      },
+      {
+        "name": "loader-cycle",
+        "value": "2400ms",
+        "purpose": "Padlock loader loop."
+      },
+      {
+        "name": "how-cycle",
+        "value": "4800ms",
+        "purpose": "Shared loop for the three How it works scenes."
+      },
+      {
+        "name": "cta-shine",
+        "value": "5200ms ease-in-out, 2400ms delay",
+        "purpose": "Slow shine sweep on \"Fanne una tua\"."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "All transitions and animations off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-phone",
+        "value": "380px"
+      },
+      {
+        "name": "page-max",
+        "value": "480px"
+      }
+    ],
+    "methodTints": {
+      "satispay": {
+        "light": "#E2694B",
+        "dark": "#E2694B",
+        "ink": "#1A1714 in both themes"
+      },
+      "revolut": {
+        "light": "#E3DACA",
+        "dark": "#6E645A"
+      },
+      "paypal": {
+        "light": "#F6E6C6",
+        "dark": "#8C6B22"
+      },
+      "iban": {
+        "light": "#DFE9DA",
+        "dark": "#4D6C40"
+      },
+      "other": {
+        "light": "#EFE8DB",
+        "dark": "#5C544B"
+      },
+      "mix": {
+        "cardHead": "45% light, 100% dark",
+        "row": "30% light, 34% dark"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one red action per screen: create, share, \"Fanne una tua\".",
+      "html": "<button class=\"ds-btn-primary\">Crea il link</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-core, ui-sans-serif, system-ui, sans-serif); font-weight: 700; letter-spacing: -0.01em; border-radius: 10px; border: 2px solid var(--ink-line, #1A1714); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 90ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 90ms cubic-bezier(0.22, 0.61, 0.36, 1); min-height: 56px; padding: 0 24px; font-size: 18px; background: var(--accent, #C44628); color: var(--on-accent, #FFFDF8); box-shadow: 2px 2px 0 var(--ink-shadow, #1A1714); } .ds-btn-primary:hover { background: var(--accent-hover, #B33A22); } .ds-btn-primary:active { box-shadow: 1px 1px 0 var(--ink-shadow, #1A1714); transform: translate(1px, 1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--border-focus, #C44628); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper button with ink border and hard shadow for every non-primary pressable action.",
+      "html": "<button class=\"ds-btn-secondary\">Copia link</button>",
+      "css": ".ds-btn-secondary { font-family: var(--font-core, ui-sans-serif, system-ui, sans-serif); font-weight: 700; letter-spacing: -0.01em; border-radius: 10px; border: 2px solid var(--ink-line, #1A1714); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 90ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 90ms cubic-bezier(0.22, 0.61, 0.36, 1); min-height: 52px; padding: 0 20px; font-size: 17px; background: var(--surface-card, #FFFDF8); color: var(--text-strong, #1A1714); box-shadow: 2px 2px 0 var(--ink-shadow, #1A1714); } .ds-btn-secondary:hover { background: var(--accent-soft, #F7DDD4); } .ds-btn-secondary:active { box-shadow: 1px 1px 0 var(--ink-shadow, #1A1714); transform: translate(1px, 1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--border-focus, #C44628); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Tertiary action or cancel: no border, no shadow.",
+      "html": "<button class=\"ds-btn-ghost\">Annulla</button>",
+      "css": ".ds-btn-ghost { font-family: var(--font-core, ui-sans-serif, system-ui, sans-serif); font-weight: 700; letter-spacing: -0.01em; border-radius: 10px; border: 2px solid var(--ink-line, #1A1714); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 90ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 90ms cubic-bezier(0.22, 0.61, 0.36, 1); min-height: 38px; padding: 0 16px; font-size: 15px; background: transparent; border-color: transparent; color: var(--text-body, #2E2925); } .ds-btn-ghost:hover { background: var(--surface-sunken, #EFE8DB); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--border-focus, #C44628); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Flat field with sentence-case label; focus is an accent ring, never a shadow.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Intestatario del conto</span><input class=\"ds-field-input\" placeholder=\"Come appare in banca\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-core, ui-sans-serif, system-ui, sans-serif); } .ds-field-label { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong, #1A1714); } .ds-field-input { min-height: 52px; padding: 0 16px; font: inherit; font-size: 17px; color: var(--text-strong, #1A1714); background: var(--surface-card, #FFFDF8); border: 2px solid var(--ink-line, #1A1714); border-radius: 10px; outline: none; transition: box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-field-input::placeholder { color: var(--text-faint, #6E655A); } .ds-field-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #C44628) 32%, transparent); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Flat content card with a warm 1.5px border, no shadow.",
+      "html": "<div class=\"ds-card\"><strong>Scansiona per pagare</strong><p>Mostralo di persona.</p></div>",
+      "css": ".ds-card { background: var(--surface-card, #FFFDF8); border: 1.5px solid var(--border-card, #D3C7B3); border-radius: 20px; padding: 20px; color: var(--text-body, #2E2925); font-family: var(--font-core, ui-sans-serif, system-ui, sans-serif); } .ds-card p { margin: 4px 0 0; color: var(--text-muted, #5B534A); font-size: 15px; }"
+    },
+    {
+      "name": "Method Tile",
+      "kind": "custom",
+      "refersTo": "method-tile",
+      "description": "Tinted square with ink border and hard shadow; sinks in and gets an accent ring when selected.",
+      "html": "<button class=\"ds-tile ds-tile--iban\" aria-pressed=\"false\"><span class=\"ds-tile-mark\">IB</span></button><button class=\"ds-tile ds-tile--satispay ds-tile--selected\" aria-pressed=\"true\"><span class=\"ds-tile-mark\">S</span></button>",
+      "css": ".ds-tile { background: none; border: none; padding: 6px; cursor: pointer; } .ds-tile-mark { width: 60px; height: 60px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid var(--ink-line, #1A1714); box-shadow: 3px 3px 0 var(--ink-shadow, #1A1714); font: 700 22px var(--font-core, ui-sans-serif, system-ui, sans-serif); color: var(--tile-ink, #1A1714); transition: transform 80ms, box-shadow 80ms; } .ds-tile--iban .ds-tile-mark { background: var(--tile-iban, #DFE9DA); } .ds-tile--satispay .ds-tile-mark { background: var(--tile-satispay, #E2694B); color: var(--tile-ink-satispay, #1A1714); } .ds-tile:active .ds-tile-mark, .ds-tile--selected .ds-tile-mark { box-shadow: 1px 1px 0 var(--ink-shadow, #1A1714); transform: translate(2px, 2px); } .ds-tile--selected .ds-tile-mark { outline: 2.5px solid var(--accent, #C44628); outline-offset: 3px; } .ds-tile:focus-visible { outline: 2px solid var(--border-focus, #C44628); outline-offset: 2px; border-radius: 14px; }"
+    },
+    {
+      "name": "Pay Row",
+      "kind": "custom",
+      "refersTo": "pay-row",
+      "description": "Payer one-tap row tinted by its method, sliding into its hard shadow on press.",
+      "html": "<button class=\"ds-pay ds-pay--revolut\"><span class=\"ds-pay-tile\">R</span><span class=\"ds-pay-info\"><span class=\"ds-pay-label\">Revolut</span><span class=\"ds-pay-note\">@marta</span></span><span class=\"ds-pay-action\">Apri</span></button>",
+      "css": ".ds-pay { --tint: #E3DACA; width: 100%; min-height: 78px; display: flex; align-items: center; gap: 16px; padding: 16px; text-align: left; cursor: pointer; font-family: var(--font-core, ui-sans-serif, system-ui, sans-serif); color: var(--text-strong, #1A1714); background: color-mix(in srgb, var(--tint) 30%, var(--surface-card, #FFFDF8)); border: 2px solid var(--ink-line, #1A1714); border-radius: 20px; box-shadow: 3px 3px 0 var(--ink-shadow, #1A1714); transition: background 90ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 90ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 90ms cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-pay--revolut { --tint: var(--tile-revolut, #E3DACA); } .ds-pay:hover { background: color-mix(in srgb, var(--tint) 48%, var(--surface-card, #FFFDF8)); } .ds-pay:active { box-shadow: 1px 1px 0 var(--ink-shadow, #1A1714); transform: translate(3px, 3px); } .ds-pay:focus-visible { outline: 2px solid var(--border-focus, #C44628); outline-offset: 2px; } .ds-pay-tile { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 2px solid var(--ink-line, #1A1714); box-shadow: 2px 2px 0 var(--ink-shadow, #1A1714); background: var(--tint); font-weight: 700; font-size: 20px; } .ds-pay-info { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; } .ds-pay-label { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; } .ds-pay-note { font-family: var(--font-mono, ui-monospace, Menlo, monospace); font-size: 13px; color: var(--text-muted, #5B534A); } .ds-pay-action { font-size: 15px; font-weight: 700; }"
+    },
+    {
+      "name": "Success Badge",
+      "kind": "chip",
+      "refersTo": "badge-ok",
+      "description": "Olive pill marking success, e.g. \"Pronta\".",
+      "html": "<span class=\"ds-badge-ok\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>Pronta</span>",
+      "css": ".ds-badge-ok { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font: 700 13px/1.2 var(--font-core, ui-sans-serif, system-ui, sans-serif); background: var(--ok-soft, #DFE9DA); color: var(--ok, #4A6B3E); }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "Page-colored bar: wordmark home link left, plain icon buttons right.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-topbar-mark\" href=\"#\">dammeli<span>.</span></a><button class=\"ds-topbar-icon\" aria-label=\"Le tue pagine\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/></svg></button></header>",
+      "css": ".ds-topbar { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 0 20px; background: var(--surface-page, #F7F2E9); border-bottom: 1px solid var(--border-hairline, #DCD2C0); font-family: var(--font-core, ui-sans-serif, system-ui, sans-serif); } .ds-topbar-mark { flex: 1; font-weight: 700; font-size: 20px; letter-spacing: -0.045em; color: var(--text-strong, #1A1714); text-decoration: none; } .ds-topbar-mark span { color: var(--accent, #C44628); } .ds-topbar-icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 2px solid transparent; background: transparent; color: var(--text-body, #2E2925); cursor: pointer; transition: background 90ms cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-topbar-icon:hover { background: var(--surface-sunken, #EFE8DB); } .ds-topbar-icon:focus-visible { outline: 2px solid var(--border-focus, #C44628); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Warm Paper, Pressed Ink",
+    "overview": "dammeli looks like something printed and handed across a table: a cream paper ground, warm brown-black ink, and one terracotta red used sparingly. The cream is a brand trait, not a default background; a cold white or a neutral gray ground is a different product. Ink lines are strong (2px) and type is a heavy, tightly tracked system sans, so every screen reads like a clear slip of instructions rather than an app chrome.\n\nDepth is print, not light. Things a finger presses carry a hard offset shadow with zero blur and sink into it when pressed; everything that only holds content stays flat behind a warm border. Each payment method owns a tint, and that tint follows the method from the editor tile to the payer's card head and one-tap row, so the payer recognises a method by color before reading its name.\n\nThe layout is a single phone column (480px max, 20px gutters) centered on larger screens. Dark mode is mandatory and is not an inversion: it is a deeper warm brown with its own deep method tints and a brighter, coral accent. Zero external resources: system font stacks only, no remote fonts, no CDN assets, and every per-instance choice is a class (strict CSP, no inline styles).",
+    "keyCharacteristics": [
+      "Cream paper ground and warm ink in light; warm dark brown (deeper page, lighter cards, visible card borders) in dark.",
+      "Hard offset shadows, zero blur, only on pressable elements; pressed means translating into the shadow.",
+      "Per-method tints identify Satispay, Revolut, PayPal, IBAN and other methods on every surface.",
+      "One red action per screen; success is olive green.",
+      "Sentence-case sans for every label; mono only for data the payer must check character by character."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "One red action per screen. On the payer page that action is \"Fanne una tua\", and it stays red and prominent; nothing else on that page is a red fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Underline Rule",
+        "body": "Brand red decorates links by underline, not by text color: the editor headline's \"un link\" is ink with a 4px red underline.",
+        "section": "colors"
+      },
+      {
+        "name": "The Method Color Rule",
+        "body": "A method's tint is its identity. The same tint appears on its editor tile, its payer card head (45% mixed into the card in light, 100% in dark) and its one-tap row (30% light, 34% dark). Never tint a method with another method's color or with the accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Ground Rule",
+        "body": "The ground is cream in light and warm brown in dark. No pure white, no pure black, no cool grays anywhere.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data-Only Mono Rule",
+        "body": "Mono marks values the payer copies or checks, never labels. Labels are sentence-case sans; no uppercase, letter-spaced \"receipt\" labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Kicker Rule",
+        "body": "Nothing sits above a heading. Supporting lines go under the title (the payer subtitle sits beneath the page title).",
+        "section": "typography"
+      },
+      {
+        "name": "The Press-Only Shadow Rule",
+        "body": "A hard shadow means \"a finger presses this\". Tiles, buttons, one-tap rows, copy icon buttons and the \"Fanne una tua\" CTA get one; cards, fields, the popover and the QR card never do.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Sink-In Rule",
+        "body": "Pressed and selected never glow or lift: the element translates toward its shadow and the shadow shrinks.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the cream paper ground (#F7F2E9) in light and the warm brown ground (#1B1713) with lighter cards (#2E2821) and visible borders (#796B5A) in dark.",
+      "Do give a hard, zero-blur offset shadow to every element a finger presses, and translate it into the shadow on press or selection.",
+      "Do carry a method's tint to every surface where that method appears, through the per-method tint classes.",
+      "Do keep Satispay's mark in dark ink on its coral in both themes.",
+      "Do keep exactly one red action per screen, and keep \"Fanne una tua\" red and prominent on the payer page.",
+      "Do use olive green for success states such as the \"Pronta\" badge.",
+      "Do keep the editor popover's arrow pointing at the selected tile.",
+      "Do express every per-instance visual choice as a class from a fixed set; ship only system fonts and same-origin assets."
+    ],
+    "donts": [
+      "Don't put a shadow on cards, fields, the popover or the QR card; they are flat with a warm border.",
+      "Don't use uppercase, letter-spaced mono \"receipt\" labels; labels are sentence-case sans and mono is for data only.",
+      "Don't place a kicker or eyebrow above a heading.",
+      "Don't underline footer links at rest or color them red.",
+      "Don't use inline `style=\"\"`, script-set `element.style`, remote fonts, CDNs or third-party widgets.",
+      "Don't use pure white grounds, pure black text, cool grays or blurred drop shadows."
+    ]
+  }
+}
