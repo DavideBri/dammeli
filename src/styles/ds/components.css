@@ -182,8 +182,18 @@
 .ds-field__label-row {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: flex-start;
 	gap: var(--s-2);
+}
+/* A label long enough to wrap keeps its "?" beside it, on the first line,
+   instead of the "?" dropping alone onto a line of its own. */
+.ds-field__label {
+	flex: 0 1 auto;
+	max-width: calc(100% - 28px);
+}
+.ds-field__hint-toggle {
+	align-self: flex-start;
+	margin-top: calc(-12px + (1lh - 20px) / 2);
 }
 .ds-field__hint-toggle {
 	/* 44px hit area around a 20px-looking "?" (WCAG 2.5.8); the negative
@@ -632,10 +642,25 @@
 }
 .ds-method-grid__popover-head {
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	justify-content: space-between;
 	gap: var(--s-3);
-	padding-right: 28px; /* room for the absolutely-positioned preferred star */
+	min-height: 36px;
+}
+.ds-method-grid__popover-name {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s-3);
+	min-width: 0;
+}
+.ds-method-grid__popover-name > .ds-method-tile {
+	flex: none;
+}
+.ds-method-grid__popover-title {
+	overflow-wrap: anywhere;
+}
+.ds-method-grid__popover-preferred {
+	flex: none;
 }
 .ds-method-grid__popover-title {
 	font-size: var(--size-body);
@@ -843,9 +868,7 @@
    star plus the word "Preferito" (critique F30). Off: quiet outline pill.
    On: accent-tinted, filled star, same word as the payer's badge. */
 .ds-star-toggle {
-	position: absolute;
-	top: var(--s-3);
-	right: var(--s-3);
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -1809,4 +1832,108 @@ h1.ds-top-bar__title-text {
 	display: flex;
 	margin: 0 0 var(--s-3);
 	font-size: var(--size-small);
+}
+
+/* Popover arrow under the selected tile (critique F22), see placeArrow(). */
+.ds-method-grid__arrow--hidden {
+	display: none;
+}
+.ds-method-grid__arrow--at-5 {
+	left: calc(5% - 8px);
+}
+.ds-method-grid__arrow--at-10 {
+	left: calc(10% - 8px);
+}
+.ds-method-grid__arrow--at-15 {
+	left: calc(15% - 8px);
+}
+.ds-method-grid__arrow--at-20 {
+	left: calc(20% - 8px);
+}
+.ds-method-grid__arrow--at-25 {
+	left: calc(25% - 8px);
+}
+.ds-method-grid__arrow--at-30 {
+	left: calc(30% - 8px);
+}
+.ds-method-grid__arrow--at-35 {
+	left: calc(35% - 8px);
+}
+.ds-method-grid__arrow--at-40 {
+	left: calc(40% - 8px);
+}
+.ds-method-grid__arrow--at-45 {
+	left: calc(45% - 8px);
+}
+.ds-method-grid__arrow--at-50 {
+	left: calc(50% - 8px);
+}
+.ds-method-grid__arrow--at-55 {
+	left: calc(55% - 8px);
+}
+.ds-method-grid__arrow--at-60 {
+	left: calc(60% - 8px);
+}
+.ds-method-grid__arrow--at-65 {
+	left: calc(65% - 8px);
+}
+.ds-method-grid__arrow--at-70 {
+	left: calc(70% - 8px);
+}
+.ds-method-grid__arrow--at-75 {
+	left: calc(75% - 8px);
+}
+.ds-method-grid__arrow--at-80 {
+	left: calc(80% - 8px);
+}
+.ds-method-grid__arrow--at-85 {
+	left: calc(85% - 8px);
+}
+.ds-method-grid__arrow--at-90 {
+	left: calc(90% - 8px);
+}
+.ds-method-grid__arrow--at-95 {
+	left: calc(95% - 8px);
+}
+
+/* Selected tile (critique F23): pressed in, plus an accent ring a step
+   away from the mark, so "which one am I editing" reads at a glance. */
+.ds-method-grid__btn--selected .ds-method-tile__mark {
+	outline: 2.5px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* "+" tile at the limit (critique F42). */
+.ds-method-grid__btn--full {
+	cursor: default;
+	opacity: 1;
+}
+.ds-method-grid__btn--full .ds-method-tile__mark {
+	opacity: 0.45;
+}
+.ds-method-grid__btn--full .ds-method-grid__label {
+	color: var(--text-muted);
+}
+
+/* "Your pages" row meta (critique F31): tiny method marks + saved date. */
+.ds-page-row__meta {
+	display: flex;
+	align-items: center;
+	gap: var(--s-2);
+	font-size: var(--size-micro);
+	color: var(--text-muted);
+}
+.ds-page-row__marks {
+	display: inline-flex;
+	gap: 4px;
+}
+.ds-method-tile__mark--20 {
+	width: 20px;
+	height: 20px;
+	border-width: 1px;
+	border-radius: 5px;
+	box-shadow: none;
+}
+.ds-method-tile__mark--20 .ds-method-tile__letter {
+	font-size: 10px;
 }

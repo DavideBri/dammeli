@@ -255,22 +255,49 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		notifyChange();
 		tilesEl.replaceChildren();
 		for (const id of tileIds()) tilesEl.appendChild(buildTile(id));
-		if (state.custom.length < MAX_CUSTOM) {
-			const addBtn = document.createElement('button');
-			addBtn.type = 'button';
-			addBtn.className = 'ds-method-grid__btn';
-			addBtn.dataset.addTile = '';
-			addBtn.setAttribute('aria-label', t(lang, 'editor.addMethodLabel'));
-			addBtn.disabled = disabled;
-			addBtn.appendChild(ui.addTile(56));
-			const label = document.createElement('span');
-			label.className = 'ds-method-grid__label';
-			label.textContent = t(lang, 'editor.addMethodLabel');
-			addBtn.appendChild(label);
-			addBtn.addEventListener('click', () => selectMethod('__add__'));
-			tilesEl.appendChild(addBtn);
-		}
+		// At the limit the "+" tile stays, disabled and saying why (critique
+		// F42): vanishing made it look like adding was never possible.
+		const full = state.custom.length >= MAX_CUSTOM;
+		const addBtn = document.createElement('button');
+		addBtn.type = 'button';
+		addBtn.className = `ds-method-grid__btn${full ? ' ds-method-grid__btn--full' : ''}`;
+		addBtn.dataset.addTile = '';
+		addBtn.setAttribute('aria-label', full ? t(lang, 'editor.addMethodFullLabel', { max: MAX_CUSTOM }) : t(lang, 'editor.addMethodLabel'));
+		addBtn.disabled = disabled || full;
+		addBtn.appendChild(ui.addTile(56));
+		const label = document.createElement('span');
+		label.className = 'ds-method-grid__label';
+		label.textContent = full ? t(lang, 'editor.addMethodFull', { max: MAX_CUSTOM }) : t(lang, 'editor.addMethodLabel');
+		addBtn.appendChild(label);
+		addBtn.addEventListener('click', () => selectMethod('__add__'));
+		tilesEl.appendChild(addBtn);
+		placeArrow();
 	}
+
+	/**
+	 * Points the popover's arrow at the selected tile (critique F22). The
+	 * popover sits under the whole grid, so the arrow only shows when the
+	 * selected tile is on the grid's last row: from any other row it would
+	 * point at whatever tile sits below it. Position comes from a class in
+	 * 5% steps (CSP: no inline style), close enough for a 56px tile.
+	 */
+	let arrowEl = null;
+	function placeArrow() {
+		if (!arrowEl) return;
+		arrowEl.className = 'ds-method-grid__arrow';
+		const tile = selected && tilesEl.querySelector(`[data-method-id="${selected}"]`);
+		if (!tile) return;
+		const grid = tilesEl.getBoundingClientRect();
+		const box = tile.getBoundingClientRect();
+		const lastRowTop = Math.max(...[...tilesEl.children].map((el) => el.getBoundingClientRect().top));
+		if (box.top < lastRowTop - 1 || grid.width === 0) {
+			arrowEl.classList.add('ds-method-grid__arrow--hidden');
+			return;
+		}
+		const pct = Math.round(((box.left + box.width / 2 - grid.left) / grid.width) * 20) * 5;
+		arrowEl.classList.add(`ds-method-grid__arrow--at-${Math.min(95, Math.max(5, pct))}`);
+	}
+	window.addEventListener('resize', () => placeArrow());
 
 	function mainFieldConfig(method) {
 		return {
@@ -409,6 +436,13 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		labelField.input.disabled = disabled;
 		labelField.input.addEventListener('input', () => {
 			entry.label = labelField.input.value;
+			if (popoverTitleEl) {
+				popoverTitleEl.textContent = tileLabel(id);
+				// The head's mark follows the label's initial, like the tile.
+				popoverTitleEl.previousElementSibling?.replaceWith(
+					ui.methodTile({ type: 'crypto', size: 32, letter: tileLetter(id) }),
+				);
+			}
 			renderTilesInPlace();
 			notifyChange();
 		});
@@ -500,6 +534,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	 * themselves (see buildMainField's blur handler). */
 	let preferredSlot = null;
 	let suggestionSlot = null;
+	let popoverTitleEl = null;
 	function refreshFilledDependents() {
 		if (!selected) return;
 		if (preferredSlot) {
@@ -532,27 +567,37 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		popoverWrap.replaceChildren();
 		preferredSlot = null;
 		suggestionSlot = null;
+		popoverTitleEl = null;
+		arrowEl = null;
 		ibanFieldRef = null;
 		holderFieldRef = null;
 		if (!selected) return;
 
 		const arrow = document.createElement('span');
-		// Centered rather than pointing at the selected tile: with the grid
-		// now wrapping to multiple rows (more methods can be added later),
-		// there's no single well-defined column position to point at, and
-		// CSP forbids computing one as an inline style anyway.
-		arrow.className = 'ds-method-grid__arrow';
 		arrow.setAttribute('aria-hidden', 'true');
+		arrowEl = arrow;
 
 		const pop = document.createElement('div');
 		pop.className = 'ds-method-grid__popover';
 
+		// Head: the method's own mark and name, and the "Preferred" toggle
+		// on the same line (critique F36: the name was repeated by the field
+		// label right under it; see the sr-only check below).
 		const head = document.createElement('div');
 		head.className = 'ds-method-grid__popover-head';
+		const titleGroup = document.createElement('span');
+		titleGroup.className = 'ds-method-grid__popover-name';
+		titleGroup.appendChild(
+			ui.methodTile({ type: isCustomId(selected) ? 'crypto' : selected, size: 32, letter: tileLetter(selected) }),
+		);
 		const titleSpan = document.createElement('span');
 		titleSpan.className = 'ds-method-grid__popover-title';
 		titleSpan.textContent = tileLabel(selected);
-		head.appendChild(titleSpan);
+		popoverTitleEl = titleSpan;
+		titleGroup.appendChild(titleSpan);
+		preferredSlot = document.createElement('span');
+		preferredSlot.className = 'ds-method-grid__popover-preferred';
+		head.append(titleGroup, preferredSlot);
 		pop.appendChild(head);
 
 		if (isCustomId(selected)) {
@@ -575,16 +620,21 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 			hint.className = 'ds-method-grid__popover-hint';
 			hint.textContent = t(lang, `methods.${selected}.hint`);
 			pop.appendChild(hint);
+			// "IBAN" over "IBAN": a field label equal to the head says it
+			// twice. It stays for screen readers, hidden on screen.
+			const mainLabel = pop.querySelector(`label[for="field-${selected}"]`);
+			if (mainLabel && mainLabel.textContent.trim() === titleSpan.textContent.trim()) {
+				mainLabel.classList.add('ds-sr-only');
+			}
 		}
 
-		preferredSlot = document.createElement('div');
-		pop.appendChild(preferredSlot);
 		refreshFilledDependents();
 
 		const outer = document.createElement('div');
 		outer.className = 'ds-method-grid__popover-wrap';
 		outer.append(arrow, pop);
 		popoverWrap.appendChild(outer);
+		placeArrow();
 	}
 
 	/** Re-renders just the checkmarks/labels/selection styling, without losing focus mid-typing. */

@@ -35,6 +35,13 @@ function showError(root, message, kind = 'request') {
 
 const KNOWN_TILE_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
 
+/** What a "Your pages" row shows besides the title (critique F31): the
+ * method types (no values) and when it was last saved. Local only, like
+ * the edit link itself. */
+function pageListMeta(payload) {
+	return { methods: (payload.methods ?? []).map((m) => m.type), savedAt: Date.now() };
+}
+
 /**
  * What was just made, before it is sent (critique F20): the methods'
  * marks and names, and the start of the link. Only the first characters
@@ -251,6 +258,7 @@ export function initCreateFlow(
 					editLink: editUrl,
 					readLink: readUrl,
 					title: payload.title ?? '',
+					...pageListMeta(payload),
 				});
 
 				const createdRoot = document.querySelector('[data-screen="created"]');
@@ -276,7 +284,13 @@ export function initCreateFlow(
 			const readUrl = `${location.origin}/${page.readFragment}`;
 			const editUrl = `${location.origin}/${page.writeFragment}`;
 
-			localPages.save({ id: dammeli.toHex(page.id), editLink: editUrl, readLink: readUrl, title: payload.title ?? '' });
+			localPages.save({
+				id: dammeli.toHex(page.id),
+				editLink: editUrl,
+				readLink: readUrl,
+				title: payload.title ?? '',
+				...pageListMeta(payload),
+			});
 
 			onCreated?.();
 			const createdRoot = document.querySelector('[data-screen="created"]');
