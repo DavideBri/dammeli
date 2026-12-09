@@ -353,9 +353,15 @@ export function starToggle({ active, label, hint, onClick }) {
 	button.type = 'button';
 	button.className = `ds-star-toggle${active ? ' ds-star-toggle--active' : ''}`;
 	button.setAttribute('aria-pressed', String(active));
-	button.setAttribute('aria-label', label);
 	if (hint) button.title = hint;
-	button.innerHTML = iconSvg('star', { size: 22, strokeWidth: 1.75, filled: active });
+	// A visible word next to the star (critique F30): an unlabelled star
+	// read as "favourite" in the user's own list, not "shown first to the
+	// payer". The word is the button's accessible name; pressed state
+	// comes from aria-pressed.
+	button.innerHTML = iconSvg('star', { size: 18, strokeWidth: 2, filled: active });
+	const text = document.createElement('span');
+	text.textContent = label;
+	button.appendChild(text);
 	button.addEventListener('click', onClick);
 	return button;
 }

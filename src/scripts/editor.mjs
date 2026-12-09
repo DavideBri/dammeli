@@ -153,7 +153,12 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		return tileIds().filter(isFilled).length;
 	}
 	function updateCreateButton() {
-		createBtn.disabled = disabled || filledCount() === 0;
+		createBtn.disabled = disabled;
+		// "Add at least one method" goes away as soon as there is one.
+		if (filledCount() > 0) {
+			const error = root.querySelector('[data-create-error][data-kind="empty"]');
+			if (error) error.hidden = true;
+		}
 		notifyChange();
 	}
 
@@ -474,7 +479,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	function buildPreferredStar(id) {
 		return ui.starToggle({
 			active: state.preferred === id,
-			label: t(lang, 'editor.preferredLabel'),
+			label: t(lang, 'editor.preferredShort'),
 			hint: t(lang, 'editor.preferredHint'),
 			onClick: () => {
 				if (state.preferred === id) {

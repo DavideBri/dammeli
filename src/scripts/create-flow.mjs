@@ -12,7 +12,7 @@ import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { renderQrCode } from '../lib/qr.mjs';
 import { t } from '../lib/i18n.mjs';
 import { showScreen, navigateHard } from './screens.mjs';
-import { renderViewerPage, showViewerState } from './viewer.mjs';
+import { renderViewerPage, showViewerState, methodLabel } from './viewer.mjs';
 import * as ui from './ui.mjs';
 
 function buildWhatsAppUrl(lang, link, title) {
@@ -25,11 +25,50 @@ function buildWhatsAppUrl(lang, link, title) {
 
 /** Shown in the sticky bar right above the Create button (index.astro),
  * role="alert": never below the fold, always announced (critique F5). */
-function showError(root, message) {
+function showError(root, message, kind = 'request') {
 	const el = root.querySelector('[data-create-error]');
 	if (!el) return;
 	el.textContent = message;
+	el.dataset.kind = kind;
 	el.hidden = false;
+}
+
+const KNOWN_TILE_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
+
+/**
+ * What was just made, before it is sent (critique F20): the methods'
+ * marks and names, and the start of the link. Only the first characters
+ * of the fragment are shown, so the screen proves a link exists without
+ * putting the whole key on display (screenshots, shoulder-surfing).
+ */
+function buildCreatedSummary(lang, payload, readUrl) {
+	const wrap = document.createDocumentFragment();
+	const methods = payload?.methods ?? [];
+
+	const row = document.createElement('div');
+	row.className = 'created-summary__methods';
+	const marks = document.createElement('span');
+	marks.className = 'created-summary__marks';
+	for (const method of methods) {
+		const known = KNOWN_TILE_TYPES.has(method.type);
+		marks.appendChild(
+			ui.methodTile({ type: known ? method.type : 'crypto', size: 32, letter: known ? null : method.type }),
+		);
+	}
+	const names = document.createElement('span');
+	names.className = 'created-summary__names';
+	const list = methods.map((m) => methodLabel(m.type));
+	names.textContent = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(list);
+	row.append(marks, names);
+
+	const link = document.createElement('p');
+	link.className = 'created-summary__link';
+	const url = new URL(readUrl);
+	const fragment = url.hash.slice(1);
+	link.textContent = `${url.host}/#${fragment.slice(0, 8)}…`;
+
+	wrap.append(row, link);
+	return wrap;
 }
 
 /**
@@ -88,6 +127,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, paylo
 
 	createdRoot.querySelector('[data-created-badge]').replaceChildren(ui.badge(t(lang, 'created.badge'), { tone: 'accent', tilt: true }));
 	createdRoot.querySelector('[data-created-title]').textContent = title || t(lang, 'created.fallbackTitle');
+	createdRoot.querySelector('[data-created-summary]').replaceChildren(buildCreatedSummary(lang, payload, readUrl));
 	// Stays hidden (see index.astro) — not shown to the visitor, just
 	// readable by scripts/tests that need the actual URL.
 	createdRoot.querySelector('[data-read-link]').textContent = readUrl;
@@ -133,6 +173,18 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, paylo
 		onClick: () => openPreview(lang, payload),
 	});
 	createdRoot.querySelector('[data-view-public-btn]').replaceChildren(viewPublicBtn);
+
+	// A second page (personal and work, two events) without hunting for
+	// the "+" in Your pages (critique F21). A clean load: the editor on
+	// this document still holds the page just made.
+	const anotherBtn = ui.button({
+		variant: 'ghost',
+		size: 'sm',
+		iconName: 'plus',
+		text: t(lang, 'created.createAnother'),
+		onClick: () => navigateHard('/'),
+	});
+	createdRoot.querySelector('[data-create-another-btn]').replaceChildren(anotherBtn);
 }
 
 /**
@@ -159,8 +211,12 @@ export function initCreateFlow(
 		if (errorEl) errorEl.hidden = true;
 
 		const payload = assemblePayload(editor.getCards(), { title: editor.getTitle() });
+		// The button stays enabled with nothing filled in (critique F34): a
+		// greyed-out button gave no reason; pressing it now says what's
+		// missing and points at the methods.
 		if (payload.methods.length === 0) {
-			showError(editorRoot, t(lang, 'editor.needOneMethod'));
+			showError(editorRoot, t(lang, 'editor.needOneMethod'), 'empty');
+			editorRoot.querySelector('.ds-method-grid__btn[data-method-id]')?.focus();
 			return;
 		}
 		// An invalid IBAN blocks Create: the editor opens it with the error.

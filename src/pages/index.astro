@@ -59,6 +59,7 @@ import SocialMeta from '../components/SocialMeta.astro';
 					<div class="created-intro">
 						<div data-created-badge></div>
 						<h1 class="created-title" data-created-title></h1>
+						<div class="created-summary" data-created-summary></div>
 						<!-- Holds the read URL for scripts/tests to read back — never
 						     shown to the visitor, see create-flow.mjs. -->
 						<p data-read-link hidden></p>
@@ -78,7 +79,10 @@ import SocialMeta from '../components/SocialMeta.astro';
 					     scripts/tests, never shown on this screen — "Your pages"
 					     (topbar bookmark) is where a saved edit link is reachable. -->
 					<p data-edit-link hidden></p>
-					<div class="created-view-public" data-view-public-btn></div>
+					<div class="created-view-public">
+						<div data-view-public-btn></div>
+						<div data-create-another-btn></div>
+					</div>
 				</div>
 			</section>
 

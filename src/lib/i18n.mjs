@@ -56,7 +56,8 @@ const dict = {
 		'editor.addMethodLabel': 'Aggiungi',
 		'editor.removeMethod': 'Rimuovi questo metodo',
 		'editor.preferredLabel': 'Metodo preferito',
-		'editor.preferredHint': 'Metodo preferito — verrà mostrato per primo a chi paga.',
+		'editor.preferredHint': 'Chi paga lo vede per primo.',
+		'editor.preferredShort': 'Preferito',
 		'editor.clearField': 'Svuota il campo',
 
 		'methods.satispay.label': 'Satispay',
@@ -111,6 +112,7 @@ const dict = {
 		'created.whatsappTextTitled': '{{title}}: ecco come pagarmi {{link}}',
 		'created.qrHint': 'oppure fallo inquadrare',
 		'created.viewPublic': 'Vedi la pagina pubblica',
+		'created.createAnother': "Crea un'altra pagina",
 
 		'myPages.title': 'Le tue pagine',
 		'myPages.emptyText': 'Qui finiscono le pagine che crei da questo telefono.',
@@ -217,7 +219,8 @@ const dict = {
 		'editor.addMethodLabel': 'Add',
 		'editor.removeMethod': 'Remove this method',
 		'editor.preferredLabel': 'Preferred method',
-		'editor.preferredHint': 'Preferred method — shown first to whoever pays.',
+		'editor.preferredHint': 'The payer sees it first.',
+		'editor.preferredShort': 'Preferred',
 		'editor.clearField': 'Clear field',
 
 		'methods.satispay.label': 'Satispay',
@@ -270,6 +273,7 @@ const dict = {
 		'created.whatsappTextTitled': "{{title}}: here's how to pay me {{link}}",
 		'created.qrHint': 'or have them scan it',
 		'created.viewPublic': 'View the public page',
+		'created.createAnother': 'Create another page',
 
 		'myPages.title': 'Your pages',
 		'myPages.emptyText': 'Pages you create from this phone end up here.',
@@ -376,7 +380,8 @@ const dict = {
 		'editor.addMethodLabel': 'Añadir',
 		'editor.removeMethod': 'Quitar este método',
 		'editor.preferredLabel': 'Método preferido',
-		'editor.preferredHint': 'Método preferido — se mostrará primero a quien paga.',
+		'editor.preferredHint': 'Quien paga lo ve primero.',
+		'editor.preferredShort': 'Preferido',
 		'editor.clearField': 'Vaciar el campo',
 
 		'methods.satispay.label': 'Satispay',
@@ -431,6 +436,7 @@ const dict = {
 		'created.whatsappTextTitled': '{{title}}: así puedes pagarme {{link}}',
 		'created.qrHint': 'o haz que lo escaneen',
 		'created.viewPublic': 'Ver la página pública',
+		'created.createAnother': 'Crear otra página',
 
 		'myPages.title': 'Tus páginas',
 		'myPages.emptyText': 'Aquí aparecen las páginas que crees desde este teléfono.',

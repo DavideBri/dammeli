@@ -839,27 +839,51 @@
 	box-shadow: 2px 2px 0 var(--accent);
 }
 
-/* The editor popover's "preferred method" star — top-right corner, no
-   label text (self-explanatory once filled/unfilled). */
+/* The editor popover's "preferred method" toggle: top-right corner, a
+   star plus the word "Preferito" (critique F30). Off: quiet outline pill.
+   On: accent-tinted, filled star, same word as the payer's badge. */
 .ds-star-toggle {
 	position: absolute;
 	top: var(--s-3);
 	right: var(--s-3);
-	background: none;
-	border: none;
-	/* 22px star + padding = 44px hit area; margin cancels it out visually. */
-	padding: 11px;
-	margin: -11px;
-	cursor: pointer;
-	color: var(--text-faint);
 	display: inline-flex;
-	transition: color 90ms cubic-bezier(0.22, 0.61, 0.36, 1);
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 10px 0 8px;
+	border: 1px solid var(--border-hairline);
+	border-radius: 999px;
+	background: transparent;
+	font-family: var(--font-core);
+	font-size: var(--size-micro);
+	font-weight: var(--w-medium);
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		color 90ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		background-color 90ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+/* 44px tap area around the 32px pill. */
+.ds-star-toggle::before {
+	content: '';
+	position: absolute;
+	inset: -6px -2px;
+}
+.ds-star-toggle > svg {
+	flex: none;
+	color: var(--text-faint);
 }
 .ds-star-toggle:hover {
-	color: var(--text-muted);
+	color: var(--text-strong);
+	background: var(--surface-sunken);
 }
 .ds-star-toggle--active,
 .ds-star-toggle--active:hover {
+	color: var(--accent);
+	background: var(--accent-soft);
+	border-color: transparent;
+}
+.ds-star-toggle--active > svg {
 	color: var(--accent);
 }
 
@@ -927,7 +951,48 @@
 }
 .created-view-public {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: center;
+	gap: var(--s-1) var(--s-2);
+}
+
+/* What was made (critique F20): method marks + names, start of the link. */
+.created-summary {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-2);
+	margin-top: var(--s-1);
+}
+.created-summary__methods {
+	display: flex;
+	align-items: center;
+	gap: var(--s-3);
+}
+.created-summary__marks {
+	display: inline-flex;
+	flex: none;
+	gap: 6px;
+}
+.created-summary__names {
+	font-size: var(--size-small);
+	color: var(--text-body);
+	min-width: 0;
+}
+.created-summary__link {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: var(--size-micro);
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+.ds-method-tile__mark--32 {
+	width: 32px;
+	height: 32px;
+	border-width: 1.5px;
+	box-shadow: 2px 2px 0 var(--ink-shadow);
+}
+.ds-method-tile__mark--32 .ds-method-tile__letter {
+	font-size: 14px;
 }
 
 /* "Your pages" screen. */
