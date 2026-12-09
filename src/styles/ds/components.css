@@ -30,6 +30,30 @@
 	background: var(--surface-page);
 	border-top: 1px solid var(--border-hairline);
 }
+/* A method's popover is open: the bar slides out and waits at the end of
+   the page, so the popover can be read whole (editor.mjs, setBarDocked).
+   Only transform and opacity move. */
+.ds-sticky--leaving {
+	animation: ds-sticky-out 160ms ease-in forwards;
+}
+.ds-sticky--inline {
+	position: static;
+}
+.ds-sticky--entering {
+	animation: ds-sticky-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ds-sticky-out {
+	to {
+		transform: translateY(100%);
+		opacity: 0;
+	}
+}
+@keyframes ds-sticky-in {
+	from {
+		transform: translateY(100%);
+		opacity: 0;
+	}
+}
 
 /* Button */
 .ds-btn {
