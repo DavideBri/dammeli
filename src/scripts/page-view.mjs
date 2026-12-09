@@ -63,6 +63,55 @@ function buildWhatsAppUrl(lang, link, title) {
 	return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * The system share sheet where the browser has one (iOS, Android, macOS,
+ * Windows, ChromeOS): the creator picks any app, not only WhatsApp. The
+ * link goes as `url`, so each app lays it out its own way. Where there is
+ * no share sheet (Firefox and Chrome on desktop Linux, some in-app
+ * browsers), the WhatsApp button stays as before.
+ */
+function shareData(lang, link, title) {
+	return {
+		title: title || 'dammeli',
+		text: title ? t(lang, 'created.shareTextTitled', { title }) : t(lang, 'created.shareText'),
+		url: link,
+	};
+}
+
+function canShare(data) {
+	const nav = globalThis.navigator;
+	if (typeof nav?.share !== 'function') return false;
+	try {
+		return typeof nav.canShare === 'function' ? nav.canShare(data) : true;
+	} catch {
+		return false;
+	}
+}
+
+function shareButton(lang, page) {
+	const data = shareData(lang, page.readUrl, page.title);
+	const openWhatsApp = () => window.open(buildWhatsAppUrl(lang, page.readUrl, page.title), '_blank', 'noopener,noreferrer');
+	if (!canShare(data)) {
+		return ui.button({ variant: 'secondary', size: 'lg', full: true, iconName: 'message-circle', text: t(lang, 'created.whatsapp'), onClick: openWhatsApp });
+	}
+	return ui.button({
+		variant: 'secondary',
+		size: 'lg',
+		full: true,
+		iconName: 'share',
+		text: t(lang, 'created.share'),
+		onClick: async () => {
+			try {
+				await navigator.share(data);
+			} catch (error) {
+				// Closing the sheet is not a failure; anything else (a
+				// WebView that refuses it) still gets the link out.
+				if (error?.name !== 'AbortError') openWhatsApp();
+			}
+		},
+	});
+}
+
 const KNOWN_TILE_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
 
 /**
@@ -345,16 +394,7 @@ export function renderPageScreen(root, lang, { mode, page, payload = null, kept 
 			getValue: () => page.readUrl,
 		}),
 	);
-	root.querySelector('[data-whatsapp-btn]').replaceChildren(
-		ui.button({
-			variant: 'secondary',
-			size: 'lg',
-			full: true,
-			iconName: 'message-circle',
-			text: t(lang, 'created.whatsapp'),
-			onClick: () => window.open(buildWhatsAppUrl(lang, page.readUrl, page.title), '_blank', 'noopener,noreferrer'),
-		}),
-	);
+	root.querySelector('[data-whatsapp-btn]').replaceChildren(shareButton(lang, page));
 	root.querySelector('[data-qr]').replaceChildren(renderQrCode(page.readUrl, { label: t(lang, 'qr.label') }));
 	root.querySelector('[data-qr-hint]').replaceChildren(ui.microLabel(t(lang, 'created.qrHint')));
 
