@@ -6,15 +6,16 @@ import { fileURLToPath } from 'node:url';
 import { detectLang, LANGS, t } from '../src/lib/i18n.mjs';
 
 test('t: looks up a known key for each language', () => {
-	assert.equal(t('it', 'editor.h1Prefix'), 'I tuoi metodi di pagamento, sempre ');
-	assert.equal(t('en', 'editor.h1Prefix'), 'Share your payment methods, ');
-	assert.equal(t('es', 'editor.h1Prefix'), 'Tus métodos de pago, siempre ');
+	assert.equal(t('it', 'editor.h1Prefix'), 'Tutti i modi per pagarti, in ');
+	assert.equal(t('en', 'editor.h1Prefix'), 'Every way to pay you, in ');
+	assert.equal(t('es', 'editor.h1Prefix'), 'Todas las formas de pagarte, en ');
 });
 
 test('t: substitutes {{placeholder}} vars', () => {
-	assert.equal(t('it', 'created.whatsappText', { link: 'https://damme.li/#1rabc' }), 'Ecco la mia pagina dammeli per pagarmi: https://damme.li/#1rabc');
-	assert.equal(t('en', 'created.whatsappText', { link: 'https://damme.li/#1rabc' }), "Here's my dammeli page to pay me: https://damme.li/#1rabc");
-	assert.equal(t('es', 'created.whatsappText', { link: 'https://damme.li/#1rabc' }), 'Aquí tienes mi página de dammeli para pagarme: https://damme.li/#1rabc');
+	assert.equal(t('it', 'created.whatsappText', { link: 'https://damme.li/#1rabc' }), 'Ecco come pagarmi: https://damme.li/#1rabc');
+	assert.equal(t('it', 'created.whatsappTextTitled', { title: 'Cena di venerdì', link: 'https://damme.li/#1rabc' }), 'Cena di venerdì: ecco come pagarmi https://damme.li/#1rabc');
+	assert.equal(t('en', 'created.whatsappText', { link: 'https://damme.li/#1rabc' }), "Here's how to pay me: https://damme.li/#1rabc");
+	assert.equal(t('es', 'created.whatsappText', { link: 'https://damme.li/#1rabc' }), 'Así puedes pagarme: https://damme.li/#1rabc');
 });
 
 test('every dictionary has exactly the same set of keys — no missing/stray translations', () => {

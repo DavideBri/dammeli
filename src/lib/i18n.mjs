@@ -35,14 +35,14 @@ const dict = {
 		'nav.themeDark': 'Tema scuro',
 		'nav.edit': 'Modifica',
 
-		'editor.h1Prefix': 'I tuoi metodi di pagamento, sempre ',
-		'editor.h1LinkWord': 'al sicuro',
+		'editor.h1Prefix': 'Tutti i modi per pagarti, in ',
+		'editor.h1LinkWord': 'un link',
 		'editor.h1Suffix': '.',
-		'editor.titleFieldLabel': 'Titolo della pagina',
+		'editor.titleFieldLabel': 'Titolo della pagina (facoltativo)',
 		'editor.titleFieldHint':
-			'Utile per distinguere le tue pagine — personale, lavoro, un evento. Lo vede anche chi paga.',
+			'Dice a chi paga per cosa sta pagando e ti aiuta a distinguere le tue pagine.',
 		'editor.hintToggle': 'Mostra il suggerimento',
-		'editor.titleFieldPlaceholder': 'Paga Bruno',
+		'editor.titleFieldPlaceholder': 'Cena di venerdì',
 		'editor.methodsHeading': 'Come vuoi essere pagato',
 		'editor.createButton': 'Crea la pagina',
 		'editor.saveButton': 'Salva le modifiche',
@@ -74,13 +74,13 @@ const dict = {
 		'methods.paypal.fieldLabel': 'Il tuo link PayPal.Me',
 		'methods.paypal.placeholder': 'paypal.me/mariorossi',
 		'methods.paypal.hint':
-			"PayPal.Me: apri il profilo → Impostazioni → Dati personali → PayPal.Me. Basta il nome utente, non serve incollare l'intero link.",
+			"PayPal.Me: apri il profilo → Impostazioni → Dati personali → PayPal.Me. Basta il nome utente, non serve incollare l'intero link. Non ce l'hai? Lo crei gratis su paypal.me, accedendo con il tuo account PayPal.",
 
 		'methods.iban.label': 'IBAN',
 		'methods.iban.fieldLabel': 'IBAN',
 		'methods.iban.placeholder': 'IT60 X054 2811 1010 0000 0123 456',
 		'methods.iban.hint':
-			"27 caratteri, comincia con IT. Lo trovi nell'app della banca alla voce coordinate.",
+			"27 caratteri, comincia con IT (o con la sigla del tuo paese). Lo trovi nell'app della banca alla voce coordinate.",
 		'methods.iban.holderLabel': 'Intestatario del conto, esattamente come risulta in banca',
 		'methods.iban.holderHint': 'Le banche europee controllano che nome e IBAN coincidano.',
 		'methods.iban.holderPlaceholder': 'Mario Rossi',
@@ -103,11 +103,12 @@ const dict = {
 		'contact.rowNote': 'Funziona tramite i contatti del telefono.',
 
 		'created.badge': 'pronta',
-		'created.fallbackTitle': 'La tua pagina',
+		'created.fallbackTitle': 'Pagina senza titolo',
 		'created.copyLink': 'Copia link',
 		'created.linkCopied': 'Link copiato',
 		'created.whatsapp': 'Invia su WhatsApp',
-		'created.whatsappText': 'Ecco la mia pagina dammeli per pagarmi: {{link}}',
+		'created.whatsappText': 'Ecco come pagarmi: {{link}}',
+		'created.whatsappTextTitled': '{{title}}: ecco come pagarmi {{link}}',
 		'created.qrHint': 'oppure fallo inquadrare',
 		'created.viewPublic': 'Vedi la pagina pubblica',
 
@@ -116,7 +117,7 @@ const dict = {
 		'myPages.emptyCta': 'Fanne una',
 		'myPages.untitledName': 'Pagina senza titolo',
 		'myPages.notice':
-			"L'elenco sta solo su questo telefono. Se cambi dispositivo o cancelli i dati del browser, restano solo i link che hai salvato.",
+			'Puoi modificare queste pagine solo da questo telefono. Se lo cambi o cancelli i dati del browser, i link che hai condiviso continuano a funzionare, ma le pagine non si potranno più modificare né eliminare.',
 
 		'viewer.loading': 'Caricamento…',
 		'viewer.errorLinkTitle': 'Link incompleto',
@@ -195,14 +196,14 @@ const dict = {
 		'nav.themeDark': 'Dark theme',
 		'nav.edit': 'Edit',
 
-		'editor.h1Prefix': 'Share your payment methods, ',
-		'editor.h1LinkWord': 'securely',
+		'editor.h1Prefix': 'Every way to pay you, in ',
+		'editor.h1LinkWord': 'one link',
 		'editor.h1Suffix': '.',
-		'editor.titleFieldLabel': 'Page title',
+		'editor.titleFieldLabel': 'Page title (optional)',
 		'editor.titleFieldHint':
-			'Useful to tell your pages apart — personal, work, an event. The payer sees it too.',
+			'Tells the payer what they are paying for, and helps you tell your pages apart.',
 		'editor.hintToggle': 'Show the hint',
-		'editor.titleFieldPlaceholder': 'Pay Bruno',
+		'editor.titleFieldPlaceholder': 'Friday dinner',
 		'editor.methodsHeading': 'How you want to get paid',
 		'editor.createButton': 'Create page',
 		'editor.saveButton': 'Save changes',
@@ -233,12 +234,12 @@ const dict = {
 		'methods.paypal.fieldLabel': 'Your PayPal.Me link',
 		'methods.paypal.placeholder': 'paypal.me/mariorossi',
 		'methods.paypal.hint':
-			'PayPal.Me: open your profile → Settings → Personal details → PayPal.Me. Just the username is enough, no need to paste the whole link.',
+			"PayPal.Me: open your profile → Settings → Personal details → PayPal.Me. Just the username is enough, no need to paste the whole link. Don't have one? Create it for free at paypal.me by logging in with your PayPal account.",
 
 		'methods.iban.label': 'IBAN',
 		'methods.iban.fieldLabel': 'IBAN',
 		'methods.iban.placeholder': 'IT60 X054 2811 1010 0000 0123 456',
-		'methods.iban.hint': '27 characters, starts with IT. Find it in your bank app under account details.',
+		'methods.iban.hint': 'Starts with your country code (IT, DE, IE…). Find it in your bank app under account details. Spaces are fine.',
 		'methods.iban.holderLabel': 'Account holder, exactly as it appears at your bank',
 		'methods.iban.holderHint': 'European banks check that the name matches the IBAN.',
 		'methods.iban.holderPlaceholder': 'Mario Rossi',
@@ -261,11 +262,12 @@ const dict = {
 		'contact.rowNote': 'Works through your phone contacts.',
 
 		'created.badge': 'ready',
-		'created.fallbackTitle': 'Your page',
+		'created.fallbackTitle': 'Untitled page',
 		'created.copyLink': 'Copy link',
 		'created.linkCopied': 'Link copied',
 		'created.whatsapp': 'Send on WhatsApp',
-		'created.whatsappText': "Here's my dammeli page to pay me: {{link}}",
+		'created.whatsappText': "Here's how to pay me: {{link}}",
+		'created.whatsappTextTitled': "{{title}}: here's how to pay me {{link}}",
 		'created.qrHint': 'or have them scan it',
 		'created.viewPublic': 'View the public page',
 
@@ -274,7 +276,7 @@ const dict = {
 		'myPages.emptyCta': 'Make one',
 		'myPages.untitledName': 'Untitled page',
 		'myPages.notice':
-			'This list only lives on this phone. If you switch devices or clear browser data, only the links you saved elsewhere remain.',
+			'You can edit these pages only from this phone. If you switch phones or clear your browser data, the links you shared keep working, but the pages can no longer be edited or deleted.',
 
 		'viewer.loading': 'Loading…',
 		'viewer.errorLinkTitle': 'Incomplete link',
@@ -353,14 +355,14 @@ const dict = {
 		'nav.themeDark': 'Tema oscuro',
 		'nav.edit': 'Editar',
 
-		'editor.h1Prefix': 'Tus métodos de pago, siempre ',
-		'editor.h1LinkWord': 'seguros',
+		'editor.h1Prefix': 'Todas las formas de pagarte, en ',
+		'editor.h1LinkWord': 'un enlace',
 		'editor.h1Suffix': '.',
-		'editor.titleFieldLabel': 'Título de la página',
+		'editor.titleFieldLabel': 'Título de la página (opcional)',
 		'editor.titleFieldHint':
-			'Útil para diferenciar tus páginas: personal, trabajo, un evento. También lo ve quien paga.',
+			'Le dice a quien paga qué está pagando y te ayuda a distinguir tus páginas.',
 		'editor.hintToggle': 'Mostrar la sugerencia',
-		'editor.titleFieldPlaceholder': 'Paga a Bruno',
+		'editor.titleFieldPlaceholder': 'Cena del viernes',
 		'editor.methodsHeading': 'Cómo quieres que te paguen',
 		'editor.createButton': 'Crear página',
 		'editor.saveButton': 'Guardar cambios',
@@ -392,13 +394,13 @@ const dict = {
 		'methods.paypal.fieldLabel': 'Tu enlace de PayPal.Me',
 		'methods.paypal.placeholder': 'paypal.me/mariorossi',
 		'methods.paypal.hint':
-			'PayPal.Me: abre tu perfil → Configuración → Datos personales → PayPal.Me. Basta con el nombre de usuario, no hace falta pegar el enlace completo.',
+			'PayPal.Me: abre tu perfil → Configuración → Datos personales → PayPal.Me. Basta con el nombre de usuario, no hace falta pegar el enlace completo. ¿No lo tienes? Créalo gratis en paypal.me entrando con tu cuenta de PayPal.',
 
 		'methods.iban.label': 'IBAN',
 		'methods.iban.fieldLabel': 'IBAN',
-		'methods.iban.placeholder': 'IT60 X054 2811 1010 0000 0123 456',
+		'methods.iban.placeholder': 'ES91 2100 0418 4502 0005 1332',
 		'methods.iban.hint':
-			'27 caracteres, empieza con IT. Lo encuentras en la app de tu banco, en datos de la cuenta.',
+			'24 caracteres, empieza con ES (o con el código de tu país). Lo encuentras en la app de tu banco, en datos de la cuenta.',
 		'methods.iban.holderLabel': 'Titular de la cuenta, exactamente como figura en el banco',
 		'methods.iban.holderHint': 'Los bancos europeos comprueban que el nombre coincida con el IBAN.',
 		'methods.iban.holderPlaceholder': 'Mario Rossi',
@@ -425,7 +427,8 @@ const dict = {
 		'created.copyLink': 'Copiar enlace',
 		'created.linkCopied': 'Enlace copiado',
 		'created.whatsapp': 'Enviar por WhatsApp',
-		'created.whatsappText': 'Aquí tienes mi página de dammeli para pagarme: {{link}}',
+		'created.whatsappText': 'Así puedes pagarme: {{link}}',
+		'created.whatsappTextTitled': '{{title}}: así puedes pagarme {{link}}',
 		'created.qrHint': 'o haz que lo escaneen',
 		'created.viewPublic': 'Ver la página pública',
 
@@ -434,7 +437,7 @@ const dict = {
 		'myPages.emptyCta': 'Crea una',
 		'myPages.untitledName': 'Página sin título',
 		'myPages.notice':
-			'Esta lista solo está en este teléfono. Si cambias de dispositivo o borras los datos del navegador, solo quedan los enlaces que hayas guardado.',
+			'Solo puedes editar estas páginas desde este teléfono. Si lo cambias o borras los datos del navegador, los enlaces que compartiste siguen funcionando, pero las páginas ya no se podrán editar ni eliminar.',
 
 		'viewer.loading': 'Cargando…',
 		'viewer.errorLinkTitle': 'Enlace incompleto',

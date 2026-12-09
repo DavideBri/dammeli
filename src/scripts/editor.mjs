@@ -97,7 +97,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	const createBtn = root.querySelector('[data-create]');
 
 	// The headline doubles as the "how it works" pointer: its one link word
-	// (e.g. "securely"/"al sicuro") goes straight to that page — no separate
+	// (e.g. "one link"/"un link") goes straight to that page, no separate
 	// subtitle sentence needed just to hold a link.
 	const h1El = root.querySelector('[data-editor-h1]');
 	const h1Link = document.createElement('a');

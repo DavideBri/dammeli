@@ -15,8 +15,11 @@ import { showScreen, navigateHard } from './screens.mjs';
 import { renderViewerPage, showViewerState } from './viewer.mjs';
 import * as ui from './ui.mjs';
 
-function buildWhatsAppUrl(lang, link) {
-	const text = t(lang, 'created.whatsappText', { link });
+function buildWhatsAppUrl(lang, link, title) {
+	// The title says which dinner/trip this is about in the chat (F32).
+	const text = title
+		? t(lang, 'created.whatsappTextTitled', { title, link })
+		: t(lang, 'created.whatsappText', { link });
 	return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
@@ -107,7 +110,7 @@ function renderCreatedScreen(createdRoot, lang, { title, readUrl, editUrl, paylo
 		full: true,
 		iconName: 'message-circle',
 		text: t(lang, 'created.whatsapp'),
-		onClick: () => window.open(buildWhatsAppUrl(lang, readUrl), '_blank', 'noopener,noreferrer'),
+		onClick: () => window.open(buildWhatsAppUrl(lang, readUrl, title), '_blank', 'noopener,noreferrer'),
 	});
 	createdRoot.querySelector('[data-whatsapp-btn]').replaceChildren(whatsappBtn);
 
