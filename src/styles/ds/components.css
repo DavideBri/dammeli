@@ -2462,9 +2462,11 @@ h1.ds-top-bar__title-text {
 	width: 290px;
 	height: var(--desk-phone-h);
 	padding: 10px;
-	border: var(--bw-strong) solid var(--ink-line);
+	/* A quiet bezel, not an ink outline: the phone is a picture, not a
+	   control, so it takes the warm card border and a sunken frame. */
+	border: 1.5px solid var(--border-card);
 	border-radius: 40px;
-	background: var(--surface-card);
+	background: var(--surface-sunken);
 	overflow: hidden;
 }
 .desk-phone__screen {
@@ -2473,7 +2475,7 @@ h1.ds-top-bar__title-text {
 	display: flex;
 	flex-direction: column;
 	width: 381px;
-	height: calc((var(--desk-phone-h) - 24px) / 0.7);
+	height: calc((var(--desk-phone-h) - 23px) / 0.7);
 	transform: scale(0.7);
 	transform-origin: top left;
 	background: var(--surface-page);
