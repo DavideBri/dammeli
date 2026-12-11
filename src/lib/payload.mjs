@@ -37,12 +37,16 @@ export function assemblePayload(cards, { title } = {}) {
 		} else if (card.method === 'iban') {
 			const holder = (card.holder ?? '').trim();
 			entry = holder ? { type: 'iban', value, holder } : { type: 'iban', value };
+			const label = (card.label ?? '').trim();
+			if (label) entry.label = label;
 		} else {
 			entry = { type: card.method, value };
 			if (isContactBased(card.method)) {
 				const name = (card.name ?? '').trim();
 				if (name) entry.name = name;
 			}
+			const label = (card.label ?? '').trim();
+			if (label) entry.label = label;
 		}
 		if (card.preferred && !preferredTaken) {
 			entry.preferred = true;

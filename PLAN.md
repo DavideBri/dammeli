@@ -139,6 +139,8 @@ user.**
     { "type": "paypal",   "value": "brunoxyz" },
     { "type": "iban",     "value": "IT60X0542811101000000123456",
                           "holder": "Bruno Rossi" },
+    { "type": "iban",     "value": "IT16S0366901600045576147111",
+                          "holder": "Bruno Rossi SRL", "label": "Lavoro" },
     { "type": "bitcoin",  "value": "sp1qq..." }
   ]
 }
@@ -171,6 +173,21 @@ user.**
   array; the editor mirrors this by moving the starred tile to the front
   of the grid too (`moveIdToFront()`), so "shown first" is never a
   separate drag the creator also has to do.
+- **A main method (`satispay`/`revolut`/`paypal`/`iban`) can appear more
+  than once** (0.9): a second IBAN for a business account, a second
+  PayPal.me, and so on. The editor's tile grid always shows one starter
+  tile per method, exactly as before; a "+ Add another …" link inside a
+  filled one's popover adds a sibling with its own fresh tile right next
+  to it (`addAnotherOfType()` in `editor.mjs`), reusing that method's own
+  validation, normalization and icon unchanged. An **optional `label`**
+  tells same-type entries apart on both the editor and the read-only
+  page — shown only once there's more than one entry of that type
+  (`entriesOfType(type).length > 1`), so a page with a single IBAN looks
+  exactly as it always has: no new field, no label anywhere. Dropping
+  back down to one of a type clears that entry's stored label, same
+  reasoning. Unlike the free-form "other methods" below, a labeled main
+  method still carries its own fixed `type` — `label` is a separate,
+  optional key, never a substitute for it.
 - The free-form "other methods" entries' `type` is now whatever label the
   user typed (e.g. `"Bitcoin"`, `"Monero"`, `"Wise"`), not a value from a
   fixed list, and there can be **up to 5 of them** (0.7) — each is its own

@@ -659,6 +659,23 @@
 	border-top: 1px dashed var(--border-hairline);
 	padding-top: var(--s-3);
 }
+/* "+ Add another IBAN" (editor.mjs's buildAddAnotherLink) — a real button
+   styled as an inline text link, left-aligned under the hint. */
+.ds-method-grid__add-another {
+	display: block;
+	border: none;
+	background: none;
+	padding: 0;
+	font-size: var(--size-small);
+	font-weight: var(--w-bold);
+	text-decoration: underline;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.ds-method-grid__add-another:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
 
 /* PayButton */
 .ds-pay-btn {
