@@ -289,7 +289,18 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		return tileBtn;
 	}
 
+	/** A method emptied out stops being the preferred one: an empty method
+	 * isn't on the page, so its red "preferred" ring would point at nothing.
+	 * The star in the open popover goes with it. */
+	function dropEmptyPreferred() {
+		if (!state.preferred || isFilled(state.preferred)) return;
+		state.preferred = null;
+		refreshFilledDependents();
+		notifyChange();
+	}
+
 	function renderTiles() {
+		dropEmptyPreferred();
 		notifyChange();
 		tilesEl.replaceChildren();
 		for (const id of tileIds()) tilesEl.appendChild(buildTile(id));
@@ -681,6 +692,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 
 	/** Re-renders just the checkmarks/labels/selection styling, without losing focus mid-typing. */
 	function renderTilesInPlace() {
+		dropEmptyPreferred();
 		const ids = tileIds();
 		for (const [i, id] of ids.entries()) {
 			const tileBtn = tilesEl.children[i];
