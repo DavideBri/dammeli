@@ -353,7 +353,10 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		f.input.disabled = disabled;
 		const refreshConfirm = () => {
 			const value = state.values[method].trim();
-			f.setConfirmNode(value ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
+			// No green "Ends with" on an IBAN that doesn't validate (yet): it
+			// would read as approval. Clearing also drops a stale error while typing.
+			const ok = value && !(method === 'iban' && ibanProblem(lang, value));
+			f.setConfirmNode(ok ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
 		};
 		// IBAN only: validated on blur (and when the popover opens on one
 		// already typed), never while typing, so a half-entered number
