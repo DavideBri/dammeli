@@ -87,6 +87,24 @@ function buildPhone(lang) {
 	return { aside, screen, methods };
 }
 
+/** The promise, bottom left: only what the product truly keeps. */
+function buildClaim(lang) {
+	const aside = document.createElement('aside');
+	aside.className = 'desk-aside desk-aside--claim';
+	const head = document.createElement('p');
+	head.className = 'desk-claim__title';
+	head.append(ui.icon('lock', { size: 16, strokeWidth: 2.25 }), t(lang, 'desk.claimTitle'));
+	const text = document.createElement('p');
+	text.className = 'desk-claim__text';
+	text.textContent = t(lang, 'desk.claimText');
+	const link = document.createElement('a');
+	link.className = 'desk-claim__link';
+	link.href = '/privacy';
+	link.textContent = t(lang, 'desk.claimLink');
+	aside.append(head, text, link);
+	return aside;
+}
+
 /** Ghost rows where the methods will go: the shape of the page, no words. */
 function ghostRows() {
 	const wrap = document.createDocumentFragment();
@@ -105,7 +123,7 @@ function ghostRows() {
 export function initDesk(editorRoot, lang) {
 	const steps = buildSteps(lang);
 	const { aside, screen, methods } = buildPhone(lang);
-	editorRoot.append(steps, aside);
+	editorRoot.append(steps, buildClaim(lang), aside);
 
 	return function update(payload) {
 		const data = { title: payload?.title ?? '', methods: payload?.methods ?? [] };

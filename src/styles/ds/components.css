@@ -2396,6 +2396,42 @@ h1.ds-top-bar__title-text {
 		left: calc(50% + var(--page-max) / 2 + 72px);
 		top: 96px;
 	}
+	.desk-aside--claim {
+		top: auto;
+		bottom: 36px;
+		right: calc(50% + var(--page-max) / 2 + 72px);
+	}
+}
+/* Low screens: the claim would meet the steps; the steps win. */
+@media (min-width: 1100px) and (max-height: 700px) {
+	.desk-aside--claim {
+		display: none;
+	}
+}
+.desk-claim__title {
+	display: flex;
+	align-items: center;
+	gap: var(--s-2);
+	margin: 0;
+	font-weight: var(--w-bold);
+	color: var(--text-strong);
+}
+.desk-claim__text {
+	margin: var(--s-1) 0 0;
+	font-size: var(--size-small);
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+.desk-claim__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: var(--size-small);
+	font-weight: var(--w-semibold);
+	color: var(--text-strong);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 3px;
 }
 .desk-steps {
 	list-style: none;
