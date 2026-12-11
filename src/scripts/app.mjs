@@ -17,6 +17,7 @@
 import { initEditor } from './editor.mjs';
 import { initCreateFlow } from './create-flow.mjs';
 import { initYourPages } from './your-pages.mjs';
+import { initDesk } from './desk.mjs';
 import { pagesButton, editButton, fetchPayload, goEdit, cameFromApp, openOnNextLoad, takeOpenOnLoad } from './page-view.mjs';
 import { createLocalPagesStore } from '../lib/local-pages.mjs';
 import { showViewerState, renderViewerError, viewerErrorKind, renderViewerPage } from './viewer.mjs';
@@ -170,13 +171,18 @@ export async function boot() {
 		// The unsaved draft (src/lib/draft.mjs): restored here, saved on
 		// every change, cleared once the page exists.
 		const draft = createDraftStore();
+		// Wide screens: the steps and a live payer preview at the sides.
+		const desk = initDesk(editorRoot, lang);
 		const editor = initEditor(editorRoot, lang, {
 			prefill: draft.load(),
 			onChange: () => {
+				const current = assemblePayload(editor.getCards(), { title: editor.getTitle() });
+				desk(current);
 				if (createdHere) return;
-				draft.save(assemblePayload(editor.getCards(), { title: editor.getTitle() }));
+				draft.save(current);
 			},
 		});
+		desk(assemblePayload(editor.getCards(), { title: editor.getTitle() }));
 		initCreateFlow(editorRoot, editor, lang, {
 			localPages: store,
 			onPages: goToYourPages,
@@ -287,10 +293,16 @@ export async function boot() {
 
 		loadingEl.hidden = true;
 		formEl.hidden = false;
+		const desk = initDesk(editorRoot, lang);
 		const editor = initEditor(editorRoot, lang, {
 			prefill: restored ?? payload,
-			onChange: () => editDraft.save(assemblePayload(editor.getCards(), { title: editor.getTitle() })),
+			onChange: () => {
+				const current = assemblePayload(editor.getCards(), { title: editor.getTitle() });
+				desk(current);
+				editDraft.save(current);
+			},
 		});
+		desk(assemblePayload(editor.getCards(), { title: editor.getTitle() }));
 		showEditIntro(editorRoot, lang, payload.title);
 		const note = editorRoot.querySelector('[data-edit-draft-note]');
 		/** One notice, its action inside it, under its own words. */
