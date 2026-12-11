@@ -111,5 +111,6 @@ export function initDesk(editorRoot, lang) {
 		const data = { title: payload?.title ?? '', methods: payload?.methods ?? [] };
 		renderViewerPage(screen, data, lang);
 		if (data.methods.length === 0) methods.replaceChildren(ghostRows());
+		screen.classList.toggle('desk-phone__screen--overflow', screen.scrollHeight > screen.clientHeight + 1);
 	};
 }
