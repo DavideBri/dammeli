@@ -7,6 +7,7 @@ import { isContactBased, APP_SCHEMES, isIOS } from '../lib/contact-methods.mjs';
 import { buildVCard, vcardFilename } from '../lib/vcard.mjs';
 import { copyText } from '../lib/clipboard.mjs';
 import * as ui from './ui.mjs';
+import { customTintIndex } from '../vendor/marks.mjs';
 
 const KNOWN_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
 
@@ -63,7 +64,12 @@ function preferredBadge(lang) {
 
 /** The tint class a method's card or row takes (same tints as its tile). */
 function tintClass(type) {
-	return `ds-tint--${KNOWN_TYPES.has(type) ? type : 'crypto'}`;
+	if (KNOWN_TYPES.has(type)) return `ds-tint--${type}`;
+	// A custom entry's type field doubles as its name (PLAN.md section 5)
+	// — hash it the same way ui.methodTile does, so a card's tint always
+	// matches its own tile's.
+	const name = type?.trim();
+	return name ? `ds-tint--custom-${customTintIndex(name)}` : 'ds-tint--crypto';
 }
 
 /**

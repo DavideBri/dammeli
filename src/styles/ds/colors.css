@@ -45,6 +45,10 @@
      pastels glared on the dark page; dark mode gets its own deep tints) */
   --tile-satispay:var(--rosso-400);--tile-revolut:var(--paper-3);--tile-paypal:#BFD8F0;--tile-iban:var(--oliva-100);--tile-crypto:var(--paper-2);
   --tile-ink:var(--ink-0);--tile-ink-satispay:var(--ink-0);--tile-ink-paypal:#00307F;
+  /* custom "other methods" tints, picked per entry from its own name's
+     hash (src/vendor/marks.mjs) — six distinct pastels, none reused from
+     a fixed method's tint above */
+  --tile-custom-0:#DCD3EC;--tile-custom-1:#C8E6DD;--tile-custom-2:#EFDDAA;--tile-custom-3:#F0D3DC;--tile-custom-4:#F3DCC2;--tile-custom-5:#CDD6E8;
   /* how much of a method's tint a payer card's head / a pressable row takes */
   --tint-head:45%;--tint-row:30%;--selection-ink:var(--ink-0);--ok-line:transparent;--ring-select:var(--accent);--star-active-bg:var(--accent-soft);--star-active-line:transparent;--tint-row-hover:48%;--row-hover-base:var(--surface-card);--tint-row-paypal:45%;
 }
@@ -89,6 +93,12 @@
   --tile-ink:#F5EFE6;
   --tile-ink-satispay:#1A1714;
   --tile-ink-paypal:#F5EFE6;
+  --tile-custom-0:#5C5370;
+  --tile-custom-1:#3D6459;
+  --tile-custom-2:#6B5633;
+  --tile-custom-3:#6B4652;
+  --tile-custom-4:#6B4A33;
+  --tile-custom-5:#454F63;
   --tint-head:100%;
   --tint-row:100%;--selection-ink:#1A1714;--ok-line:#8FB47F;--ring-select:#FBF7F1;--star-active-bg:transparent;--star-active-line:#E2694B;--tint-row-hover:88%;--row-hover-base:#FFFDF8;--tint-row-paypal:100%;
 }
@@ -103,12 +113,16 @@
      pastels glared on the dark page; dark mode gets its own deep tints) */
   --tile-satispay:var(--rosso-400);--tile-revolut:var(--paper-3);--tile-paypal:#BFD8F0;--tile-iban:var(--oliva-100);--tile-crypto:var(--paper-2);
   --tile-ink:var(--ink-0);--tile-ink-satispay:var(--ink-0);--tile-ink-paypal:#00307F;
+  /* custom "other methods" tints, picked per entry from its own name's
+     hash (src/vendor/marks.mjs) — six distinct pastels, none reused from
+     a fixed method's tint above */
+  --tile-custom-0:#DCD3EC;--tile-custom-1:#C8E6DD;--tile-custom-2:#EFDDAA;--tile-custom-3:#F0D3DC;--tile-custom-4:#F3DCC2;--tile-custom-5:#CDD6E8;
   /* how much of a method's tint a payer card's head / a pressable row takes */
   --tint-head:45%;--tint-row:30%;--selection-ink:var(--ink-0);--ok-line:transparent;--ring-select:var(--accent);--star-active-bg:var(--accent-soft);--star-active-line:transparent;--tint-row-hover:48%;--row-hover-base:var(--surface-card);--tint-row-paypal:45%;
 }
 /* Tema di sistema: stessi valori del blocco [data-theme="dark"]. */
 @media (prefers-color-scheme:dark){
   :root{
-    --surface-page:#121110;--surface-card:#2E2B27;--surface-sunken:#0C0B0A;--surface-field:#1A1816;--surface-raised:#3D3934;--surface-inverse:#FBF7F1;--text-body:#ECE5DB;--text-strong:#FBF7F1;--text-muted:#B0A79B;--text-faint:#9D9489;--text-inverse:#1A1714;--text-accent:#F08863;--border-hairline:#4A453F;--border-card:#57514A;--border-strong:#C9C1B5;--ink-line:#C9C1B5;--ink-shadow:#5E5850;--border-focus:#E2694B;--accent:#E2694B;--accent-hover:#F08863;--accent-soft:#423D37;--on-accent:#1A1714;--ok:#8FB47F;--ok-soft:transparent;--warn:#D9A945;--warn-soft:transparent;--selection:#E2694B;--tile-satispay:#E2694B;--tile-revolut:#5A554F;--tile-paypal:#2C6AA0;--tile-iban:#3D7550;--tile-crypto:#4C4843;--tile-ink:#F5EFE6;--tile-ink-satispay:#1A1714;--tile-ink-paypal:#F5EFE6;--tint-head:100%;--tint-row:100%;--selection-ink:#1A1714;--ok-line:#8FB47F;--ring-select:#FBF7F1;--star-active-bg:transparent;--star-active-line:#E2694B;--tint-row-hover:88%;--row-hover-base:#FFFDF8;--tint-row-paypal:100%;
+    --surface-page:#121110;--surface-card:#2E2B27;--surface-sunken:#0C0B0A;--surface-field:#1A1816;--surface-raised:#3D3934;--surface-inverse:#FBF7F1;--text-body:#ECE5DB;--text-strong:#FBF7F1;--text-muted:#B0A79B;--text-faint:#9D9489;--text-inverse:#1A1714;--text-accent:#F08863;--border-hairline:#4A453F;--border-card:#57514A;--border-strong:#C9C1B5;--ink-line:#C9C1B5;--ink-shadow:#5E5850;--border-focus:#E2694B;--accent:#E2694B;--accent-hover:#F08863;--accent-soft:#423D37;--on-accent:#1A1714;--ok:#8FB47F;--ok-soft:transparent;--warn:#D9A945;--warn-soft:transparent;--selection:#E2694B;--tile-satispay:#E2694B;--tile-revolut:#5A554F;--tile-paypal:#2C6AA0;--tile-iban:#3D7550;--tile-crypto:#4C4843;--tile-ink:#F5EFE6;--tile-ink-satispay:#1A1714;--tile-ink-paypal:#F5EFE6;--tile-custom-0:#5C5370;--tile-custom-1:#3D6459;--tile-custom-2:#6B5633;--tile-custom-3:#6B4652;--tile-custom-4:#6B4A33;--tile-custom-5:#454F63;--tint-head:100%;--tint-row:100%;--selection-ink:#1A1714;--ok-line:#8FB47F;--ring-select:#FBF7F1;--star-active-bg:transparent;--star-active-line:#E2694B;--tint-row-hover:88%;--row-hover-base:#FFFDF8;--tint-row-paypal:100%;
   }
 }

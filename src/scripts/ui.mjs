@@ -5,7 +5,7 @@
 
 import { copyText } from '../lib/clipboard.mjs';
 import { iconSvg } from '../vendor/icons.mjs';
-import { methodMarkSvg, METHOD_TINTS } from '../vendor/marks.mjs';
+import { methodMarkSvg, METHOD_TINTS, customTintIndex } from '../vendor/marks.mjs';
 
 export function icon(name, opts) {
 	const span = document.createElement('span');
@@ -312,7 +312,15 @@ export function methodTile({ type, size = 56, checked = false, selected = false,
 	wrap.className = 'ds-method-tile';
 	wrap.setAttribute('aria-hidden', 'true');
 
-	const tintType = type in METHOD_TINTS ? type : 'crypto';
+	// A custom "other methods" entry has no fixed type to key a tint off
+	// (every one of them is internally 'crypto' — see editor.mjs), so it
+	// takes a tint from its own name's hash instead, via `letter`: the
+	// same text everywhere this tile is built from. Without a name yet
+	// (a freshly added, still-empty slot), it falls back to the flat
+	// muted tint the whole bucket used to share.
+	const name = letter?.trim();
+	const isFixedType = type in METHOD_TINTS && type !== 'crypto';
+	const tintType = isFixedType ? type : name ? `custom-${customTintIndex(name)}` : 'crypto';
 	const mark = document.createElement('span');
 	mark.className = `ds-method-tile__mark ds-method-tile__mark--${size} ds-method-tile__mark--${tintType}${selected ? ' ds-method-tile--selected' : ''}${preferred ? ' ds-method-tile__mark--preferred' : ''}`;
 	if (letter) {

@@ -617,6 +617,17 @@ undocked domain (0.1).
       uncluttered as before. "+ Aggiungi un altro IBAN" on a filled tile
       adds a sibling; the payer-facing page shows the label when set,
       falling back to the generic method name otherwise
+- [x] **Custom "other methods" entries get their own color**, instead of
+      all sharing one flat muted tile. No fixed type to key a color off
+      (every custom entry is internally `type: 'crypto'`, see above), so
+      each one's tint is picked from a hash of its own name instead —
+      `customTintIndex()` in `src/vendor/marks.mjs`, a small string hash
+      mod a 6-color pastel palette (`--tile-custom-0`..`5` in
+      `colors.css`, with its own deep dark-mode set, same pattern as the
+      four fixed methods). Same name always gets the same color, and the
+      editor's tile and the payer-facing card/row use the exact same hash
+      over the exact same text, so they always agree — verified end to
+      end with three differently-named custom entries, in both themes
 - [ ] **Restore tested at least once**
 - [ ] Disk space alert
 - [ ] Ten real people, half non-technical
