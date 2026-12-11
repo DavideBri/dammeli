@@ -2514,3 +2514,11 @@ h1.ds-top-bar__title-text {
 	line-height: var(--lh-display);
 	text-wrap: balance;
 }
+/* The outcome is the point: step 3 carries the one touch of red here. */
+.desk-step--3 .desk-step__num {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.desk-step--3 {
+	border-color: var(--accent);
+}
