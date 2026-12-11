@@ -604,6 +604,30 @@ undocked domain (0.1).
       secrets (Settings → Secrets and variables → Actions) before the
       first scheduled run can succeed — out of reach from here, same
       restriction as GitHub's secrets API generally
+- [x] **2+ copies of a main payment method** (IBAN/PayPal/Revolut/
+      Satispay) — e.g. a personal and a business IBAN on the same page.
+      `editor.mjs`'s state unified every entry (the four main methods and
+      the free-form "other methods"/crypto slots) into one `state.entries`
+      array of `{id, type, value, label, ...}`, replacing the old
+      one-per-type `state.values`/`state.holder`/`state.names`; a
+      "starter" entry keeps `id === type` for full backward compatibility
+      with existing links. An optional per-entry `label` field appears in
+      a method's popover only once there are 2+ entries of that type —
+      kept hidden otherwise so the common single-instance case stays as
+      uncluttered as before. "+ Aggiungi un altro IBAN" on a filled tile
+      adds a sibling; the payer-facing page shows the label when set,
+      falling back to the generic method name otherwise
+- [x] **Custom "other methods" entries get their own color**, instead of
+      all sharing one flat muted tile. No fixed type to key a color off
+      (every custom entry is internally `type: 'crypto'`, see above), so
+      each one's tint is picked from a hash of its own name instead —
+      `customTintIndex()` in `src/vendor/marks.mjs`, a small string hash
+      mod a 6-color pastel palette (`--tile-custom-0`..`5` in
+      `colors.css`, with its own deep dark-mode set, same pattern as the
+      four fixed methods). Same name always gets the same color, and the
+      editor's tile and the payer-facing card/row use the exact same hash
+      over the exact same text, so they always agree — verified end to
+      end with three differently-named custom entries, in both themes
 - [ ] **Restore tested at least once**
 - [ ] Disk space alert
 - [ ] Ten real people, half non-technical
@@ -664,7 +688,8 @@ mode)
 
 - Expiry with renewal on read (requires `expires_at` in the clear)
 - Per-method label — shipped for the free-form "other methods" slots in
-  0.7; the four main methods (Satispay/Revolut/PayPal/IBAN) still don't
-  have one. Page title itself shipped in 0.5/0.6, no longer deferred
+  0.7, and for the four main methods (Satispay/Revolut/PayPal/IBAN) once
+  2+ copies exist in 0.9. Page title itself shipped in 0.5/0.6, no longer
+  deferred
 - Silent payments and xpub derivation
 - Backup retention policy

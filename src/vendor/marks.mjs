@@ -48,6 +48,22 @@ export const METHOD_TINTS = {
 	crypto: 'var(--tile-crypto)',
 };
 
+/** Custom "other methods" entries share no fixed type, so they share no
+ * fixed tint either — each gets one of these, picked deterministically
+ * from its own name (customTintIndex below), instead of the single flat
+ * --tile-crypto color every custom entry used before. */
+export const CUSTOM_TINT_COUNT = 6;
+
+/** Same name, same tint, every time — a small string hash mod the custom
+ * palette size. Not cryptographic, just needs to spread names around the
+ * palette and stay stable across runs (so matches the editor to the
+ * payer-facing page). */
+export function customTintIndex(name) {
+	let hash = 0;
+	for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+	return hash % CUSTOM_TINT_COUNT;
+}
+
 export function methodMarkSvg(type, size = 24) {
 	const mark = METHOD_MARKS[type] ?? METHOD_MARKS.crypto;
 	return `<svg width="${size}" height="${size}" viewBox="${mark.viewBox}" aria-hidden="true">${mark.content}</svg>`;

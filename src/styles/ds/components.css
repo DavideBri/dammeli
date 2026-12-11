@@ -659,6 +659,23 @@
 	border-top: 1px dashed var(--border-hairline);
 	padding-top: var(--s-3);
 }
+/* "+ Add another IBAN" (editor.mjs's buildAddAnotherLink) — a real button
+   styled as an inline text link, left-aligned under the hint. */
+.ds-method-grid__add-another {
+	display: block;
+	border: none;
+	background: none;
+	padding: 0;
+	font-size: var(--size-small);
+	font-weight: var(--w-bold);
+	text-decoration: underline;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.ds-method-grid__add-another:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
 
 /* PayButton */
 .ds-pay-btn {
@@ -805,6 +822,12 @@
 .ds-method-tile__mark--crypto {
 	background: var(--tile-crypto);
 }
+.ds-method-tile__mark--custom-0 { background: var(--tile-custom-0); }
+.ds-method-tile__mark--custom-1 { background: var(--tile-custom-1); }
+.ds-method-tile__mark--custom-2 { background: var(--tile-custom-2); }
+.ds-method-tile__mark--custom-3 { background: var(--tile-custom-3); }
+.ds-method-tile__mark--custom-4 { background: var(--tile-custom-4); }
+.ds-method-tile__mark--custom-5 { background: var(--tile-custom-5); }
 .ds-method-tile__mark--add {
 	background: var(--surface-sunken);
 	border-style: dashed;
@@ -1902,6 +1925,12 @@ h1.ds-top-bar__title-text {
 .ds-tint--paypal { --tint: var(--tile-paypal); --tint-ink: var(--tile-ink); }
 .ds-tint--iban { --tint: var(--tile-iban); --tint-ink: var(--tile-ink); }
 .ds-tint--crypto { --tint: var(--tile-crypto); --tint-ink: var(--tile-ink); }
+.ds-tint--custom-0 { --tint: var(--tile-custom-0); --tint-ink: var(--tile-ink); }
+.ds-tint--custom-1 { --tint: var(--tile-custom-1); --tint-ink: var(--tile-ink); }
+.ds-tint--custom-2 { --tint: var(--tile-custom-2); --tint-ink: var(--tile-ink); }
+.ds-tint--custom-3 { --tint: var(--tile-custom-3); --tint-ink: var(--tile-ink); }
+.ds-tint--custom-4 { --tint: var(--tile-custom-4); --tint-ink: var(--tile-ink); }
+.ds-tint--custom-5 { --tint: var(--tile-custom-5); --tint-ink: var(--tile-ink); }
 .ds-detail-card__header .ds-method-tile__mark {
 	box-shadow: 2px 2px 0 var(--ink-shadow);
 }

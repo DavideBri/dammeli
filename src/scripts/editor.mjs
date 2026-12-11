@@ -49,45 +49,82 @@ function normalizeValue(method, rawValue) {
  *   whichever entry (if any) has `preferred: true` seeds `state.preferred`.
  */
 export function initEditor(root, lang, { prefill = null, onChange = null } = {}) {
+	/**
+	 * Every method entry — the four starter slots and anything added beyond
+	 * them — lives in one array, main methods and "other methods" alike.
+	 * A starter entry's own id is its type ('iban', 'paypal', …); anything
+	 * added afterwards (a second IBAN, a custom crypto slot) gets a fresh
+	 * id instead, so `id === type` is exactly the "this is the original,
+	 * un-removable starter tile" check used throughout below.
+	 * @typedef {{id: string, type: string, value: string, label: string, holder?: string, name?: string}} Entry
+	 * @type {Entry[]}
+	 */
+	const entries = [];
+	for (const type of ORDER) {
+		const entry = { id: type, type, value: '', label: '' };
+		if (type === 'iban') entry.holder = '';
+		if (isContactBased(type)) entry.name = '';
+		entries.push(entry);
+	}
+
 	const state = {
 		title: prefill?.title ?? '',
-		values: { satispay: '', revolut: '', paypal: '', iban: '' },
-		holder: '',
-		/** Contact-based methods' name field (src/lib/contact-methods.mjs),
-		 * keyed by method id — same idea as `holder`, but generic to any
-		 * number of such methods instead of being IBAN-only. */
-		names: Object.fromEntries(CONTACT_BASED_METHODS.map((m) => [m, ''])),
-		/** @type {Array<{id: string, label: string, value: string}>} */
-		custom: [],
-		/** Every id (main + custom), in payload/display order. */
-		order: [],
+		entries,
+		/** Every id, in payload/display order. */
+		order: ORDER.slice(),
 		/** The one id shown first on the public page, or null. */
 		preferred: null,
 	};
-	let nextCustomId = 1;
+	let nextExtraId = 1;
+
+	function findEntry(id) {
+		return state.entries.find((e) => e.id === id);
+	}
+	/** Every entry sharing a type — including `id` itself, if it's one of
+	 * them — used to decide whether an optional label is worth showing: a
+	 * lone IBAN needs no name to tell it apart from nothing. */
+	function entriesOfType(type) {
+		return state.entries.filter((e) => e.type === type);
+	}
+	/** The original, always-present tile for a method — the only kind that
+	 * can never be removed, only cleared. */
+	function isStarter(id) {
+		return ORDER.includes(id);
+	}
+
 	const seenMain = new Set();
 	for (const entry of prefill?.methods ?? []) {
-		if (ORDER.includes(entry.type)) {
-			state.values[entry.type] = entry.value ?? '';
-			if (entry.type === 'iban' && entry.holder) state.holder = entry.holder;
-			if (isContactBased(entry.type) && entry.name) state.names[entry.type] = entry.name;
-			state.order.push(entry.type);
+		if (ORDER.includes(entry.type) && !seenMain.has(entry.type)) {
+			// The first occurrence of a type fills the starter tile in place —
+			// same id as always, so an old payload with one of each method
+			// loads exactly as it used to.
+			const starter = findEntry(entry.type);
+			starter.value = entry.value ?? '';
+			starter.label = entry.label ?? '';
+			if (entry.type === 'iban' && entry.holder) starter.holder = entry.holder;
+			if (isContactBased(entry.type) && entry.name) starter.name = entry.name;
 			seenMain.add(entry.type);
 			if (entry.preferred) state.preferred = entry.type;
+		} else if (ORDER.includes(entry.type)) {
+			// A second (or third…) entry of a type already seen: its own
+			// fresh tile, same shape as the starter.
+			const id = `m${nextExtraId++}`;
+			const extra = { id, type: entry.type, value: entry.value ?? '', label: entry.label ?? '' };
+			if (entry.type === 'iban' && entry.holder) extra.holder = entry.holder;
+			if (isContactBased(entry.type) && entry.name) extra.name = entry.name;
+			state.entries.push(extra);
+			state.order.push(id);
+			if (entry.preferred) state.preferred = id;
 		} else {
-			const id = `c${nextCustomId++}`;
-			state.custom.push({ id, label: entry.type ?? '', value: entry.value ?? '' });
+			const id = `c${nextExtraId++}`;
+			state.entries.push({ id, type: 'crypto', value: entry.value ?? '', label: entry.type ?? '' });
 			state.order.push(id);
 			if (entry.preferred) state.preferred = id;
 		}
 	}
-	for (const method of ORDER) {
-		if (!seenMain.has(method)) state.order.push(method);
-	}
 
-	/** Selection: null, a main method name, or a custom entry's id. Closed
-	 * by default — nothing is pre-selected, whether creating a new page or
-	 * editing an existing one. */
+	/** Selection: null, or an entry's id. Closed by default — nothing is
+	 * pre-selected, whether creating a new page or editing an existing one. */
 	let selected = null;
 	let disabled = false;
 
@@ -162,26 +199,33 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	});
 	titleFieldSlot.replaceChildren(titleField.wrap);
 
-	function findCustom(id) {
-		return state.custom.find((entry) => entry.id === id);
-	}
 	function isCustomId(id) {
-		return !ORDER.includes(id);
+		return findEntry(id)?.type === 'crypto';
 	}
 	function isFilled(id) {
-		return ORDER.includes(id) ? !!state.values[id].trim() : !!findCustom(id)?.value.trim();
+		return !!findEntry(id)?.value.trim();
 	}
 	/** Filled and valid: what earns the tile its check and a place in the preview. */
 	function isReady(id) {
-		return isFilled(id) && !(id === 'iban' && ibanProblem(lang, state.values.iban));
+		const entry = findEntry(id);
+		return isFilled(id) && !(entry?.type === 'iban' && ibanProblem(lang, entry.value));
 	}
+	/** The method name on the tile/popover head — a custom label once one's
+	 * been set (every "other methods" entry always has one; a main method
+	 * only once a sibling makes it worth naming), the generic type name
+	 * otherwise. */
 	function tileLabel(id) {
-		if (ORDER.includes(id)) return t(lang, `methods.${id}.label`);
-		return findCustom(id)?.label.trim() || t(lang, 'methods.crypto.label');
+		const entry = findEntry(id);
+		if (!entry) return '';
+		const custom = entry.label.trim();
+		if (custom) return custom;
+		return entry.type === 'crypto' ? t(lang, 'methods.crypto.label') : t(lang, `methods.${entry.type}.label`);
 	}
-	/** A custom entry's tile shows its own label's initial once it has one. */
+	/** A custom entry's tile shows its own label's initial once it has one
+	 * — a main method keeps its drawn mark instead, label or not. */
 	function tileLetter(id) {
-		return isCustomId(id) ? findCustom(id)?.label.trim() || null : null;
+		const entry = findEntry(id);
+		return entry?.type === 'crypto' ? entry.label.trim() || null : null;
 	}
 	/** The tiles currently on the grid — never includes the "add" affordance. */
 	function tileIds() {
@@ -208,7 +252,8 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		changeTimer = setTimeout(() => onChange(), 250);
 	}
 
-	/** The IBAN field and the holder field, while the IBAN popover is open. */
+	/** The IBAN field and the holder field, while an IBAN popover is open —
+	 * whichever IBAN entry that is, starter or an extra one. */
 	let ibanFieldRef = null;
 	let holderFieldRef = null;
 	/** Soft warning under the holder field: the IBAN is there, the name
@@ -216,8 +261,10 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	 * without it the payer types the name from memory and the bank's
 	 * Verification of Payee check may flag a mismatch (critique F17). */
 	function refreshHolderWarning() {
-		if (!holderFieldRef) return;
-		const missing = !!state.values.iban.trim() && !ibanProblem(lang, state.values.iban) && !state.holder.trim();
+		if (!holderFieldRef || !selected) return;
+		const entry = findEntry(selected);
+		if (!entry || entry.type !== 'iban') return;
+		const missing = !!entry.value.trim() && !ibanProblem(lang, entry.value) && !entry.holder.trim();
 		holderFieldRef.setWarning(missing ? t(lang, 'methods.iban.holderMissing') : null);
 	}
 
@@ -241,9 +288,9 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 
 	function selectMethod(id) {
 		if (id === '__add__') {
-			if (state.custom.length >= MAX_CUSTOM) return;
-			const newId = `c${nextCustomId++}`;
-			state.custom.push({ id: newId, label: '', value: '' });
+			if (state.entries.filter((e) => e.type === 'crypto').length >= MAX_CUSTOM) return;
+			const newId = `c${nextExtraId++}`;
+			state.entries.push({ id: newId, type: 'crypto', value: '', label: '' });
 			state.order.push(newId);
 			selected = newId;
 		} else {
@@ -260,7 +307,26 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		}
 	}
 
+	/** A second (or third…) copy of a method already on the grid — same
+	 * type, own tile, own popover, right next to its siblings. */
+	function addAnotherOfType(type) {
+		const id = `m${nextExtraId++}`;
+		const extra = { id, type, value: '', label: '' };
+		if (type === 'iban') extra.holder = '';
+		if (isContactBased(type)) extra.name = '';
+		state.entries.push(extra);
+		const siblings = entriesOfType(type).map((e) => e.id);
+		const lastSiblingIndex = Math.max(...siblings.map((sid) => state.order.indexOf(sid)));
+		state.order.splice(lastSiblingIndex + 1, 0, id);
+		selected = id;
+		renderTiles();
+		renderPopover();
+		updateCreateButton();
+		popoverWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+	}
+
 	function buildTile(id) {
+		const entry = findEntry(id);
 		const isSelected = selected === id;
 		const tileBtn = document.createElement('button');
 		tileBtn.type = 'button';
@@ -271,7 +337,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		tileBtn.disabled = disabled;
 		tileBtn.appendChild(
 			ui.methodTile({
-				type: isCustomId(id) ? 'crypto' : id,
+				type: entry.type,
 				size: 56,
 				// No green check on an IBAN that fails validation: the check
 				// would be the same false reassurance the field error fixes.
@@ -306,7 +372,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		for (const id of tileIds()) tilesEl.appendChild(buildTile(id));
 		// At the limit the "+" tile stays, disabled and saying why (critique
 		// F42): vanishing made it look like adding was never possible.
-		const full = state.custom.length >= MAX_CUSTOM;
+		const full = state.entries.filter((e) => e.type === 'crypto').length >= MAX_CUSTOM;
 		const addBtn = document.createElement('button');
 		addBtn.type = 'button';
 		addBtn.className = `ds-method-grid__btn${full ? ' ds-method-grid__btn--full' : ''}`;
@@ -350,7 +416,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 
 	function mainFieldConfig(method) {
 		return {
-			id: `field-${method}`,
+			id: `field-${selected}`,
 			label: t(lang, `methods.${method}.fieldLabel`),
 			placeholder: t(lang, `methods.${method}.placeholder`),
 			mono: method === 'iban',
@@ -359,11 +425,13 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		};
 	}
 
-	function buildMainField(method) {
-		const f = ui.field({ ...mainFieldConfig(method), value: state.values[method] });
+	function buildMainField(id) {
+		const entry = findEntry(id);
+		const method = entry.type;
+		const f = ui.field({ ...mainFieldConfig(method), value: entry.value });
 		f.input.disabled = disabled;
 		const refreshConfirm = () => {
-			const value = state.values[method].trim();
+			const value = entry.value.trim();
 			// No green "Ends with" on an IBAN that doesn't validate (yet): it
 			// would read as approval. Clearing also drops a stale error while typing.
 			const ok = value && !(method === 'iban' && ibanProblem(lang, value));
@@ -373,13 +441,13 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		// already typed), never while typing, so a half-entered number
 		// doesn't shout at the user.
 		const showIbanProblem = () => {
-			const problem = ibanProblem(lang, state.values.iban);
+			const problem = ibanProblem(lang, entry.value);
 			if (problem) f.setError(problem);
 			return !!problem;
 		};
 		if (method === 'iban') ibanFieldRef = { field: f, showProblem: showIbanProblem };
 		f.input.addEventListener('input', () => {
-			state.values[method] = f.input.value;
+			entry.value = f.input.value;
 			refreshConfirm();
 			updateCreateButton();
 			renderTilesInPlace();
@@ -387,7 +455,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		});
 		f.input.addEventListener('blur', () => {
 			f.input.value = normalizeValue(method, f.input.value);
-			state.values[method] = f.input.value;
+			entry.value = f.input.value;
 			refreshConfirm();
 			if (method === 'iban') {
 				// No renderTilesInPlace() here: blur fires on the mousedown of
@@ -409,66 +477,98 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		return f.wrap;
 	}
 
-	function buildHolderField() {
+	function buildHolderField(id) {
+		const entry = findEntry(id);
 		const f = ui.field({
-			id: 'field-iban-holder',
+			id: `field-${id}-holder`,
 			label: t(lang, 'methods.iban.holderLabel'),
 			hint: t(lang, 'methods.iban.holderHint'),
 			hintToggleLabel: t(lang, 'editor.hintToggle'),
 			placeholder: t(lang, 'methods.iban.holderPlaceholder'),
-			value: state.holder,
+			value: entry.holder,
 			clearLabel: t(lang, 'editor.clearField'),
 		});
 		f.input.disabled = disabled;
 		holderFieldRef = f;
 		f.input.addEventListener('input', () => {
-			state.holder = f.input.value;
-			if (state.holder.trim()) refreshHolderWarning();
+			entry.holder = f.input.value;
+			if (entry.holder.trim()) refreshHolderWarning();
 			notifyChange();
 		});
 		f.input.addEventListener('blur', () => {
 			f.input.value = f.input.value.trim();
-			state.holder = f.input.value;
+			entry.holder = f.input.value;
 			refreshHolderWarning();
 		});
 		refreshHolderWarning();
 		return f.wrap;
 	}
 
-	function buildContactNameField(method) {
+	function buildContactNameField(id) {
+		const entry = findEntry(id);
 		const f = ui.field({
-			id: `field-${method}-name`,
+			id: `field-${id}-name`,
 			label: t(lang, 'contact.nameFieldLabel'),
 			hint: t(lang, 'contact.nameFieldHint'),
 			hintToggleLabel: t(lang, 'editor.hintToggle'),
 			placeholder: t(lang, 'contact.nameFieldPlaceholder'),
-			value: state.names[method],
+			value: entry.name,
 			clearLabel: t(lang, 'editor.clearField'),
 		});
 		f.input.disabled = disabled;
 		f.input.addEventListener('input', () => {
-			state.names[method] = f.input.value;
+			entry.name = f.input.value;
 			notifyChange();
 		});
 		f.input.addEventListener('blur', () => {
 			f.input.value = f.input.value.trim();
-			state.names[method] = f.input.value;
+			entry.name = f.input.value;
 		});
 		return f.wrap;
 	}
 
-	/** Another already-filled contact-based method's phone+name, if any —
+	/** An optional name to tell same-type entries apart — pointless, so
+	 * hidden, while an entry is the only one of its type. Main methods
+	 * only: an "other methods" entry already has its own mandatory label
+	 * field (buildCustomFields), serving the same purpose from the start. */
+	function buildEntryLabelField(id) {
+		const entry = findEntry(id);
+		const f = ui.field({
+			id: `field-${id}-label`,
+			label: t(lang, 'editor.entryLabelFieldLabel'),
+			placeholder: t(lang, 'editor.entryLabelFieldPlaceholder'),
+			value: entry.label,
+			clearLabel: t(lang, 'editor.clearField'),
+		});
+		f.input.disabled = disabled;
+		f.input.addEventListener('input', () => {
+			entry.label = f.input.value;
+			if (popoverTitleEl) popoverTitleEl.textContent = tileLabel(id);
+			renderTilesInPlace();
+			notifyChange();
+		});
+		f.input.addEventListener('blur', () => {
+			f.input.value = f.input.value.trim();
+			entry.label = f.input.value;
+			renderTilesInPlace();
+			refreshFilledDependents();
+		});
+		return f.wrap;
+	}
+
+	/** Another already-filled contact-based entry's phone+name, if any —
 	 * offered as a one-click "reuse this" chip instead of retyping the same
 	 * contact twice (src/lib/contact-methods.mjs: Satispay today, any
-	 * future method added to that list for free). Only while `method`
-	 * itself is still empty — once it has its own value, there's nothing
-	 * left to suggest a replacement for. */
-	function contactSuggestionSource(method) {
-		if (state.values[method].trim()) return null;
-		for (const other of CONTACT_BASED_METHODS) {
-			if (other === method) continue;
-			const value = state.values[other]?.trim();
-			const name = state.names[other]?.trim();
+	 * future method added to that list for free). Only while the selected
+	 * entry itself is still empty — once it has its own value, there's
+	 * nothing left to suggest a replacement for. */
+	function contactSuggestionSource(id) {
+		const current = findEntry(id);
+		if (!current || current.value.trim()) return null;
+		for (const other of state.entries) {
+			if (other.id === id || !isContactBased(other.type)) continue;
+			const value = other.value?.trim();
+			const name = other.name?.trim();
 			if (value && name) return { value, name };
 		}
 		return null;
@@ -476,7 +576,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 
 	function buildCustomFields(id) {
 		const wrap = document.createDocumentFragment();
-		const entry = findCustom(id);
+		const entry = findEntry(id);
 
 		const labelField = ui.field({
 			id: 'field-custom-label',
@@ -538,15 +638,30 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		refreshConfirm();
 		wrap.appendChild(valueField.wrap);
 
+		wrap.appendChild(buildRemoveButton(id));
+
+		return wrap;
+	}
+
+	/** Removes any non-starter entry — a custom slot or an extra copy of a
+	 * main method alike. The four starter tiles can't be removed, only
+	 * cleared: there's always something to tap for each of them. */
+	function buildRemoveButton(id) {
 		const removeBtn = ui.button({
 			variant: 'ghost',
 			size: 'sm',
 			iconName: 'trash',
 			text: t(lang, 'editor.removeMethod'),
 			onClick: () => {
-				state.custom = state.custom.filter((e) => e.id !== id);
+				const entry = findEntry(id);
+				const type = entry.type;
+				state.entries = state.entries.filter((e) => e.id !== id);
 				state.order = state.order.filter((orderId) => orderId !== id);
 				if (state.preferred === id) state.preferred = null;
+				// Back down to one of this type: its name no longer needs to
+				// tell it apart from a sibling that isn't there anymore.
+				const remaining = entriesOfType(type);
+				if (remaining.length === 1) remaining[0].label = '';
 				selected = null;
 				renderTiles();
 				renderPopover();
@@ -554,9 +669,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 			},
 		});
 		removeBtn.disabled = disabled;
-		wrap.appendChild(removeBtn);
-
-		return wrap;
+		return removeBtn;
 	}
 
 	/** The "preferred" star — top-right of the popover (positioned via CSS),
@@ -586,6 +699,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	 * themselves (see buildMainField's blur handler). */
 	let preferredSlot = null;
 	let suggestionSlot = null;
+	let addAnotherSlot = null;
 	let popoverTitleEl = null;
 	function refreshFilledDependents() {
 		if (!selected) return;
@@ -593,6 +707,25 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 			preferredSlot.replaceChildren();
 			if (isFilled(selected)) preferredSlot.appendChild(buildPreferredStar(selected));
 		}
+		if (addAnotherSlot) {
+			addAnotherSlot.replaceChildren();
+			const entry = findEntry(selected);
+			if (entry && entry.type !== 'crypto' && isFilled(selected)) {
+				addAnotherSlot.appendChild(buildAddAnotherLink(entry.type));
+			}
+		}
+	}
+
+	/** "+ Add another IBAN" — only once this one actually has a value: an
+	 * empty starter tile is already the obvious place to add the first. */
+	function buildAddAnotherLink(type) {
+		const link = document.createElement('button');
+		link.type = 'button';
+		link.className = 'ds-text-accent ds-method-grid__add-another';
+		link.textContent = t(lang, 'editor.addAnotherOfType', { method: t(lang, `methods.${type}.label`) });
+		link.disabled = disabled;
+		link.addEventListener('click', () => addAnotherOfType(type));
+		return link;
 	}
 
 	/** The "reuse this contact" chip — live, not just on blur, so it
@@ -605,8 +738,9 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		if (suggestion) {
 			suggestionSlot.appendChild(
 				ui.suggestionChip(t(lang, 'contact.useSuggestion', { value: maskMiddle(suggestion.value) }), () => {
-					state.values[selected] = suggestion.value;
-					state.names[selected] = suggestion.name;
+					const entry = findEntry(selected);
+					entry.value = suggestion.value;
+					entry.name = suggestion.name;
 					renderPopover();
 					renderTilesInPlace();
 					updateCreateButton();
@@ -619,12 +753,15 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		popoverWrap.replaceChildren();
 		preferredSlot = null;
 		suggestionSlot = null;
+		addAnotherSlot = null;
 		popoverTitleEl = null;
 		arrowEl = null;
 		ibanFieldRef = null;
 		holderFieldRef = null;
 		setBarDocked(!selected);
 		if (!selected) return;
+		const entry = findEntry(selected);
+		if (!entry) return;
 
 		const arrow = document.createElement('span');
 		arrow.setAttribute('aria-hidden', 'true');
@@ -640,9 +777,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		head.className = 'ds-method-grid__popover-head';
 		const titleGroup = document.createElement('span');
 		titleGroup.className = 'ds-method-grid__popover-name';
-		titleGroup.appendChild(
-			ui.methodTile({ type: isCustomId(selected) ? 'crypto' : selected, size: 32, letter: tileLetter(selected) }),
-		);
+		titleGroup.appendChild(ui.methodTile({ type: entry.type, size: 32, letter: tileLetter(selected) }));
 		const titleSpan = document.createElement('span');
 		titleSpan.className = 'ds-method-grid__popover-title';
 		titleSpan.textContent = tileLabel(selected);
@@ -653,7 +788,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		head.append(titleGroup, preferredSlot);
 		pop.appendChild(head);
 
-		if (isCustomId(selected)) {
+		if (entry.type === 'crypto') {
 			pop.appendChild(buildCustomFields(selected));
 			const hint = document.createElement('p');
 			hint.className = 'ds-method-grid__popover-hint';
@@ -661,17 +796,20 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 			pop.appendChild(hint);
 		} else {
 			pop.appendChild(buildMainField(selected));
-			if (selected === 'iban') {
-				pop.appendChild(buildHolderField());
-			} else if (isContactBased(selected)) {
+			if (entry.type === 'iban') {
+				pop.appendChild(buildHolderField(selected));
+			} else if (isContactBased(entry.type)) {
 				suggestionSlot = document.createElement('div');
 				pop.appendChild(suggestionSlot);
 				refreshContactSuggestion();
 				pop.appendChild(buildContactNameField(selected));
 			}
+			if (entriesOfType(entry.type).length > 1) {
+				pop.appendChild(buildEntryLabelField(selected));
+			}
 			const hint = document.createElement('p');
 			hint.className = 'ds-method-grid__popover-hint';
-			hint.textContent = t(lang, `methods.${selected}.hint`);
+			hint.textContent = t(lang, `methods.${entry.type}.hint`);
 			pop.appendChild(hint);
 			// "IBAN" over "IBAN": a field label equal to the head says it
 			// twice. It stays for screen readers, hidden on screen.
@@ -679,6 +817,9 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 			if (mainLabel && mainLabel.textContent.trim() === titleSpan.textContent.trim()) {
 				mainLabel.classList.add('ds-sr-only');
 			}
+			addAnotherSlot = document.createElement('div');
+			pop.appendChild(addAnotherSlot);
+			if (!isStarter(selected)) pop.appendChild(buildRemoveButton(selected));
 		}
 
 		refreshFilledDependents();
@@ -799,31 +940,34 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		},
 		getCards() {
 			return state.order.map((id) => {
+				const entry = findEntry(id);
 				const preferred = state.preferred === id || undefined;
-				if (ORDER.includes(id)) {
-					return {
-						method: id,
-						value: state.values[id],
-						holder: id === 'iban' ? state.holder : undefined,
-						name: isContactBased(id) ? state.names[id] : undefined,
-						preferred,
-					};
+				if (entry.type === 'crypto') {
+					return { method: 'crypto', value: entry.value, cryptoType: entry.label, preferred };
 				}
-				const entry = findCustom(id);
-				return { method: 'crypto', value: entry?.value ?? '', cryptoType: entry?.label ?? '', preferred };
+				return {
+					method: entry.type,
+					value: entry.value,
+					holder: entry.type === 'iban' ? entry.holder : undefined,
+					name: isContactBased(entry.type) ? entry.name : undefined,
+					label: entry.label,
+					preferred,
+				};
 			});
 		},
 		/**
-		 * Last check before Create/Save. An invalid IBAN blocks it: the
-		 * popover opens on IBAN with the error shown and the field focused.
+		 * Last check before Create/Save. Any invalid IBAN blocks it: the
+		 * popover opens on the first offending one with the error shown and
+		 * the field focused.
 		 * @returns {boolean} whether the form can be submitted
 		 */
 		checkBeforeSubmit() {
-			if (!ibanProblem(lang, state.values.iban)) return true;
-			selected = 'iban';
+			const badIban = state.entries.find((e) => e.type === 'iban' && ibanProblem(lang, e.value));
+			if (!badIban) return true;
+			selected = badIban.id;
 			renderTiles();
 			renderPopover();
-			const input = root.querySelector('#field-iban');
+			const input = root.querySelector(`#field-${badIban.id}`);
 			input?.focus();
 			input?.scrollIntoView({ block: 'center' });
 			return false;

@@ -7,6 +7,7 @@ import { isContactBased, APP_SCHEMES, isIOS } from '../lib/contact-methods.mjs';
 import { buildVCard, vcardFilename } from '../lib/vcard.mjs';
 import { copyText } from '../lib/clipboard.mjs';
 import * as ui from './ui.mjs';
+import { customTintIndex } from '../vendor/marks.mjs';
 
 const KNOWN_TYPES = new Set(['satispay', 'revolut', 'paypal', 'iban']);
 
@@ -63,7 +64,12 @@ function preferredBadge(lang) {
 
 /** The tint class a method's card or row takes (same tints as its tile). */
 function tintClass(type) {
-	return `ds-tint--${KNOWN_TYPES.has(type) ? type : 'crypto'}`;
+	if (KNOWN_TYPES.has(type)) return `ds-tint--${type}`;
+	// A custom entry's type field doubles as its name (PLAN.md section 5)
+	// — hash it the same way ui.methodTile does, so a card's tint always
+	// matches its own tile's.
+	const name = type?.trim();
+	return name ? `ds-tint--custom-${customTintIndex(name)}` : 'ds-tint--crypto';
 }
 
 /**
@@ -193,8 +199,10 @@ function renderMethodCard(method, lang) {
 	// A custom "other methods" entry has no fixed label of its own — the
 	// label the creator typed for it (method.type, see PLAN.md section 5)
 	// *is* its title here, same as its tile shows that label's initial
-	// instead of a drawn mark.
-	const label = isKnown ? t(lang, `methods.${method.type}.label`) : method.type;
+	// instead of a drawn mark. A known method shows its own optional
+	// `label` once set — only present at all once there's more than one of
+	// that type (editor.mjs), to tell them apart.
+	const label = isKnown ? method.label?.trim() || t(lang, `methods.${method.type}.label`) : method.type;
 	// Revolut shows tags as "@name" everywhere in its own app; the payload
 	// stores the bare handle (PLAN.md section 5), so the "@" is display-only.
 	const note = method.type === 'revolut' ? `@${method.value.replace(/^@/, '')}` : method.value;
@@ -317,7 +325,8 @@ function detailCardHeader(type, label, preferred, lang, letter = null) {
  * method.
  */
 function buildIbanCard(method, lang) {
-	const card = staticCard(method, t(lang, 'methods.iban.label'), lang);
+	const label = method.label?.trim() || t(lang, 'methods.iban.label');
+	const card = staticCard(method, label, lang);
 
 	// No micro-label on this row — the header above it already says "IBAN".
 	card.appendChild(
@@ -357,7 +366,7 @@ function buildIbanCard(method, lang) {
  * not a lesser one.
  */
 function buildContactRow(method, lang) {
-	const label = t(lang, `methods.${method.type}.label`);
+	const label = method.label?.trim() || t(lang, `methods.${method.type}.label`);
 
 	const card = staticCard(method, label, lang);
 	const body = document.createElement('div');
