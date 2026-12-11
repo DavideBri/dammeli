@@ -171,6 +171,10 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	function isFilled(id) {
 		return ORDER.includes(id) ? !!state.values[id].trim() : !!findCustom(id)?.value.trim();
 	}
+	/** Filled and valid: what earns the tile its check and a place in the preview. */
+	function isReady(id) {
+		return isFilled(id) && !(id === 'iban' && ibanProblem(lang, state.values.iban));
+	}
 	function tileLabel(id) {
 		if (ORDER.includes(id)) return t(lang, `methods.${id}.label`);
 		return findCustom(id)?.label.trim() || t(lang, 'methods.crypto.label');
@@ -271,7 +275,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 				size: 56,
 				// No green check on an IBAN that fails validation: the check
 				// would be the same false reassurance the field error fixes.
-				checked: isFilled(id) && !(id === 'iban' && ibanProblem(lang, state.values.iban)),
+				checked: isReady(id),
 				selected: isSelected,
 				letter: tileLetter(id),
 				preferred: state.preferred === id,
@@ -773,6 +777,11 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 
 	return {
 		getTitle: () => state.title.trim(),
+		/** Like getCards, minus the methods without a check (empty or invalid IBAN). */
+		getReadyCards() {
+			const ready = new Set(state.order.filter(isReady));
+			return this.getCards().filter((_, i) => ready.has(state.order[i]));
+		},
 		getCards() {
 			return state.order.map((id) => {
 				const preferred = state.preferred === id || undefined;

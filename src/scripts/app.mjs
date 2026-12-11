@@ -177,12 +177,12 @@ export async function boot() {
 			prefill: draft.load(),
 			onChange: () => {
 				const current = assemblePayload(editor.getCards(), { title: editor.getTitle() });
-				desk(current);
+				desk(assemblePayload(editor.getReadyCards(), { title: editor.getTitle() }));
 				if (createdHere) return;
 				draft.save(current);
 			},
 		});
-		desk(assemblePayload(editor.getCards(), { title: editor.getTitle() }));
+		desk(assemblePayload(editor.getReadyCards(), { title: editor.getTitle() }));
 		initCreateFlow(editorRoot, editor, lang, {
 			localPages: store,
 			onPages: goToYourPages,
@@ -298,11 +298,11 @@ export async function boot() {
 			prefill: restored ?? payload,
 			onChange: () => {
 				const current = assemblePayload(editor.getCards(), { title: editor.getTitle() });
-				desk(current);
+				desk(assemblePayload(editor.getReadyCards(), { title: editor.getTitle() }));
 				editDraft.save(current);
 			},
 		});
-		desk(assemblePayload(editor.getCards(), { title: editor.getTitle() }));
+		desk(assemblePayload(editor.getReadyCards(), { title: editor.getTitle() }));
 		showEditIntro(editorRoot, lang, payload.title);
 		const note = editorRoot.querySelector('[data-edit-draft-note]');
 		/** One notice, its action inside it, under its own words. */
