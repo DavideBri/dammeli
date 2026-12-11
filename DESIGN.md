@@ -323,6 +323,9 @@ A saved page is one pressable card (card paper, 2px ink border, 20px corners, Pr
 
 Edit mode has a back arrow and the title "Modifica"; the arrow (and the phone's Back) returns to where editing started: the share view, the list or the payer view. Below 380px the edit bar keeps only arrow and title, and the creator's own payer view drops the wordmark rather than the word "Modifica". An action inside a notice is an underlined ink word under the notice's text, never a separate button beside it.
 
+### Desk Sides (wide screens)
+From 1100px up the editor's empty sides hold two flat, unpressable things (no hard shadow): on the left the three steps as slightly tilted paper notes (card paper, 1.5px warm border, 20px corners, ink number disc; step 3, the outcome, takes the accent on its disc and border); on the right "Così la vede chi paga" above a phone with a quiet bezel (sunken surface, 1.5px warm card border, no ink outline), showing the payer page at 70%, rendered by the payer page's own code from the form's current contents. With no methods yet the phone shows dashed ghost rows, never placeholder copy. Bottom left, a lock and "Niente account. Niente email." with one line on encryption and a link to Privacy: only promises the product keeps (it never says "no data collected": the server stores the encrypted page). The preview is inert and hidden from assistive tech.
+
 ## Do's and Don'ts
 
 ### Do:

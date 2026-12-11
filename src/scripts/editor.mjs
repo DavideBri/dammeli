@@ -171,6 +171,10 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	function isFilled(id) {
 		return ORDER.includes(id) ? !!state.values[id].trim() : !!findCustom(id)?.value.trim();
 	}
+	/** Filled and valid: what earns the tile its check and a place in the preview. */
+	function isReady(id) {
+		return isFilled(id) && !(id === 'iban' && ibanProblem(lang, state.values.iban));
+	}
 	function tileLabel(id) {
 		if (ORDER.includes(id)) return t(lang, `methods.${id}.label`);
 		return findCustom(id)?.label.trim() || t(lang, 'methods.crypto.label');
@@ -271,7 +275,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 				size: 56,
 				// No green check on an IBAN that fails validation: the check
 				// would be the same false reassurance the field error fixes.
-				checked: isFilled(id) && !(id === 'iban' && ibanProblem(lang, state.values.iban)),
+				checked: isReady(id),
 				selected: isSelected,
 				letter: tileLetter(id),
 				preferred: state.preferred === id,
@@ -285,7 +289,18 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		return tileBtn;
 	}
 
+	/** A method emptied out stops being the preferred one: an empty method
+	 * isn't on the page, so its red "preferred" ring would point at nothing.
+	 * The star in the open popover goes with it. */
+	function dropEmptyPreferred() {
+		if (!state.preferred || isFilled(state.preferred)) return;
+		state.preferred = null;
+		refreshFilledDependents();
+		notifyChange();
+	}
+
 	function renderTiles() {
+		dropEmptyPreferred();
 		notifyChange();
 		tilesEl.replaceChildren();
 		for (const id of tileIds()) tilesEl.appendChild(buildTile(id));
@@ -349,7 +364,10 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		f.input.disabled = disabled;
 		const refreshConfirm = () => {
 			const value = state.values[method].trim();
-			f.setConfirmNode(value ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
+			// No green "Ends with" on an IBAN that doesn't validate (yet): it
+			// would read as approval. Clearing also drops a stale error while typing.
+			const ok = value && !(method === 'iban' && ibanProblem(lang, value));
+			f.setConfirmNode(ok ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
 		};
 		// IBAN only: validated on blur (and when the popover opens on one
 		// already typed), never while typing, so a half-entered number
@@ -674,6 +692,7 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 
 	/** Re-renders just the checkmarks/labels/selection styling, without losing focus mid-typing. */
 	function renderTilesInPlace() {
+		dropEmptyPreferred();
 		const ids = tileIds();
 		for (const [i, id] of ids.entries()) {
 			const tileBtn = tilesEl.children[i];
@@ -773,6 +792,11 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 
 	return {
 		getTitle: () => state.title.trim(),
+		/** Like getCards, minus the methods without a check (empty or invalid IBAN). */
+		getReadyCards() {
+			const ready = new Set(state.order.filter(isReady));
+			return this.getCards().filter((_, i) => ready.has(state.order[i]));
+		},
 		getCards() {
 			return state.order.map((id) => {
 				const preferred = state.preferred === id || undefined;
