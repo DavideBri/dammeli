@@ -30,6 +30,19 @@ function ibanProblem(lang, rawValue) {
 	return t(lang, 'editor.ibanErrorFormat');
 }
 
+/** What's wrong with a PayPal/Revolut handle, or null if it's fine (or
+ * empty). Doesn't check the account is real — only that what's left
+ * after peeling off a pasted profile link doesn't still look wrong: a
+ * space (a name, not a handle) or an "@"/"/" left over (an email, or a
+ * link normalizeHandleFromUrl didn't recognize). Satispay stays out of
+ * this: its value is a phone number, where a space is normal. */
+function handleProblem(lang, method, rawValue) {
+	if (method !== 'paypal' && method !== 'revolut') return null;
+	const value = normalizeValue(method, rawValue);
+	if (!value) return null;
+	return /[\s@/]/.test(value) ? t(lang, 'editor.handleErrorFormat') : null;
+}
+
 function normalizeValue(method, rawValue) {
 	if (method === 'iban') return normalizeIban(rawValue);
 	const domains = HANDLE_DOMAINS[method];
@@ -208,7 +221,10 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 	/** Filled and valid: what earns the tile its check and a place in the preview. */
 	function isReady(id) {
 		const entry = findEntry(id);
-		return isFilled(id) && !(entry?.type === 'iban' && ibanProblem(lang, entry.value));
+		if (!isFilled(id)) return false;
+		if (!entry) return true;
+		if (entry.type === 'iban') return !ibanProblem(lang, entry.value);
+		return !handleProblem(lang, entry.type, entry.value);
 	}
 	/** The method name on the tile/popover head — a custom label once one's
 	 * been set (every "other methods" entry always has one; a main method
@@ -430,30 +446,23 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		const method = entry.type;
 		const f = ui.field({ ...mainFieldConfig(method), value: entry.value });
 		f.input.disabled = disabled;
-		const refreshConfirm = () => {
-			const value = entry.value.trim();
-			// Not on IBAN: "Ends with 3456" reads as confusing rather than
-			// reassuring there (real feedback: "what do you mean ends with
-			// 3456? I know, I typed it") — the checksum error below, and the
-			// tile's own checkmark once it passes, are the real confirmation.
-			if (method === 'iban') {
-				f.setConfirmNode(null);
-				return;
-			}
-			f.setConfirmNode(value ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
-		};
-		// IBAN only: validated on blur (and when the popover opens on one
-		// already typed), never while typing, so a half-entered number
-		// doesn't shout at the user.
-		const showIbanProblem = () => {
-			const problem = ibanProblem(lang, entry.value);
+		// None of the four main methods show a green "Ends with X" anymore:
+		// on IBAN/Satispay it just repeated back what was just typed; on
+		// PayPal/Revolut, the format check below replaces it. Clearing the
+		// slot on every keystroke also drops a stale error while typing.
+		const clearConfirm = () => f.setConfirmNode(null);
+		// Validated on blur (and once up front, for a popover reopened on an
+		// already-filled value), never while typing, so a half-entered value
+		// doesn't shout at the user. A no-op for Satispay (no check exists).
+		const showProblem = () => {
+			const problem = method === 'iban' ? ibanProblem(lang, entry.value) : handleProblem(lang, method, entry.value);
 			if (problem) f.setError(problem);
 			return !!problem;
 		};
-		if (method === 'iban') ibanFieldRef = { field: f, showProblem: showIbanProblem };
+		if (method === 'iban') ibanFieldRef = { field: f, showProblem };
 		f.input.addEventListener('input', () => {
 			entry.value = f.input.value;
-			refreshConfirm();
+			clearConfirm();
 			updateCreateButton();
 			renderTilesInPlace();
 			if (isContactBased(method)) refreshContactSuggestion();
@@ -461,12 +470,12 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		f.input.addEventListener('blur', () => {
 			f.input.value = normalizeValue(method, f.input.value);
 			entry.value = f.input.value;
-			refreshConfirm();
+			clearConfirm();
+			showProblem();
 			if (method === 'iban') {
 				// No renderTilesInPlace() here: blur fires on the mousedown of
 				// a tile tap, and replacing that tile would swallow the click.
 				// The input handler already keeps the tile's check in sync.
-				showIbanProblem();
 				refreshHolderWarning();
 			}
 			// Not renderPopover(): this can fire mid-fill, as focus moves to a
@@ -477,8 +486,8 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 			// bits that depend on "is this filled now" get touched instead.
 			refreshFilledDependents();
 		});
-		refreshConfirm();
-		if (method === 'iban') showIbanProblem();
+		clearConfirm();
+		showProblem();
 		return f.wrap;
 	}
 
@@ -961,18 +970,20 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 			});
 		},
 		/**
-		 * Last check before Create/Save. Any invalid IBAN blocks it: the
-		 * popover opens on the first offending one with the error shown and
-		 * the field focused.
+		 * Last check before Create/Save. Any invalid IBAN or PayPal/Revolut
+		 * handle blocks it: the popover opens on the first offending one with
+		 * the error shown and the field focused.
 		 * @returns {boolean} whether the form can be submitted
 		 */
 		checkBeforeSubmit() {
-			const badIban = state.entries.find((e) => e.type === 'iban' && ibanProblem(lang, e.value));
-			if (!badIban) return true;
-			selected = badIban.id;
+			const bad = state.entries.find((e) =>
+				e.type === 'iban' ? ibanProblem(lang, e.value) : handleProblem(lang, e.type, e.value),
+			);
+			if (!bad) return true;
+			selected = bad.id;
 			renderTiles();
 			renderPopover();
-			const input = root.querySelector(`#field-${badIban.id}`);
+			const input = root.querySelector(`#field-${bad.id}`);
 			input?.focus();
 			input?.scrollIntoView({ block: 'center' });
 			return false;

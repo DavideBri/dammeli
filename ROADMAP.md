@@ -628,6 +628,25 @@ undocked domain (0.1).
       editor's tile and the payer-facing card/row use the exact same hash
       over the exact same text, so they always agree — verified end to
       end with three differently-named custom entries, in both themes
+- [x] **Real user feedback: "Ends with 3456" on an IBAN you just typed
+      reads as a non sequitur, not reassurance** ("what do you mean ends
+      with 3456? I know, I typed it"). Dropped on all four main methods —
+      the real check (IBAN's checksum, and a new light format check on
+      PayPal/Revolut, see below) plus the tile's own checkmark are the
+      actual confirmation now. Kept on the free-form "other methods"/
+      crypto slots, where confirming a pasted value still earns its keep
+- [x] **A light format check on PayPal/Revolut handles** (`handleProblem()`
+      in `editor.mjs`): flags a space, an `@`, or a `/` left over after
+      peeling a pasted profile link down to its handle — a stray email, a
+      full name, or a link the stripping didn't recognize. Doesn't check
+      the account is real, same restraint as the IBAN checksum; empty or
+      a clean handle (typed or pasted as a full `paypal.me/...` link) both
+      pass silently. Satispay stays untouched: its value is a phone
+      number, where a space is normal, and it already had no validation
+- [x] **PayPal's placeholder leads with the bare username**
+      (`mariorossi or paypal.me/mariorossi`) instead of only the link —
+      the hint text already said the username alone is enough, but it
+      went unread; showing it in the one place everyone looks does the job
 - [ ] **Restore tested at least once**
 - [ ] Disk space alert
 - [ ] Ten real people, half non-technical

@@ -21,6 +21,7 @@ const dict = {
 		'editor.ibanErrorFormat': 'Non sembra un IBAN: inizia con le due lettere del paese, come IT, poi numeri.',
 		'editor.ibanErrorLength': 'Un IBAN che inizia con {{country}} ha {{expected}} caratteri, qui ce ne sono {{actual}}.',
 		'editor.ibanErrorChecksum': "Una cifra non torna: ricontrollalo nell'app della banca, carattere per carattere.",
+		'editor.handleErrorFormat': 'Non sembra un nome utente: niente spazi, @ o /.',
 		'methods.iban.holderMissing':
 			'Consigliato: la banca di chi paga confronta il nome che scrive con quello del conto. Scrivilo qui, così non sbaglia.',
 		'editor.createErrorOffline': 'Sei offline. Quello che hai scritto è ancora qui: riprova quando torna la connessione.',
@@ -235,6 +236,7 @@ const dict = {
 		'editor.ibanErrorFormat': "That doesn't look like an IBAN: it starts with two country letters, like IT, then numbers.",
 		'editor.ibanErrorLength': 'An IBAN starting with {{country}} has {{expected}} characters; this one has {{actual}}.',
 		'editor.ibanErrorChecksum': 'One of the digits is off: check it against your banking app, character by character.',
+		'editor.handleErrorFormat': "That doesn't look like a username: no spaces, @ or /.",
 		'methods.iban.holderMissing':
 			"Recommended: the payer's bank checks the name they type against the account. Add it here so they get it right.",
 		'editor.createErrorOffline': "You're offline. Everything you typed is still here: try again once you're back online.",
@@ -447,6 +449,7 @@ const dict = {
 		'editor.ibanErrorFormat': 'No parece un IBAN: empieza con las dos letras del país, como ES, y luego números.',
 		'editor.ibanErrorLength': 'Un IBAN que empieza por {{country}} tiene {{expected}} caracteres; este tiene {{actual}}.',
 		'editor.ibanErrorChecksum': 'Un dígito no cuadra: compruébalo en la app de tu banco, carácter por carácter.',
+		'editor.handleErrorFormat': 'Esto no parece un nombre de usuario: nada de espacios, @ o /.',
 		'methods.iban.holderMissing':
 			'Recomendado: el banco de quien paga compara el nombre que escribe con el de la cuenta. Añádelo aquí para que no se equivoque.',
 		'editor.createErrorOffline': 'Estás sin conexión. Lo que escribiste sigue aquí: vuelve a intentarlo cuando tengas conexión.',
