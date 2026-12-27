@@ -432,10 +432,15 @@ export function initEditor(root, lang, { prefill = null, onChange = null } = {})
 		f.input.disabled = disabled;
 		const refreshConfirm = () => {
 			const value = entry.value.trim();
-			// No green "Ends with" on an IBAN that doesn't validate (yet): it
-			// would read as approval. Clearing also drops a stale error while typing.
-			const ok = value && !(method === 'iban' && ibanProblem(lang, value));
-			f.setConfirmNode(ok ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
+			// Not on IBAN: "Ends with 3456" reads as confusing rather than
+			// reassuring there (real feedback: "what do you mean ends with
+			// 3456? I know, I typed it") — the checksum error below, and the
+			// tile's own checkmark once it passes, are the real confirmation.
+			if (method === 'iban') {
+				f.setConfirmNode(null);
+				return;
+			}
+			f.setConfirmNode(value ? ui.pasteConfirm(t(lang, 'editor.pasteConfirmPrefix'), confirmationSuffix(value)) : null);
 		};
 		// IBAN only: validated on blur (and when the popover opens on one
 		// already typed), never while typing, so a half-entered number

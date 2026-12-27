@@ -75,7 +75,7 @@ const dict = {
 
 		'methods.paypal.label': 'PayPal',
 		'methods.paypal.fieldLabel': 'Il tuo link PayPal.Me',
-		'methods.paypal.placeholder': 'paypal.me/mariorossi',
+		'methods.paypal.placeholder': 'mariorossi o paypal.me/mariorossi',
 		'methods.paypal.hint':
 			"PayPal.Me: apri il profilo → Impostazioni → Dati personali → PayPal.Me. Basta il nome utente, non serve incollare l'intero link. Non ce l'hai? Lo crei gratis su paypal.me, accedendo con il tuo account PayPal.",
 
@@ -288,7 +288,7 @@ const dict = {
 
 		'methods.paypal.label': 'PayPal',
 		'methods.paypal.fieldLabel': 'Your PayPal.Me link',
-		'methods.paypal.placeholder': 'paypal.me/mariorossi',
+		'methods.paypal.placeholder': 'mariorossi or paypal.me/mariorossi',
 		'methods.paypal.hint':
 			"PayPal.Me: open your profile → Settings → Personal details → PayPal.Me. Just the username is enough, no need to paste the whole link. Don't have one? Create it for free at paypal.me by logging in with your PayPal account.",
 
@@ -501,7 +501,7 @@ const dict = {
 
 		'methods.paypal.label': 'PayPal',
 		'methods.paypal.fieldLabel': 'Tu enlace de PayPal.Me',
-		'methods.paypal.placeholder': 'paypal.me/mariorossi',
+		'methods.paypal.placeholder': 'mariorossi o paypal.me/mariorossi',
 		'methods.paypal.hint':
 			'PayPal.Me: abre tu perfil → Configuración → Datos personales → PayPal.Me. Basta con el nombre de usuario, no hace falta pegar el enlace completo. ¿No lo tienes? Créalo gratis en paypal.me entrando con tu cuenta de PayPal.',
 
